@@ -3,7 +3,7 @@ name: Build RBC Company APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, master]
 
 jobs:
   build:
@@ -24,8 +24,11 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Setup Android
+        uses: android-actions/setup-android@v3
+
       - name: Extract Project
-        run: unzip -q RBC-APP-rebuilt.zip -d appsrc
+        run: unzip -q RBC-Company-invoice-preview-fixed.zip -d appsrc
 
       - name: Build APK
         run: |
