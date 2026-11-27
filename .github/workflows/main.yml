@@ -24,13 +24,10 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Android
-        uses: android-actions/setup-android@v3
-
-      - name: Extract project
+      - name: Extract Project
         run: unzip -q RBC-APP-rebuilt.zip -d appsrc
 
-      - name: Install and Build
+      - name: Build APK
         run: |
           cd appsrc/RBC-APP-main
           npm install
