@@ -1,0 +1,47 @@
+name: Build RBC Company APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android
+        uses: android-actions/setup-android@v3
+
+      - name: Extract project
+        run: unzip -q RBC-APP-rebuilt.zip -d appsrc
+
+      - name: Install and Build
+        run: |
+          cd appsrc/RBC-APP-main
+          npm install
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: RBC-Company-APK
+          path: appsrc/RBC-APP-main/android/app/build/outputs/apk/debug/app-debug.apk
