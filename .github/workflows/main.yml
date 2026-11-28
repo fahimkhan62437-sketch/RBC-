@@ -25,7 +25,9 @@ jobs:
           java-version: 17
 
       - name: Setup Android
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
       - name: Extract Project
         run: unzip -q RBC-Company-invoice-preview-fixed.zip -d appsrc
