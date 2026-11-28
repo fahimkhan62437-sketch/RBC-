@@ -8,7 +8,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,26 +23,22 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Android
-        uses: android-actions/setup-android@v4
-        with:
-          packages: 'platform-tools'
+      - name: Install dependencies
+        run: npm install
 
-      - name: Extract Project
-        run: unzip -q RBC-Company-invoice-preview-fixed.zip -d appsrc
-
-      - name: Build APK
+      - name: Add Android platform and sync
         run: |
-          cd appsrc/RBC-APP-main
-          npm install
           npx cap add android
           npx cap sync android
-          cd android
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
           chmod +x gradlew
           ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: RBC-Company-APK
-          path: appsrc/RBC-APP-main/android/app/build/outputs/apk/debug/app-debug.apk
+          name: rbc-company-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
