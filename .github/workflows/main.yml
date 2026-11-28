@@ -12,6 +12,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Find project folder
+        id: proj
+        run: |
+          F=$(find . -name capacitor.config.json -not -path '*/node_modules/*' | head -n 1)
+          if [ -z "$F" ]; then
+            echo "capacitor.config.json not found. Repository files:"
+            ls -R | head -n 60
+            exit 1
+          fi
+          DIR=$(dirname "$F")
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+          echo "Project folder: $DIR"
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -24,15 +37,17 @@ jobs:
           java-version: 17
 
       - name: Install dependencies
+        working-directory: ${{ steps.proj.outputs.dir }}
         run: npm install
 
       - name: Add Android platform and sync
+        working-directory: ${{ steps.proj.outputs.dir }}
         run: |
           npx cap add android
           npx cap sync android
 
       - name: Build debug APK
-        working-directory: android
+        working-directory: ${{ steps.proj.outputs.dir }}/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -41,4 +56,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rbc-company-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ steps.proj.outputs.dir }}/android/app/build/outputs/apk/debug/app-debug.apk
