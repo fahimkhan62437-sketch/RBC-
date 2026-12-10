@@ -1,0 +1,6 @@
+{
+  "appId": "com.rbccompany.app",
+  "appName": "RBC Company",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

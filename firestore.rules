@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // نقش از Custom Claims خوانده می‌شود (باید توسط Admin SDK ست شود)
+    function isAuth() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return isAuth() && request.auth.token.role == 'admin';
+    }
+    function isStaffOrAdmin() {
+      return isAuth() && (request.auth.token.role == 'admin' || request.auth.token.role == 'staff');
+    }
+
+    match /products/{docId} {
+      allow read: if isStaffOrAdmin();
+      allow write: if isAdmin();
+    }
+    match /invoices/{docId} {
+      allow read: if isStaffOrAdmin();
+      allow create: if isStaffOrAdmin();
+      allow update, delete: if isAdmin();
+    }
+    match /expenses/{docId} {
+      allow read: if isStaffOrAdmin();
+      allow create: if isStaffOrAdmin();
+      allow update, delete: if isAdmin();
+    }
+    match /receipts/{docId} {
+      allow read: if isStaffOrAdmin();
+      allow create: if isStaffOrAdmin();
+      allow update, delete: if isAdmin();
+    }
+    match /customers/{docId} {
+      allow read: if isStaffOrAdmin();
+      allow create: if isStaffOrAdmin();
+      allow update, delete: if isAdmin();
+    }
+    match /payments/{docId} {
+      allow read: if isStaffOrAdmin();
+      allow create: if isStaffOrAdmin();
+      allow update, delete: if isAdmin();
+    }
+  }
+}
