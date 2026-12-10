@@ -41,24 +41,23 @@ jobs:
             npm install
           fi
 
-      - name: Verify Capacitor CLI
+      - name: Install and verify Capacitor CLI
         run: |
-          if [ ! -x node_modules/.bin/cap ]; then
-            npm install --no-save --no-audit --no-fund @capacitor/cli@6.2.4
-          fi
-          test -x node_modules/.bin/cap
-          node_modules/.bin/cap --version
+          npm install --global --no-audit --no-fund --prefer-online @capacitor/cli@6.2.4
+          command -v cap
+          cap --version
 
       - name: Add Android platform and sync Capacitor
         run: |
           if [ ! -d android ]; then
-            node_modules/.bin/cap add android
+            cap add android
           fi
-          node_modules/.bin/cap sync android
+          cap sync android
 
       - name: Ensure network permissions
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
+
           if [ -f "$MANIFEST" ]; then
             if ! grep -q "android.permission.INTERNET" "$MANIFEST"; then
               sed -i 's|<application|    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n    <application|' "$MANIFEST"
