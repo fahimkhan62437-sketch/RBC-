@@ -31,7 +31,8 @@ jobs:
           packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
       - name: Accept licenses
-        run: yes | sdkmanager --licenses > /dev/null || true
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
 
       - name: Install dependencies
         run: |
@@ -41,9 +42,29 @@ jobs:
             npm install
           fi
 
+      - name: Ensure Capacitor Android platform
+        run: |
+          npm install \
+            --no-save \
+            --no-audit \
+            --no-fund \
+            --legacy-peer-deps \
+            --package-lock=false \
+            @capacitor/core@6.2.4 \
+            @capacitor/android@6.2.4
+
+          test -d node_modules/@capacitor/android
+          test -d node_modules/@capacitor/core
+
       - name: Install and verify Capacitor CLI
         run: |
-          npm install --global --no-audit --no-fund --prefer-online @capacitor/cli@6.2.4
+          npm install \
+            --global \
+            --no-audit \
+            --no-fund \
+            --prefer-online \
+            @capacitor/cli@6.2.4
+
           command -v cap
           cap --version
 
@@ -52,6 +73,7 @@ jobs:
           if [ ! -d android ]; then
             cap add android
           fi
+
           cap sync android
 
       - name: Ensure network permissions
