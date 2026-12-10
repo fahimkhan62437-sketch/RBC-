@@ -41,12 +41,20 @@ jobs:
             npm install
           fi
 
+      - name: Verify Capacitor CLI
+        run: |
+          if [ ! -x node_modules/.bin/cap ]; then
+            npm install --no-save --no-audit --no-fund @capacitor/cli@6.2.4
+          fi
+          test -x node_modules/.bin/cap
+          node_modules/.bin/cap --version
+
       - name: Add Android platform and sync Capacitor
         run: |
           if [ ! -d android ]; then
-            npx cap add android
+            node_modules/.bin/cap add android
           fi
-          npx cap sync android
+          node_modules/.bin/cap sync android
 
       - name: Ensure network permissions
         run: |
@@ -69,4 +77,3 @@ jobs:
           name: app-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          
