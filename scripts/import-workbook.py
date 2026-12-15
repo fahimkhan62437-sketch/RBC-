@@ -127,7 +127,7 @@ def main(src, dest):
     unmapped=[]
     if get_sheet('sheet 2'):
         ws=get_sheet('sheet 2'); unmapped=[[clean(ws.cell(r,c).value) for c in range(1,ws.max_column+1) if ws.cell(r,c).value is not None] for r in range(1,ws.max_row+1)]
-    out={'importVersion':1,'sourceWorkbook':Path(src).name,'customers':customers,'products':products,'sales':sales,'payments':payments,'expenses':expenses,'priorDebts':prior,'materials':materials,'financeVars':finance,'migrationMeta':{'unmappedSheet2':unmapped,'warnings':['تصفیه وارد نشده چون گزارش قابل بازسازی است؛ sheet 2 عمداً برای نگاشت دستی نگه‌داری شده.']}}
+    out={'importVersion':1,'sourceWorkbook':Path(src).name,'customers':customers,'products':products,'sales':sales,'payments':payments,'expenses':expenses,'priorDebts':[],'materials':materials,'financeVars':finance,'migrationMeta':{'unmappedSheet2':unmapped,'warnings':['شیت قرض عمداً وارد نشده است. تصفیه گزارش است و sheet 2 نیز برای نگاشت دستی نگه‌داری شده.']}}
     Path(dest).write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps({'customers':len(customers),'products':len(products),'sales':len(sales),'payments':len(payments),'priorDebts':len(prior),'expenses':len(expenses),'materials':len(materials),'unmappedSheet2Rows':len(unmapped),'output':dest},ensure_ascii=False))
 

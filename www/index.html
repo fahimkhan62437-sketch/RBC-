@@ -2729,7 +2729,7 @@ function importMigrationJson(){
  const input=$('migrationFile'); if(!input||!input.files.length)return alert('فایل JSON مهاجرت را انتخاب کنید.');
  const reader=new FileReader(); reader.onload=()=>{
   try{
-   const d=JSON.parse(reader.result); const names=['customers','products','sales','payments','expenses','priorDebts','materials'];
+   const d=JSON.parse(reader.result); const names=['customers','products','sales','payments','expenses','materials'];
    if(!d||typeof d!=='object'||!names.every(k=>Array.isArray(d[k]||[]))) throw new Error('ساختار ناقص');
    const valid=(arr)=>arr.every(x=>x&&typeof x==='object'&&typeof x.id==='string'&&Object.values(x).every(v=>typeof v!=='number'||(Number.isFinite(v)&&v>=0)));
    if(!names.every(k=>valid(d[k]||[]))) throw new Error('رکورد نامعتبر');
@@ -2752,7 +2752,7 @@ async function seedBundledImport(){
   const seeded=(db.migrationMeta?.bundledSeedSources||[]);
   if(seeded.includes(source))return;
   const r=await fetch(BUNDLED_IMPORT_URL,{cache:'no-store'}); if(!r.ok)throw new Error('فایل داده پیدا نشد');
-  const d=await r.json(); const names=['customers','products','sales','payments','expenses','priorDebts','materials'];
+  const d=await r.json(); const names=['customers','products','sales','payments','expenses','materials'];
   const usedInvoices=new Set((db.sales||[]).filter(x=>!x.deleted).map(x=>String(x.invoiceNo||'')));
   (d.sales||[]).forEach(x=>{const original=String(x.invoiceNo||'RBC-XLS'); let candidate=original,suffix=2; while(usedInvoices.has(candidate)){candidate='XLS-'+original+(suffix>2?'-'+suffix:'');suffix++;} if(candidate!==original){x.sourceInvoiceNo=original;x.invoiceNo=candidate;} usedInvoices.add(candidate);});
   names.forEach(key=>{const old=new Set((db[key]||[]).map(x=>x.id));(d[key]||[]).forEach(x=>{if(!old.has(x.id))db[key].push({...x,migratedAt:Date.now(),bundledImport:true});});});
