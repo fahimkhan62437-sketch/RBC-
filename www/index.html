@@ -2732,9 +2732,11 @@ function importMigrationJson(){
    if(!d||typeof d!=='object'||!names.every(k=>Array.isArray(d[k]||[]))) throw new Error('ساختار ناقص');
    const valid=(arr)=>arr.every(x=>x&&typeof x==='object'&&typeof x.id==='string'&&Object.values(x).every(v=>typeof v!=='number'||(Number.isFinite(v)&&v>=0)));
    if(!names.every(k=>valid(d[k]||[]))) throw new Error('رکورد نامعتبر');
+   const usedInvoices=new Set((db.sales||[]).filter(x=>!x.deleted).map(x=>String(x.invoiceNo||'')));
+   (d.sales||[]).forEach(x=>{const original=String(x.invoiceNo||'RBC-XLS'); let candidate=original; let suffix=2; while(usedInvoices.has(candidate)){candidate='XLS-'+original+(suffix>2?'-'+suffix:''); suffix++;} if(candidate!==original){x.sourceInvoiceNo=original; x.invoiceNo=candidate;} usedInvoices.add(candidate);});
    const summary=names.map(k=>k+': '+(d[k]||[]).length).join(' | ');
-   $('migrationPreview').textContent='پیش‌نمایش: '+summary+(d.migrationMeta?.unmappedSheet2?.length?' | sheet 2: '+d.migrationMeta.unmappedSheet2.length+' ردیف برای بررسی دستی':'');
-   if(!confirm('اطلاعات با شناسهٔ تکراری نادیده گرفته و رکوردهای جدید اضافه می‌شوند. ادامه؟\n'+summary))return;
+   $('migrationPreview').textContent='پیش‌نمایش: '+summary+(d.migrationMeta?.unmappedSheet2?.length?' | sheet 2: '+d.migrationMeta.unmappedSheet2.length+' ردیف برای بررسی دستی':'')+' | شماره‌های تکراری با پیشوند XLS- اصلاح می‌شوند';
+   if(!confirm('اطلاعات با شناسهٔ تکراری نادیده گرفته و رکوردهای جدید اضافه می‌شوند. شماره فاکتور تکراری با پیشوند XLS- تغییر می‌کند. ادامه؟\n'+summary))return;
    const merge=(key)=>{const old=new Set((db[key]||[]).map(x=>x.id)); (d[key]||[]).forEach(x=>{if(!old.has(x.id))db[key].push({...x,migratedAt:Date.now()});});};
    names.forEach(merge); db.financeVars={...db.financeVars,...(d.financeVars||{})}; db.migrationMeta={...(db.migrationMeta||{}),lastImportAt:new Date().toISOString(),source:d.sourceWorkbook||'Excel JSON',unmappedSheet2:d.migrationMeta?.unmappedSheet2||[]};
    save(false); refreshSelectors(); renderAll(); input.value=''; alert('اطلاعات مهاجرت با موفقیت افزوده شد. sheet 2 عمداً وارد حساب‌ها نشد و برای نگاشت دستی حفظ شد.');

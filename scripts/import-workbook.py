@@ -65,6 +65,7 @@ def main(src, dest):
             products.append({'id':pid,'name':name,'unit':clean(unit) or 'عدد','price':0,'createdAt':0})
         return product_by_name[name]
     ws=get_sheet('بل فروشات')
+    invoice_seen=set()
     if ws:
         h=header_row(ws,['CUSTOMER','TOTAL'])
         if h:
@@ -84,7 +85,14 @@ def main(src, dest):
                     for i,x in enumerate(items):
                         x['line_total']=round(total/len(items),2) if i<len(items)-1 else round(remaining,2); remaining-=x['line_total']
                 sid=uid('sale',f"{col(d,'NO')}-{name}-{datev}-{r}")
-                sales.append({'id':sid,'invoiceNo':'RBC-'+clean(col(d,'NO')),'customerId':cid,'date':datev or '2024-05-25','items':items,'subtotal':total,'discount':0,'total':total,'createdAt':0,'migratedFrom':'بل فروشات'})
+                source_invoice='RBC-'+clean(col(d,'NO'))
+                invoice_no=source_invoice or 'RBC-XLS-'+str(r)
+                if invoice_no in invoice_seen:
+                    base='XLS-'+invoice_no; invoice_no=base; suffix=2
+                    while invoice_no in invoice_seen:
+                        invoice_no=f'{base}-{suffix}'; suffix+=1
+                invoice_seen.add(invoice_no)
+                sales.append({'id':sid,'invoiceNo':invoice_no,'sourceInvoiceNo':source_invoice,'customerId':cid,'date':datev or '2024-05-25','items':items,'subtotal':total,'discount':0,'total':total,'createdAt':0,'migratedFrom':'بل فروشات'})
                 paid=n(col(d,'PAID'))
                 if paid: payments.append({'id':uid('pay',sid),'invoiceId':sid,'customerId':cid,'amount':paid,'date':datev or '2024-05-25','note':'پرداخت واردشده از Excel','createdAt':0})
     ws=get_sheet('قرض')
