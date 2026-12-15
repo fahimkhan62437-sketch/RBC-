@@ -215,6 +215,7 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 <div id="editSaleNotice" class="notice" style="display:none"></div>
 <div class="card">
 <label>انتخاب مشتری</label><select id="saleCustomer"></select>
+<label>شماره فاکتور (قابل تغییر)</label><input id="saleInvoiceNo" placeholder="مثلاً RBC-00001" maxlength="40">
 <label>تاریخ فروش</label><input type="date" id="saleDate">
 <hr>
 <label>دسته‌بندی جنس</label><select id="saleCategory" onchange="filterSaleProducts()"><option value="">همه دسته‌ها</option></select>
@@ -401,6 +402,12 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 <label>بازیابی اطلاعات (فقط مدیر)</label>
 <input type="file" id="backupFile" accept=".json">
 <button class="btn green" onclick="restoreBackup()">بازیابی نسخه پشتیبان</button>
+<hr>
+<label>ورود اطلاعات Excel تبدیل‌شده (فقط مدیر)</label>
+<p class="muted">ابتدا فایل Excel را با ابزار <code>scripts/import-workbook.py</code> به JSON تبدیل کنید. دادهٔ خام Excel داخل برنامه یا GitHub قرار نمی‌گیرد.</p>
+<input type="file" id="migrationFile" accept=".json">
+<button class="btn orange" onclick="importMigrationJson()">پیش‌نمایش و افزودن اطلاعات مهاجرت</button>
+<div id="migrationPreview" class="muted"></div>
 </div>
 </div>
 </section>
@@ -769,7 +776,7 @@ function deleteCustomer(id){
  if(db.sales.some(s=>s.customerId===id)||db.payments.some(p=>p.customerId===id)||db.priorDebts.some(d=>d.customerId===id))
   return alert('این مشتری سابقه مالی دارد و قابل حذف نیست.');
  if(confirm('مشتری حذف شود؟')){
-  const _c=db.customers.find(c=>c.id===id); if(_c){ _c.deleted=true; _c.deletedAt=Date.now(); _c.updatedAt=Date.now(); } else { db.customers=db.customers.filter(c=>c.id!==id); }
+  recordPurge(id); db.customers=db.customers.filter(c=>c.id!==id);
   save();renderCustomers();refreshSelectors();
  }
 }
@@ -855,7 +862,7 @@ function editPriorDebt(id){
 function deletePriorDebt(id){
  if(!requireAdmin())return;
  if(!confirm('این قرض سابقه حذف شود؟'))return;
- const _pd=db.priorDebts.find(x=>x.id===id); if(_pd){ _pd.deleted=true; _pd.deletedAt=Date.now(); _pd.updatedAt=Date.now(); } else { db.priorDebts=db.priorDebts.filter(x=>x.id!==id); }
+ recordPurge(id); db.priorDebts=db.priorDebts.filter(x=>x.id!==id);
  save();renderPriorDebts();renderAll();
 }
 
@@ -922,7 +929,7 @@ function deleteProduct(id){
  if(db.sales.some(s=>s.items.some(i=>i.productId===id)))
   return alert('این جنس در فاکتورها استفاده شده و قابل حذف نیست.');
  if(confirm('این جنس حذف شود؟')){
-  const _p=db.products.find(p=>p.id===id); if(_p){ _p.deleted=true; _p.deletedAt=Date.now(); _p.updatedAt=Date.now(); } else { db.products=db.products.filter(p=>p.id!==id); }
+  recordPurge(id); db.products=db.products.filter(p=>p.id!==id);
   save();renderProducts();refreshSelectors();
  }
 }
@@ -991,7 +998,7 @@ function editMaterial(id){
 function deleteMaterial(id){
  if(!requireAdmin())return;
  if(!confirm('این مورد حذف شود؟'))return;
- const _m=db.materials.find(x=>x.id===id); if(_m){ _m.deleted=true; _m.deletedAt=Date.now(); _m.updatedAt=Date.now(); } else { db.materials=db.materials.filter(x=>x.id!==id); }
+ recordPurge(id); db.materials=db.materials.filter(x=>x.id!==id);
  selectedMaterialSet.delete(id);
  save();renderMaterials();
 }
@@ -1094,6 +1101,7 @@ function syncSaleDefaultPrice(){
 
 function prepareSale(){
  refreshSelectors();
+ if(!$('saleInvoiceNo').value){const n=num(db.settings.next_invoice_number)||1; $('saleInvoiceNo').value=(db.settings.invoice_prefix||'RBC-')+String(n).padStart(5,'0');}
  if(!$('saleDate').value)$('saleDate').value=today();
  syncSaleDefaultPrice();
  renderSaleItems();
@@ -1204,6 +1212,7 @@ function editInvoice(id){
  showPage('sales');
  refreshSelectors();
  $('saleCustomer').value=s.customerId;
+ $('saleInvoiceNo').value=s.invoiceNo||'';
  $('saleDate').value=s.date;
  $('saleDiscount').value=num(s.discount);
  $('salePaid').value=num(s.paid);
@@ -1223,17 +1232,20 @@ function deleteInvoice(id){
  }
  const s=db.sales.find(x=>x.id===id);
  if(!s)return;
- if(!confirm('فاکتور '+s.invoiceNo+' حذف شود و موجودی اجناس به انبار برگردد؟'))return;
+ if(!confirm('فاکتور '+s.invoiceNo+' باطل شود و موجودی اجناس به انبار برگردد؟ این عملیات در تاریخچه باقی می‌ماند.'))return;
 
  s.items.forEach(item=>{
   const prod=db.products.find(p=>p.id===item.productId);
   if(prod)prod.stock=num(prod.stock)+num(item.qty);
  });
 
- const _s=db.sales.find(x=>x.id===id); if(_s){ _s.deleted=true; _s.deletedAt=Date.now(); _s.updatedAt=Date.now(); } else { db.sales=db.sales.filter(x=>x.id!==id); }
+ const relatedPayments=db.payments.filter(p=>p.invoiceId===id||p.saleId===id).map(p=>p.id);
+ recordPurge(id); relatedPayments.forEach(recordPurge);
+ db.sales=db.sales.filter(x=>x.id!==id);
+ db.payments=db.payments.filter(x=>x.invoiceId!==id&&x.saleId!==id);
  save();
  renderAll();
- alert('فاکتور حذف شد و موجودی انبار به‌روزرسانی گردید.');
+ alert('فاکتور باطل شد و موجودی انبار به‌روزرسانی گردید. رکورد برای تاریخچه حفظ شد.');
 }
 
 function cancelEditSale(){
@@ -1245,6 +1257,7 @@ function cancelEditSale(){
  editingSaleId=null;
  editingSaleBackup=null;
  cart=[];
+ $('saleInvoiceNo').value='';
  $('saleDiscount').value=0;
  $('salePaid').value=0;
  $('salePageTitle').textContent='ثبت فروش جدید';
@@ -1276,7 +1289,10 @@ function completeSale(){
 
  let previousBalance=editingSaleBackup?num(editingSaleBackup.previousBalance):customerBalance(customerId);
  let number=num(db.settings.next_invoice_number)||1;
- let invoiceNo=editingSaleBackup?editingSaleBackup.invoiceNo:((db.settings.invoice_prefix||'RBC-')+String(number).padStart(5,'0'));
+ let enteredInvoice=($('saleInvoiceNo')?.value||'').trim();
+ let invoiceNo=editingSaleBackup?(enteredInvoice||editingSaleBackup.invoiceNo):(enteredInvoice||((db.settings.invoice_prefix||'RBC-')+String(number).padStart(5,'0')));
+ if(!invoiceNo)return alert('شماره فاکتور را وارد کنید.');
+ if(db.sales.some(x=>!x.deleted && x.invoiceNo===invoiceNo && x.id!==(editingSaleBackup?.id||''))) return alert('شماره فاکتور تکراری است؛ شماره دیگری وارد کنید.');
 
  let sale={
   id:editingSaleBackup?editingSaleBackup.id:uid(),
@@ -1316,6 +1332,7 @@ function completeSale(){
 
  save();
  cart=[];
+ $('saleInvoiceNo').value='';
  $('saleDiscount').value=0;
  $('salePaid').value=0;
 
@@ -1477,7 +1494,8 @@ function buildInvoiceSvg(d){
  out+=C(330,signTop+45,"امضای خریدار",{s:24,c:"#64748b"});
 
  const H=signTop+150+120;
- out+=C(620,signTop+150+62,(st.company_slogan||"TOGETHER FOR A BETTER FUTURE")+" — تشکر از خرید شما",{s:23,c:"#64748b"});
+ out+=C(620,signTop+150+45,(st.company_slogan||"TOGETHER FOR A BETTER FUTURE")+" — تشکر از خرید شما",{s:23,c:"#64748b"});
+  out+=C(620,signTop+150+82,"شرایط: کالا پس از تحویل بررسی شود؛ این فاکتور سند رسمی فروش و پرداخت است.",{s:19,c:"#64748b"});
 
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="${H}" viewBox="0 0 1240 ${H}"><rect width="100%" height="100%" fill="#fff"/>${out}</svg>`;
  return {svg,H};
@@ -1513,7 +1531,8 @@ function showInvoice(id){
    <img alt="invoice" style="width:100%;display:block" src="${invoiceSvgUrl(s)}">
   </div>
   <div class="no-print" style="text-align:center;padding:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-   <button class="btn green" onclick="shareInvoiceWhatsApp()">ارسال مستقیم (واتساپ / اشتراک‌گذاری)</button>
+   <button class="btn green" onclick="shareInvoiceWhatsApp()">ارسال عکس (واتساپ / اشتراک‌گذاری)</button>
+   <button class="btn" onclick="shareInvoiceWhatsAppBusiness()">ارسال با WhatsApp Business</button>
    <button class="btn" onclick="saveInvoiceImage()">ذخیره عکس فاکتور در گالری</button>
    ${admin?'<button class="btn orange" onclick="editInvoice(\''+s.id+'\')">اصلاح فاکتور</button>':''}
    <button class="btn" onclick="window.print()">چاپ فاکتور</button>
@@ -1689,6 +1708,24 @@ async function saveInvoiceImage(){
   let detail=String((e&&e.message)||e||'خطای نامشخص');
   alert('ذخیره عکس در گالری انجام نشد.\nجزئیات: '+detail);
  }
+}
+
+function whatsappPhone(phone){
+ let p=String(phone||'').replace(/[^0-9+]/g,'');
+ if(p.startsWith('00'))p='+'+p.slice(2);
+ if(p.startsWith('0'))p='+93'+p.slice(1);
+ return p.replace(/\D/g,'');
+}
+
+function shareInvoiceWhatsAppBusiness(){
+ const s=db.sales.find(x=>x.id===currentInvoiceId); if(!s)return;
+ const c=db.customers.find(x=>x.id===s.customerId); const phone=whatsappPhone(c?.phone);
+ const due=Math.max(0,num(s.total)-invoicePaid(s));
+ const text=`سلام ${c?.name||'مشتری گرامی'}، فاکتور ${s.invoiceNo} از ${db.settings.company_name||'RBC Company'} به مبلغ ${money(s.total)} صادر شد. پرداخت‌شده: ${money(invoicePaid(s))}، باقی‌مانده: ${money(due)}. تاریخ: ${s.date}`;
+ const businessUrl='whatsapp-business://send?'+(phone?'phone='+encodeURIComponent(phone)+'&':'')+'text='+encodeURIComponent(text);
+ const webUrl='https://wa.me/'+(phone||'')+'?text='+encodeURIComponent(text);
+ try{window.location.href=businessUrl; setTimeout(()=>{if(document.visibilityState==='visible')window.location.href=webUrl;},900);}
+ catch(e){window.open(webUrl,'_blank');}
 }
 
 async function shareInvoiceWhatsApp(){
@@ -2024,7 +2061,7 @@ function deletePayment(id){
  let p=db.payments.find(x=>x.id===id);
  if(!p)return;
  if(!confirm('آیا از حذف این پرداخت مطمئن هستید؟'))return;
- const _pay=db.payments.find(x=>x.id===id); if(_pay){ _pay.deleted=true; _pay.deletedAt=Date.now(); _pay.updatedAt=Date.now(); } else { db.payments=db.payments.filter(x=>x.id!==id); }
+ recordPurge(id); db.payments=db.payments.filter(x=>x.id!==id);
  save();renderLedger();renderAll();
  alert('پرداخت حذف شد.');
 }
@@ -2153,7 +2190,7 @@ function editExpense(id){
 function deleteExpense(id){
  if(!requireAdmin())return;
  if(!confirm('این مصرف حذف شود؟'))return;
- const _e=db.expenses.find(x=>x.id===id); if(_e){ _e.deleted=true; _e.deletedAt=Date.now(); _e.updatedAt=Date.now(); } else { db.expenses=db.expenses.filter(x=>x.id!==id); }
+ recordPurge(id); db.expenses=db.expenses.filter(x=>x.id!==id);
  selectedExpenseSet.delete(id);
  save();renderExpenses();renderAll();
 }
@@ -2497,15 +2534,21 @@ function saveTeamSyncConfig(){
  alert('تنظیمات همگام‌سازی ذخیره شد.');
 }
 
+function recordPurge(id){
+ if(!id)return;
+ db.purgedIds=Array.from(new Set([...(db.purgedIds||[]),String(id)])).slice(-10000);
+}
+
 function mergeArraysById(localArr,remoteArr){
- // Tombstone-aware merge: حذف نرم باید بر رکورد فعال قدیمی اولویت داشته باشد.
+ // رکوردهای purged به‌صورت دائمی از merge کنار گذاشته می‌شوند.
+ // Tombstone-aware merge: حذف نرم قدیمی باید بر رکورد فعال قدیمی اولویت داشته باشد.
  // چون در برنامه مسیر «لغو حذف» وجود ندارد، هیچ رکورد حذف‌شده‌ای نباید
  // فقط به‌خاطر دریافت نسخه فعال قدیمی از Firebase دوباره ظاهر شود.
  const map=new Map();
  (localArr||[]).forEach(x=>{ if(x && x.id) map.set(x.id,x); });
  const admin=isAdmin();
  (remoteArr||[]).forEach(x=>{
-  if(!x || !x.id) return;
+  if(!x || !x.id || (db.purgedIds||[]).includes(String(x.id))) return;
   const prev=map.get(x.id);
   if(!prev){
    map.set(x.id,x);
@@ -2545,12 +2588,13 @@ async function syncTeamData(manual=false){
  const teamCode=db.settings.team_code||'RBC-TEAM-10';
  if(authSession.claims.team!==teamCode){if(manual)alert('کد تیم با Custom Claim حساب Firebase برابر نیست.');return;}
  const url=authQuery(`${base}/rbc_sync/${encodeURIComponent(teamCode)}.json`);
- const payload=()=>({customers:db.customers,products:db.products,sales:db.sales,payments:db.payments,expenses:db.expenses,priorDebts:db.priorDebts,materials:db.materials,financeVars:db.financeVars,syncedAt:Date.now()});
+ const payload=()=>({customers:db.customers,products:db.products,sales:db.sales,payments:db.payments,expenses:db.expenses,priorDebts:db.priorDebts,materials:db.materials,purgedIds:db.purgedIds||[],financeVars:db.financeVars,syncedAt:Date.now()});
  try{
   const r=await fetchWithTimeout(url,{headers:{'X-Firebase-ETag':'true'}});
   if(!r.ok)throw new Error(`GET ${r.status}`);
   const remote=await r.json(); const etag=r.headers.get('ETag')||'*';
   if(remote&&typeof remote==='object'){
+   db.purgedIds=Array.from(new Set([...(db.purgedIds||[]),...(Array.isArray(remote.purgedIds)?remote.purgedIds:[])]));
    for(const k of ['customers','products','sales','payments','expenses','priorDebts','materials'])db[k]=mergeArraysById(db[k],remote[k]);
    if(!isAdmin()&&remote.financeVars)db.financeVars={...db.financeVars,...remote.financeVars};
   }
@@ -2559,7 +2603,7 @@ async function syncTeamData(manual=false){
    const latest=await fetchWithTimeout(url,{headers:{'X-Firebase-ETag':'true'}});
    if(!latest.ok)throw new Error(`RETRY GET ${latest.status}`);
    const latestRemote=await latest.json(); const latestEtag=latest.headers.get('ETag')||'*';
-   if(latestRemote&&typeof latestRemote==='object')for(const k of ['customers','products','sales','payments','expenses','priorDebts','materials'])db[k]=mergeArraysById(db[k],latestRemote[k]);
+   if(latestRemote&&typeof latestRemote==='object'){ db.purgedIds=Array.from(new Set([...(db.purgedIds||[]),...(Array.isArray(latestRemote.purgedIds)?latestRemote.purgedIds:[])])); for(const k of ['customers','products','sales','payments','expenses','priorDebts','materials'])db[k]=mergeArraysById(db[k],latestRemote[k]); }
    put=await fetchWithTimeout(url,{method:'PUT',headers:{'Content-Type':'application/json','if-match':latestEtag},body:JSON.stringify(payload())});
   }
   if(!put.ok)throw new Error(`PUT ${put.status}`);
@@ -2655,11 +2699,13 @@ function restoreBackup(){
     ...base,
     customers:Array.isArray(d.customers)?d.customers:[],
     products:Array.isArray(d.products)?d.products:[],
+    purgedIds:Array.isArray(d.purgedIds)?d.purgedIds.filter(x=>typeof x==='string'):[],
     sales:Array.isArray(d.sales)?d.sales:[],
     payments:Array.isArray(d.payments)?d.payments:[],
     expenses:Array.isArray(d.expenses)?d.expenses:[],
     priorDebts:Array.isArray(d.priorDebts)?d.priorDebts:[],
     materials:Array.isArray(d.materials)?d.materials:[],
+    migrationMeta:(d.migrationMeta&&typeof d.migrationMeta==='object')?d.migrationMeta:{},
     financeVars:{...base.financeVars,...(d.financeVars||{})},
     settings:{...base.settings,...(d.settings||{})}
    };
@@ -2674,6 +2720,26 @@ function restoreBackup(){
  };
  reader.readAsText(input.files[0]);
   input.value='';
+}
+
+
+function importMigrationJson(){
+ if(!requireAdmin('ورود اطلاعات فقط برای مدیر مجاز است.'))return;
+ const input=$('migrationFile'); if(!input||!input.files.length)return alert('فایل JSON مهاجرت را انتخاب کنید.');
+ const reader=new FileReader(); reader.onload=()=>{
+  try{
+   const d=JSON.parse(reader.result); const names=['customers','products','sales','payments','expenses','priorDebts','materials'];
+   if(!d||typeof d!=='object'||!names.every(k=>Array.isArray(d[k]||[]))) throw new Error('ساختار ناقص');
+   const valid=(arr)=>arr.every(x=>x&&typeof x==='object'&&typeof x.id==='string'&&Object.values(x).every(v=>typeof v!=='number'||(Number.isFinite(v)&&v>=0)));
+   if(!names.every(k=>valid(d[k]||[]))) throw new Error('رکورد نامعتبر');
+   const summary=names.map(k=>k+': '+(d[k]||[]).length).join(' | ');
+   $('migrationPreview').textContent='پیش‌نمایش: '+summary+(d.migrationMeta?.unmappedSheet2?.length?' | sheet 2: '+d.migrationMeta.unmappedSheet2.length+' ردیف برای بررسی دستی':'');
+   if(!confirm('اطلاعات با شناسهٔ تکراری نادیده گرفته و رکوردهای جدید اضافه می‌شوند. ادامه؟\n'+summary))return;
+   const merge=(key)=>{const old=new Set((db[key]||[]).map(x=>x.id)); (d[key]||[]).forEach(x=>{if(!old.has(x.id))db[key].push({...x,migratedAt:Date.now()});});};
+   names.forEach(merge); db.financeVars={...db.financeVars,...(d.financeVars||{})}; db.migrationMeta={...(db.migrationMeta||{}),lastImportAt:new Date().toISOString(),source:d.sourceWorkbook||'Excel JSON',unmappedSheet2:d.migrationMeta?.unmappedSheet2||[]};
+   save(false); refreshSelectors(); renderAll(); input.value=''; alert('اطلاعات مهاجرت با موفقیت افزوده شد. sheet 2 عمداً وارد حساب‌ها نشد و برای نگاشت دستی حفظ شد.');
+  }catch(e){console.error(e);alert('فایل مهاجرت معتبر نیست: '+e.message);}
+ }; reader.readAsText(input.files[0]);
 }
 
 

@@ -86,6 +86,16 @@ jobs:
             fi
           fi
 
+
+      - name: Apply RBC logo as Android app icon
+        run: |
+          mkdir -p android/app/src/main/res/drawable
+          cp assets/icon.png android/app/src/main/res/drawable/rbc_icon.png
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            sed -i 's|android:icon="@mipmap/ic_launcher"|android:icon="@drawable/rbc_icon"|g' "$MANIFEST"
+          fi
+
       - name: Build debug APK
         run: |
           cd android
