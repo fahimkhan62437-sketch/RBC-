@@ -606,9 +606,26 @@ function saleItemName(item,catalog){
  return String(name).trim()||'جنس نامشخص';
 }
 
+function invoiceImportOrder(s,index=0){
+ const explicit=Number(s?.importOrder);
+ if(Number.isFinite(explicit))return explicit;
+ const raw=String(s?.sourceInvoiceNo||s?.invoiceNo||'');
+ const m=raw.match(/(\d+)\s*$/);
+ return m?Number(m[1]):index;
+}
+
+function invoiceDisplaySort(a,b){
+ const aImported=Boolean(a?.migratedFrom||a?.importOrder!==undefined||a?.sourceInvoiceNo);
+ const bImported=Boolean(b?.migratedFrom||b?.importOrder!==undefined||b?.sourceInvoiceNo);
+ if(aImported&&bImported)return invoiceImportOrder(a)-invoiceImportOrder(b);
+ if(aImported!==bImported)return aImported?-1:1;
+ return (Number(b?.createdAt)||0)-(Number(a?.createdAt)||0)||String(b?.date||'').localeCompare(String(a?.date||''));
+}
+
 function normalizeLegacyRecords(data){
  (data.expenses||[]).forEach(e=>{ if(e) e.name=expenseName(e); });
- (data.sales||[]).forEach(s=>{
+ (data.sales||[]).forEach((s,index)=>{
+  if(s && s.importOrder===undefined && (s.migratedFrom||s.sourceInvoiceNo)) s.importOrder=invoiceImportOrder(s,index);
   if(!Array.isArray(s.items))return;
   s.items.forEach(item=>{ if(item) item.name=saleItemName(item,data.products); });
  });
@@ -753,7 +770,7 @@ function renderDashboard(){
  $('dCustomers').textContent=activeOnly(db.customers).length;
  $('dProducts').textContent=activeOnly(db.products).length;
 
- let list=activeOnly(db.sales).sort((a,b)=>b.createdAt-a.createdAt).slice(0,5);
+ let list=activeOnly(db.sales).sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0)).slice(0,5);
  $('recentSales').innerHTML=list.length?table(
   ['فاکتور','مشتری','تاریخ','مبلغ'],
   list.map(s=>[esc(s.invoiceNo),esc(customerName(s.customerId)),esc(s.date),money(s.total)])
@@ -1401,7 +1418,7 @@ function renderCustomerPurchases(){
 function renderInvoices(){
  let q=$('iSearch').value.trim().toLowerCase();
  let list=activeOnly(db.sales)
-  .sort((a,b)=>b.createdAt-a.createdAt)
+  .sort(invoiceDisplaySort)
   .filter(s=>(s.invoiceNo+' '+customerName(s.customerId)).toLowerCase().includes(q));
  const admin=isAdmin();
 
@@ -1473,10 +1490,10 @@ function buildInvoiceSvg(d){
  const tableTop=y+50;
  out+=`<rect x="60" y="${tableTop}" width="1120" height="70" rx="8" fill="#eaf0fa"/>`;
  const hy=tableTop+45;
- out+=C(1140,hy,"ردیف",{c:BLUE})+R(1085,hy,"جنس",{c:BLUE})+C(570,hy,"تعداد",{c:BLUE})+C(395,hy,"قیمت واحد",{c:BLUE})+C(170,hy,"مجموع",{c:BLUE});
+ out+=C(1140,hy,"ردیف",{c:BLUE})+R(1085,hy,"جنس / دسته",{c:BLUE})+C(570,hy,"تعداد",{c:BLUE})+C(395,hy,"قیمت واحد",{c:BLUE})+C(170,hy,"مجموع",{c:BLUE});
  let rowTop=tableTop+70;
  d.items.forEach((x,n)=>{
-  const lines=wrap(x.product_name,430);
+  const lines=wrap(x.product_name+(x.category?' | دسته: '+x.category:''),430);
   const h=Math.max(78,lines.length*lineH+34);
   const cy=rowTop+h/2+9;
   out+=`<line x1="60" y1="${rowTop}" x2="1180" y2="${rowTop}" stroke="#dce4f2"/>`;
@@ -1532,7 +1549,10 @@ function invoiceData(s){
  return {
   invoice:{invoice_no:s.invoiceNo,date:s.date,customer_name:c?.name||'',customer_phone:c?.phone||'',customer_address:c?.address||'',
    subtotal:s.totalBeforeDiscount,discount:s.discount,total:s.total,previous_balance:prevBalance},
-  items:s.items.map(i=>({product_name:saleItemName(i),qty:i.qty,unit:i.unit||'عدد',price:i.price,line_total:i.qty*i.price})),
+  items:s.items.map(i=>{
+   const product=db.products.find(p=>p.id===i.productId);
+   return {product_name:saleItemName(i),category:i.category||i.product_category||product?.category||'بدون دسته',qty:i.qty,unit:i.unit||'عدد',price:i.price,line_total:i.qty*i.price};
+  }),
   payments:[{amount:invoicePaid(s)}],
   settings:{company_name:st.company_name,company_phone:st.company_phone,company_address:st.company_address,company_slogan:st.company_slogan,currency:st.currency||'AFN'}
  };
