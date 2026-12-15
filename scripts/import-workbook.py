@@ -66,6 +66,8 @@ def main(src, dest):
         return product_by_name[name]
     ws=get_sheet('بل فروشات')
     invoice_seen=set()
+    previous_no=None
+    invoice_cycle=0
     if ws:
         h=header_row(ws,['CUSTOMER','TOTAL'])
         if h:
@@ -73,8 +75,8 @@ def main(src, dest):
             dimensions=[x for x in headers if re.search(r'\d+\s*[x*]\s*\d+',x)]
             for r in range(h+1,ws.max_row+1):
                 d={headers[c-1]:ws.cell(r,c).value for c in range(1,ws.max_column+1)}
-                name=clean(col(d,'CUSTOMER')); total=n(col(d,'TOTAL')); datev=clean(col(d,'DATE'))
-                if not name and not total: continue
+                name=clean(col(d,'CUSTOMER')); total=n(col(d,'TOTAL')); datev=clean(col(d,'DATE')); raw_no=clean(col(d,'NO'))
+                if not raw_no or (not name and not total): continue
                 cid=customer(name); items=[]
                 for dim in dimensions:
                     q=n(d.get(dim));
@@ -85,8 +87,13 @@ def main(src, dest):
                     for i,x in enumerate(items):
                         x['line_total']=round(total/len(items),2) if i<len(items)-1 else round(remaining,2); remaining-=x['line_total']
                 sid=uid('sale',f"{col(d,'NO')}-{name}-{datev}-{r}")
-                source_invoice='RBC-'+clean(col(d,'NO'))
-                invoice_no=source_invoice or 'RBC-XLS-'+str(r)
+                numeric_no=n(raw_no)
+                if previous_no is not None and numeric_no < previous_no:
+                    invoice_cycle += 1
+                previous_no=numeric_no
+                prefix='RBC' if invoice_cycle==0 else 'RBPC'
+                source_invoice=(prefix+'-'+str(int(numeric_no))) if numeric_no else (prefix+'-XLS-'+str(r))
+                invoice_no=source_invoice
                 if invoice_no in invoice_seen:
                     base='XLS-'+invoice_no; invoice_no=base; suffix=2
                     while invoice_no in invoice_seen:
