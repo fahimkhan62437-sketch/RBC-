@@ -110,7 +110,7 @@ def main(src, dest):
             headers=[clean(ws.cell(h,c).value) for c in range(1,ws.max_column+1)]
             for r in range(h+1,ws.max_row+1):
                 d={headers[c-1]:ws.cell(r,c).value for c in range(1,ws.max_column+1)}; desc=clean(col(d,'DESCRIPTION')); amount=n(col(d,'AMOUNT'))
-                if desc and amount: expenses.append({'id':uid('expense',r),'description':desc,'amount':amount,'date':clean(col(d,'DATE')) or '2024-05-25','createdAt':0})
+                if desc and amount: expenses.append({'id':uid('expense',r),'name':desc,'description':desc,'amount':amount,'date':clean(col(d,'DATE')) or '2024-05-25','createdAt':0})
     for sheet in ['مواد خام و پخته','ماشینری']:
         ws=get_sheet(sheet)
         if not ws: continue
