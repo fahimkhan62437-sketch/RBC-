@@ -78,8 +78,8 @@ def main(src, dest):
                 cid=customer(name); items=[]
                 for dim in dimensions:
                     q=n(d.get(dim));
-                    if q: items.append({'productId':product(dim,'عدد'),'product_name':dim,'qty':q,'unit':'عدد','price':total/q if total and len(dimensions)==1 else 0,'line_total':0})
-                if not items: items=[{'productId':product('فروش متفرقه'),'product_name':'فروش متفرقه','qty':n(col(d,'Q')) or 1,'unit':'عدد','price':total,'line_total':total}]
+                    if q: items.append({'productId':product(dim,'عدد'),'product_name':dim,'category':clean(col(d,'CATEGORY')),'qty':q,'unit':'عدد','price':total/q if total and len(dimensions)==1 else 0,'line_total':0})
+                if not items: items=[{'productId':product('فروش متفرقه'),'product_name':'فروش متفرقه','category':clean(col(d,'CATEGORY')),'qty':n(col(d,'Q')) or 1,'unit':'عدد','price':total,'line_total':total}]
                 if items and sum(n(x.get('line_total')) for x in items)==0:
                     remaining=total
                     for i,x in enumerate(items):
@@ -92,7 +92,7 @@ def main(src, dest):
                     while invoice_no in invoice_seen:
                         invoice_no=f'{base}-{suffix}'; suffix+=1
                 invoice_seen.add(invoice_no)
-                sales.append({'id':sid,'invoiceNo':invoice_no,'sourceInvoiceNo':source_invoice,'customerId':cid,'date':datev or '2024-05-25','items':items,'subtotal':total,'discount':0,'total':total,'createdAt':0,'migratedFrom':'بل فروشات'})
+                sales.append({'id':sid,'invoiceNo':invoice_no,'sourceInvoiceNo':source_invoice,'customerId':cid,'date':datev or '2024-05-25','items':items,'subtotal':total,'discount':0,'total':total,'createdAt':0,'migratedFrom':'بل فروشات','importOrder':r})
                 paid=n(col(d,'PAID'))
                 if paid: payments.append({'id':uid('pay',sid),'invoiceId':sid,'customerId':cid,'amount':paid,'date':datev or '2024-05-25','note':'پرداخت واردشده از Excel','createdAt':0})
     ws=get_sheet('قرض')
