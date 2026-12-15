@@ -470,7 +470,7 @@ function loadDB(){
   let d=JSON.parse(localStorage.getItem(KEY));
   if(!d||typeof d!=='object')return initialDB();
   let b=initialDB();
-  return {...b,...d,
+  return normalizeLegacyRecords({...b,...d,
    customers:Array.isArray(d.customers)?d.customers:[],
    products:Array.isArray(d.products)?d.products:[],
    sales:Array.isArray(d.sales)?d.sales:[],
@@ -480,7 +480,7 @@ function loadDB(){
    materials:Array.isArray(d.materials)?d.materials:[],
    financeVars:{...b.financeVars,...(d.financeVars||{})},
    settings:{...b.settings,...(d.settings||{})}
-  };
+  });
  }catch(e){return initialDB();}
 }
 
@@ -592,6 +592,27 @@ function today(){
 function money(v){return snum(v).toLocaleString('en-US')+' '+(db.settings.currency||'AFN');}
 function esc(s){
  return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function expenseName(e){
+ const name=e?.description??e?.title??e?.expenseName??e?.name??e?.code??'';
+ return String(name).trim()||'هزینه بدون نام';
+}
+
+function saleItemName(item,catalog){
+ const products=catalog||(typeof db!=='undefined'&&Array.isArray(db.products)?db.products:[]);
+ const product=products.find(p=>p.id===item?.productId);
+ const name=item?.product_name??item?.productName??item?.name??product?.name??item?.code??'';
+ return String(name).trim()||'جنس نامشخص';
+}
+
+function normalizeLegacyRecords(data){
+ (data.expenses||[]).forEach(e=>{ if(e) e.name=expenseName(e); });
+ (data.sales||[]).forEach(s=>{
+  if(!Array.isArray(s.items))return;
+  s.items.forEach(item=>{ if(item) item.name=saleItemName(item,data.products); });
+ });
+ return data;
 }
 
 function updateHeaderBranding(){
@@ -1511,7 +1532,7 @@ function invoiceData(s){
  return {
   invoice:{invoice_no:s.invoiceNo,date:s.date,customer_name:c?.name||'',customer_phone:c?.phone||'',customer_address:c?.address||'',
    subtotal:s.totalBeforeDiscount,discount:s.discount,total:s.total,previous_balance:prevBalance},
-  items:s.items.map(i=>({product_name:i.name,qty:i.qty,unit:'عدد',price:i.price,line_total:i.qty*i.price})),
+  items:s.items.map(i=>({product_name:saleItemName(i),qty:i.qty,unit:i.unit||'عدد',price:i.price,line_total:i.qty*i.price})),
   payments:[{amount:invoicePaid(s)}],
   settings:{company_name:st.company_name,company_phone:st.company_phone,company_address:st.company_address,company_slogan:st.company_slogan,currency:st.currency||'AFN'}
  };
@@ -2229,7 +2250,7 @@ function renderExpenses(){
   ['انتخاب','تاریخ','عنوان مصرف','دسته‌بندی','مبلغ','عملیات'],
   list.map(e=>[
    '<input type="checkbox" style="width:18px;height:18px;margin:0" '+(selectedExpenseSet.has(e.id)?'checked':'')+' onchange="toggleExpenseCheck(\''+e.id+'\',this)">',
-   esc(e.date),esc(e.name),esc(e.category||'عمومی'),money(e.amount),
+   esc(e.date),esc(expenseName(e)),esc(e.category||'عمومی'),money(e.amount),
    '<div class="actions"><button class="btn purple small" onclick="exportSingleExpensePhoto(\''+e.id+'\')">رسید عکس</button>'+
    (admin?'<button class="btn small" onclick="editExpense(\''+e.id+'\')">ویرایش</button><button class="btn red small" onclick="deleteExpense(\''+e.id+'\')">حذف</button>':'')+
    '</div>'
@@ -2365,7 +2386,7 @@ function exportSingleExpensePhoto(id){
  openBrandedTablePhoto({
   title:'رسید هزینه — RBC Company',
   headers:['ردیف','عنوان هزینه','دسته‌بندی','تاریخ','مبلغ'],
-  rows:[['1',e.name,e.category||'عمومی',e.date,money(e.amount)]],
+  rows:[['1',expenseName(e),e.category||'عمومی',e.date,money(e.amount)]],
   totals:[{label:'مبلغ کل رسید',val:money(e.amount)}],
   filename:'RBC-Expense-'+e.id.slice(-6)+'.png'
  });
@@ -2379,7 +2400,7 @@ function exportSelectedExpensesPhoto(){
  openBrandedTablePhoto({
   title:'فاکتور هزینه‌ها ('+list.length+' از حداکثر ۲۰ قلم)',
   headers:['ردیف','عنوان هزینه','دسته‌بندی','تاریخ','مبلغ'],
-  rows:list.map((e,i)=>[String(i+1),e.name,e.category||'عمومی',e.date,money(e.amount)]),
+  rows:list.map((e,i)=>[String(i+1),expenseName(e),e.category||'عمومی',e.date,money(e.amount)]),
   totals:[{label:'تعداد اقلام',val:list.length+' قلم'},{label:'مجموع هزینه‌ها',val:money(sum)}],
   filename:'RBC-Expenses-Sheet-'+today()+'.png'
  });
