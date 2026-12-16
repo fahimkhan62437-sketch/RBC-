@@ -2607,7 +2607,8 @@ function mergeArraysById(localArr,remoteArr){
  // چون در برنامه مسیر «لغو حذف» وجود ندارد، هیچ رکورد حذف‌شده‌ای نباید
  // فقط به‌خاطر دریافت نسخه فعال قدیمی از Firebase دوباره ظاهر شود.
  const map=new Map();
- (localArr||[]).forEach(x=>{ if(x && x.id) map.set(x.id,x); });
+ const purged=new Set((db.purgedIds||[]).map(String));
+ (localArr||[]).forEach(x=>{ if(x && x.id && !purged.has(String(x.id))) map.set(x.id,x); });
  const admin=isAdmin();
  (remoteArr||[]).forEach(x=>{
   if(!x || !x.id || (db.purgedIds||[]).includes(String(x.id))) return;
@@ -2649,28 +2650,47 @@ async function syncTeamData(manual=false){
  if(Date.now()>authSession.expiresAt){signOutFirebase();if(manual)alert('نشست Firebase منقضی شده است؛ دوباره وارد شوید.');return;}
  const teamCode=db.settings.team_code||'RBC-TEAM-10';
  if(authSession.claims.team!==teamCode){if(manual)alert('کد تیم با Custom Claim حساب Firebase برابر نیست.');return;}
+ const replacementPending=Boolean(db.migrationMeta?.bundledReplacementPending);
+ if(replacementPending&&!manual)return;
+ if(replacementPending&&!isAdmin()){if(manual)alert('جایگزینی کامل Firebase فقط با حساب مدیر مجاز است.');return;}
  const url=authQuery(`${base}/rbc_sync/${encodeURIComponent(teamCode)}.json`);
+ const keys=['customers','products','sales','payments','expenses','priorDebts','materials'];
+ const incomingIds=()=>new Set(keys.flatMap(k=>(db[k]||[]).map(x=>String(x?.id||'')).filter(Boolean)));
+ const includeRemotePurges=(remote)=>{
+  const ids=incomingIds(),purged=new Set((db.purgedIds||[]).map(String));
+  (Array.isArray(remote?.purgedIds)?remote.purgedIds:[]).forEach(id=>purged.add(String(id)));
+  for(const k of keys)for(const x of (Array.isArray(remote?.[k])?remote[k]:[]))if(x?.id&&!ids.has(String(x.id)))purged.add(String(x.id));
+  ids.forEach(id=>purged.delete(id));
+  db.purgedIds=Array.from(purged);
+ };
+ const mergeRemote=(remote)=>{
+  if(!remote||typeof remote!=='object')return;
+  db.purgedIds=Array.from(new Set([...(db.purgedIds||[]),...(Array.isArray(remote.purgedIds)?remote.purgedIds:[])]));
+  if(replacementPending){includeRemotePurges(remote);return;}
+  for(const k of keys)db[k]=mergeArraysById(db[k],remote[k]);
+  if(!isAdmin()&&remote.financeVars)db.financeVars={...db.financeVars,...remote.financeVars};
+ };
  const payload=()=>({customers:db.customers,products:db.products,sales:db.sales,payments:db.payments,expenses:db.expenses,priorDebts:db.priorDebts,materials:db.materials,purgedIds:db.purgedIds||[],financeVars:db.financeVars,syncedAt:Date.now()});
  try{
   const r=await fetchWithTimeout(url,{headers:{'X-Firebase-ETag':'true'}});
   if(!r.ok)throw new Error(`GET ${r.status}`);
   const remote=await r.json(); const etag=r.headers.get('ETag')||'*';
-  if(remote&&typeof remote==='object'){
-   db.purgedIds=Array.from(new Set([...(db.purgedIds||[]),...(Array.isArray(remote.purgedIds)?remote.purgedIds:[])]));
-   for(const k of ['customers','products','sales','payments','expenses','priorDebts','materials'])db[k]=mergeArraysById(db[k],remote[k]);
-   if(!isAdmin()&&remote.financeVars)db.financeVars={...db.financeVars,...remote.financeVars};
-  }
+  mergeRemote(remote);
   let put=await fetchWithTimeout(url,{method:'PUT',headers:{'Content-Type':'application/json','if-match':etag},body:JSON.stringify(payload())});
   if(put.status===412){
    const latest=await fetchWithTimeout(url,{headers:{'X-Firebase-ETag':'true'}});
    if(!latest.ok)throw new Error(`RETRY GET ${latest.status}`);
    const latestRemote=await latest.json(); const latestEtag=latest.headers.get('ETag')||'*';
-   if(latestRemote&&typeof latestRemote==='object'){ db.purgedIds=Array.from(new Set([...(db.purgedIds||[]),...(Array.isArray(latestRemote.purgedIds)?latestRemote.purgedIds:[])])); for(const k of ['customers','products','sales','payments','expenses','priorDebts','materials'])db[k]=mergeArraysById(db[k],latestRemote[k]); }
+   mergeRemote(latestRemote);
    put=await fetchWithTimeout(url,{method:'PUT',headers:{'Content-Type':'application/json','if-match':latestEtag},body:JSON.stringify(payload())});
   }
   if(!put.ok)throw new Error(`PUT ${put.status}`);
+  if(replacementPending){
+   db.migrationMeta.bundledReplacementPending=false;
+   db.migrationMeta.bundledReplacementSyncedAt=new Date().toISOString();
+  }
   localStorage.setItem(KEY,JSON.stringify(db));renderAll();
-  if(manual)alert('همگام‌سازی امن با Firebase انجام شد.');
+  if(manual)alert(replacementPending?'جایگزینی کامل داده‌های فایل اکسل در Firebase انجام شد.':'همگام‌سازی امن با Firebase انجام شد.');
  }catch(e){console.error('sync failed',e);if(manual)alert('خطا در همگام‌سازی: '+(e.name==='AbortError'?'مهلت اتصال تمام شد':e.message));}
 }
 /* BACKUP & RESTORE */
@@ -2809,17 +2829,23 @@ function importMigrationJson(){
 
 async function seedBundledImport(){
  try{
-  const source='24.xlsx / بل فروشات';
+  const source='24.xlsx / full replacement / 2026-12-16';
   const seeded=(db.migrationMeta?.bundledSeedSources||[]);
   if(seeded.includes(source))return;
   const r=await fetch(BUNDLED_IMPORT_URL,{cache:'no-store'}); if(!r.ok)throw new Error('فایل داده پیدا نشد');
-  const d=await r.json(); const names=['customers','products','sales','payments','expenses','materials'];
-  const usedInvoices=new Set((db.sales||[]).filter(x=>!x.deleted).map(x=>String(x.invoiceNo||'')));
-  (d.sales||[]).forEach(x=>{const original=String(x.invoiceNo||'RBC-XLS'); let candidate=original,suffix=2; while(usedInvoices.has(candidate)){candidate='XLS-'+original+(suffix>2?'-'+suffix:'');suffix++;} if(candidate!==original){x.sourceInvoiceNo=original;x.invoiceNo=candidate;} usedInvoices.add(candidate);});
-  names.forEach(key=>{const old=new Set((db[key]||[]).map(x=>x.id));(d[key]||[]).forEach(x=>{if(!old.has(x.id))db[key].push({...x,migratedAt:Date.now(),bundledImport:true});});});
-  db.financeVars={...db.financeVars,...(d.financeVars||{})}; db.migrationMeta={...(db.migrationMeta||{}),bundledSeedSources:[...seeded,source],bundledSeededAt:new Date().toISOString(),source:d.sourceWorkbook||'24.xlsx'};
+  const d=await r.json(); const keys=['customers','products','sales','payments','expenses','priorDebts','materials'];
+  if(!keys.every(k=>Array.isArray(d[k])))throw new Error('ساختار فایل داده ناقص است');
+  const at=Date.now();
+  const importedIds=new Set(keys.flatMap(k=>(d[k]||[]).map(x=>String(x?.id||'')).filter(Boolean)));
+  const purged=new Set((db.purgedIds||[]).map(String));
+  for(const k of keys)for(const x of (db[k]||[]))if(x?.id&&!importedIds.has(String(x.id)))purged.add(String(x.id));
+  importedIds.forEach(id=>purged.delete(id));
+  db.purgedIds=Array.from(purged);
+  for(const k of keys)db[k]=(d[k]||[]).map(x=>({...x,migratedAt:at,bundledImport:true,updatedAt:at}));
+  db.financeVars={...(d.financeVars||{})};
+  db.migrationMeta={...(db.migrationMeta||{}),bundledSeedSources:[...seeded,source],bundledSeededAt:new Date().toISOString(),source:d.sourceWorkbook||'24.xlsx',unmappedSheet2:d.migrationMeta?.unmappedSheet2||[],bundledReplacementPending:true,bundledReplacementSource:source};
   save(false); refreshSelectors(); renderAll();
-  console.info('Bundled Excel data imported',d.sales?.length||0,d.customers?.length||0);
+  console.info('Bundled Excel data replaced locally; Firebase replacement is pending authenticated sync',d.sales?.length||0,d.customers?.length||0);
  }catch(e){console.error('Bundled import failed',e);}
 }
 
