@@ -91,7 +91,8 @@ def main(src, dest):
                 if previous_no is not None and numeric_no < previous_no:
                     invoice_cycle += 1
                 previous_no=numeric_no
-                prefix='RBC' if invoice_cycle==0 else 'RBPC'
+                invoice_group='F' if invoice_cycle==0 else 'S'
+                prefix='RBC-'+invoice_group
                 source_invoice=(prefix+'-'+str(int(numeric_no))) if numeric_no else (prefix+'-XLS-'+str(r))
                 invoice_no=source_invoice
                 if invoice_no in invoice_seen:
@@ -99,7 +100,7 @@ def main(src, dest):
                     while invoice_no in invoice_seen:
                         invoice_no=f'{base}-{suffix}'; suffix+=1
                 invoice_seen.add(invoice_no)
-                sales.append({'id':sid,'invoiceNo':invoice_no,'sourceInvoiceNo':source_invoice,'customerId':cid,'date':datev or '2024-05-25','items':items,'subtotal':total,'discount':0,'total':total,'createdAt':0,'migratedFrom':'بل فروشات','importOrder':r})
+                sales.append({'id':sid,'invoiceNo':invoice_no,'sourceInvoiceNo':source_invoice,'invoiceGroup':invoice_group,'customerId':cid,'date':datev or '2024-05-25','items':items,'subtotal':total,'discount':0,'total':total,'createdAt':0,'migratedFrom':'بل فروشات','importOrder':r})
                 paid=n(col(d,'PAID'))
                 if paid: payments.append({'id':uid('pay',sid),'invoiceId':sid,'customerId':cid,'amount':paid,'date':datev or '2024-05-25','note':'پرداخت واردشده از Excel','createdAt':0})
     ws=get_sheet('قرض')

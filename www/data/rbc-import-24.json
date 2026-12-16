@@ -358,8 +358,9 @@
   "sales": [
     {
       "id": "sale-29-فردین-2026-06-01-3",
-      "invoiceNo": "RBC-29",
-      "sourceInvoiceNo": "RBC-29",
+      "invoiceNo": "RBC-F-29",
+      "sourceInvoiceNo": "RBC-F-29",
+      "invoiceGroup": "F",
       "customerId": "cust-فردین",
       "date": "2026-06-01",
       "items": [
@@ -382,8 +383,9 @@
     },
     {
       "id": "sale-30-طارق-2026-06-01-4",
-      "invoiceNo": "RBC-30",
-      "sourceInvoiceNo": "RBC-30",
+      "invoiceNo": "RBC-F-30",
+      "sourceInvoiceNo": "RBC-F-30",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2026-06-01",
       "items": [
@@ -406,8 +408,9 @@
     },
     {
       "id": "sale-31-صفی-الله-2026-06-01-5",
-      "invoiceNo": "RBC-31",
-      "sourceInvoiceNo": "RBC-31",
+      "invoiceNo": "RBC-F-31",
+      "sourceInvoiceNo": "RBC-F-31",
+      "invoiceGroup": "F",
       "customerId": "cust-صفی-الله",
       "date": "2026-06-01",
       "items": [
@@ -430,8 +433,9 @@
     },
     {
       "id": "sale-32-گل-احمد-رکازاده-6",
-      "invoiceNo": "RBC-32",
-      "sourceInvoiceNo": "RBC-32",
+      "invoiceNo": "RBC-F-32",
+      "sourceInvoiceNo": "RBC-F-32",
+      "invoiceGroup": "F",
       "customerId": "cust-گل-احمد-رکازاده",
       "date": "2024-05-25",
       "items": [
@@ -454,8 +458,9 @@
     },
     {
       "id": "sale-33-عبدالصبور-7",
-      "invoiceNo": "RBC-33",
-      "sourceInvoiceNo": "RBC-33",
+      "invoiceNo": "RBC-F-33",
+      "sourceInvoiceNo": "RBC-F-33",
+      "invoiceGroup": "F",
       "customerId": "cust-عبدالصبور",
       "date": "2024-05-25",
       "items": [
@@ -478,8 +483,9 @@
     },
     {
       "id": "sale-34-خورشید-8",
-      "invoiceNo": "RBC-34",
-      "sourceInvoiceNo": "RBC-34",
+      "invoiceNo": "RBC-F-34",
+      "sourceInvoiceNo": "RBC-F-34",
+      "invoiceGroup": "F",
       "customerId": "cust-خورشید",
       "date": "2024-05-25",
       "items": [
@@ -511,8 +517,9 @@
     },
     {
       "id": "sale-35-دانش-9",
-      "invoiceNo": "RBC-35",
-      "sourceInvoiceNo": "RBC-35",
+      "invoiceNo": "RBC-F-35",
+      "sourceInvoiceNo": "RBC-F-35",
+      "invoiceGroup": "F",
       "customerId": "cust-دانش",
       "date": "2024-05-25",
       "items": [
@@ -562,8 +569,9 @@
     },
     {
       "id": "sale-36-اقرا-10",
-      "invoiceNo": "RBC-36",
-      "sourceInvoiceNo": "RBC-36",
+      "invoiceNo": "RBC-F-36",
+      "sourceInvoiceNo": "RBC-F-36",
+      "invoiceGroup": "F",
       "customerId": "cust-اقرا",
       "date": "2024-05-25",
       "items": [
@@ -586,8 +594,9 @@
     },
     {
       "id": "sale-37-خورشید-11",
-      "invoiceNo": "RBC-37",
-      "sourceInvoiceNo": "RBC-37",
+      "invoiceNo": "RBC-F-37",
+      "sourceInvoiceNo": "RBC-F-37",
+      "invoiceGroup": "F",
       "customerId": "cust-خورشید",
       "date": "2024-05-25",
       "items": [
@@ -610,8 +619,9 @@
     },
     {
       "id": "sale-38-یارمل-12",
-      "invoiceNo": "RBC-38",
-      "sourceInvoiceNo": "RBC-38",
+      "invoiceNo": "RBC-F-38",
+      "sourceInvoiceNo": "RBC-F-38",
+      "invoiceGroup": "F",
       "customerId": "cust-یارمل",
       "date": "2024-05-25",
       "items": [
@@ -661,8 +671,9 @@
     },
     {
       "id": "sale-39-طارق-13",
-      "invoiceNo": "RBC-39",
-      "sourceInvoiceNo": "RBC-39",
+      "invoiceNo": "RBC-F-39",
+      "sourceInvoiceNo": "RBC-F-39",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -703,8 +714,9 @@
     },
     {
       "id": "sale-40-المدینه-14",
-      "invoiceNo": "RBC-40",
-      "sourceInvoiceNo": "RBC-40",
+      "invoiceNo": "RBC-F-40",
+      "sourceInvoiceNo": "RBC-F-40",
+      "invoiceGroup": "F",
       "customerId": "cust-المدینه",
       "date": "2024-05-25",
       "items": [
@@ -745,8 +757,9 @@
     },
     {
       "id": "sale-41-طارق-15",
-      "invoiceNo": "RBC-41",
-      "sourceInvoiceNo": "RBC-41",
+      "invoiceNo": "RBC-F-41",
+      "sourceInvoiceNo": "RBC-F-41",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -787,8 +800,9 @@
     },
     {
       "id": "sale-42-شاداب-16",
-      "invoiceNo": "RBC-42",
-      "sourceInvoiceNo": "RBC-42",
+      "invoiceNo": "RBC-F-42",
+      "sourceInvoiceNo": "RBC-F-42",
+      "invoiceGroup": "F",
       "customerId": "cust-شاداب",
       "date": "2024-05-25",
       "items": [
@@ -829,8 +843,9 @@
     },
     {
       "id": "sale-43-امید-17",
-      "invoiceNo": "RBC-43",
-      "sourceInvoiceNo": "RBC-43",
+      "invoiceNo": "RBC-F-43",
+      "sourceInvoiceNo": "RBC-F-43",
+      "invoiceGroup": "F",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -871,8 +886,9 @@
     },
     {
       "id": "sale-44-وسیم-زاده-18",
-      "invoiceNo": "RBC-44",
-      "sourceInvoiceNo": "RBC-44",
+      "invoiceNo": "RBC-F-44",
+      "sourceInvoiceNo": "RBC-F-44",
+      "invoiceGroup": "F",
       "customerId": "cust-وسیم-زاده",
       "date": "2024-05-25",
       "items": [
@@ -913,8 +929,9 @@
     },
     {
       "id": "sale-45-عبدالصبور-19",
-      "invoiceNo": "RBC-45",
-      "sourceInvoiceNo": "RBC-45",
+      "invoiceNo": "RBC-F-45",
+      "sourceInvoiceNo": "RBC-F-45",
+      "invoiceGroup": "F",
       "customerId": "cust-عبدالصبور",
       "date": "2024-05-25",
       "items": [
@@ -964,8 +981,9 @@
     },
     {
       "id": "sale-46-وسیم-زاده-20",
-      "invoiceNo": "RBC-46",
-      "sourceInvoiceNo": "RBC-46",
+      "invoiceNo": "RBC-F-46",
+      "sourceInvoiceNo": "RBC-F-46",
+      "invoiceGroup": "F",
       "customerId": "cust-وسیم-زاده",
       "date": "2024-05-25",
       "items": [
@@ -1006,8 +1024,9 @@
     },
     {
       "id": "sale-47-دلاور-قناعت-21",
-      "invoiceNo": "RBC-47",
-      "sourceInvoiceNo": "RBC-47",
+      "invoiceNo": "RBC-F-47",
+      "sourceInvoiceNo": "RBC-F-47",
+      "invoiceGroup": "F",
       "customerId": "cust-دلاور-قناعت",
       "date": "2024-05-25",
       "items": [
@@ -1039,8 +1058,9 @@
     },
     {
       "id": "sale-48-طارق-22",
-      "invoiceNo": "RBC-48",
-      "sourceInvoiceNo": "RBC-48",
+      "invoiceNo": "RBC-F-48",
+      "sourceInvoiceNo": "RBC-F-48",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -1063,8 +1083,9 @@
     },
     {
       "id": "sale-49-امید-23",
-      "invoiceNo": "RBC-49",
-      "sourceInvoiceNo": "RBC-49",
+      "invoiceNo": "RBC-F-49",
+      "sourceInvoiceNo": "RBC-F-49",
+      "invoiceGroup": "F",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -1105,8 +1126,9 @@
     },
     {
       "id": "sale-50-قاری-نعمت-24",
-      "invoiceNo": "RBC-50",
-      "sourceInvoiceNo": "RBC-50",
+      "invoiceNo": "RBC-F-50",
+      "sourceInvoiceNo": "RBC-F-50",
+      "invoiceGroup": "F",
       "customerId": "cust-قاری-نعمت",
       "date": "2024-05-25",
       "items": [
@@ -1129,8 +1151,9 @@
     },
     {
       "id": "sale-51-وسیم-زاده-26",
-      "invoiceNo": "RBC-51",
-      "sourceInvoiceNo": "RBC-51",
+      "invoiceNo": "RBC-F-51",
+      "sourceInvoiceNo": "RBC-F-51",
+      "invoiceGroup": "F",
       "customerId": "cust-وسیم-زاده",
       "date": "2024-05-25",
       "items": [
@@ -1180,8 +1203,9 @@
     },
     {
       "id": "sale-52-صادق-27",
-      "invoiceNo": "RBC-52",
-      "sourceInvoiceNo": "RBC-52",
+      "invoiceNo": "RBC-F-52",
+      "sourceInvoiceNo": "RBC-F-52",
+      "invoiceGroup": "F",
       "customerId": "cust-صادق",
       "date": "2024-05-25",
       "items": [
@@ -1222,8 +1246,9 @@
     },
     {
       "id": "sale-53-دلاور-قناعت-28",
-      "invoiceNo": "RBC-53",
-      "sourceInvoiceNo": "RBC-53",
+      "invoiceNo": "RBC-F-53",
+      "sourceInvoiceNo": "RBC-F-53",
+      "invoiceGroup": "F",
       "customerId": "cust-دلاور-قناعت",
       "date": "2024-05-25",
       "items": [
@@ -1246,8 +1271,9 @@
     },
     {
       "id": "sale-54-قاری-نعمت-29",
-      "invoiceNo": "RBC-54",
-      "sourceInvoiceNo": "RBC-54",
+      "invoiceNo": "RBC-F-54",
+      "sourceInvoiceNo": "RBC-F-54",
+      "invoiceGroup": "F",
       "customerId": "cust-قاری-نعمت",
       "date": "2024-05-25",
       "items": [
@@ -1270,8 +1296,9 @@
     },
     {
       "id": "sale-55-بابکرخیل-30",
-      "invoiceNo": "RBC-55",
-      "sourceInvoiceNo": "RBC-55",
+      "invoiceNo": "RBC-F-55",
+      "sourceInvoiceNo": "RBC-F-55",
+      "invoiceGroup": "F",
       "customerId": "cust-بابکرخیل",
       "date": "2024-05-25",
       "items": [
@@ -1312,8 +1339,9 @@
     },
     {
       "id": "sale-56-ولوله-خوست-31",
-      "invoiceNo": "RBC-56",
-      "sourceInvoiceNo": "RBC-56",
+      "invoiceNo": "RBC-F-56",
+      "sourceInvoiceNo": "RBC-F-56",
+      "invoiceGroup": "F",
       "customerId": "cust-ولوله-خوست",
       "date": "2024-05-25",
       "items": [
@@ -1336,8 +1364,9 @@
     },
     {
       "id": "sale-57-فردین-32",
-      "invoiceNo": "RBC-57",
-      "sourceInvoiceNo": "RBC-57",
+      "invoiceNo": "RBC-F-57",
+      "sourceInvoiceNo": "RBC-F-57",
+      "invoiceGroup": "F",
       "customerId": "cust-فردین",
       "date": "2024-05-25",
       "items": [
@@ -1369,8 +1398,9 @@
     },
     {
       "id": "sale-58-اکسفورد-33",
-      "invoiceNo": "RBC-58",
-      "sourceInvoiceNo": "RBC-58",
+      "invoiceNo": "RBC-F-58",
+      "sourceInvoiceNo": "RBC-F-58",
+      "invoiceGroup": "F",
       "customerId": "cust-اکسفورد",
       "date": "2024-05-25",
       "items": [
@@ -1411,8 +1441,9 @@
     },
     {
       "id": "sale-59-دانش-34",
-      "invoiceNo": "RBC-59",
-      "sourceInvoiceNo": "RBC-59",
+      "invoiceNo": "RBC-F-59",
+      "sourceInvoiceNo": "RBC-F-59",
+      "invoiceGroup": "F",
       "customerId": "cust-دانش",
       "date": "2024-05-25",
       "items": [
@@ -1462,8 +1493,9 @@
     },
     {
       "id": "sale-60-مجتبی-35",
-      "invoiceNo": "RBC-60",
-      "sourceInvoiceNo": "RBC-60",
+      "invoiceNo": "RBC-F-60",
+      "sourceInvoiceNo": "RBC-F-60",
+      "invoiceGroup": "F",
       "customerId": "cust-مجتبی",
       "date": "2024-05-25",
       "items": [
@@ -1504,8 +1536,9 @@
     },
     {
       "id": "sale-61-نور-قرطاسیه-36",
-      "invoiceNo": "RBC-61",
-      "sourceInvoiceNo": "RBC-61",
+      "invoiceNo": "RBC-F-61",
+      "sourceInvoiceNo": "RBC-F-61",
+      "invoiceGroup": "F",
       "customerId": "cust-نور-قرطاسیه",
       "date": "2024-05-25",
       "items": [
@@ -1528,8 +1561,9 @@
     },
     {
       "id": "sale-62-طارق-37",
-      "invoiceNo": "RBC-62",
-      "sourceInvoiceNo": "RBC-62",
+      "invoiceNo": "RBC-F-62",
+      "sourceInvoiceNo": "RBC-F-62",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -1552,8 +1586,9 @@
     },
     {
       "id": "sale-63-دلاور-قناعت-38",
-      "invoiceNo": "RBC-63",
-      "sourceInvoiceNo": "RBC-63",
+      "invoiceNo": "RBC-F-63",
+      "sourceInvoiceNo": "RBC-F-63",
+      "invoiceGroup": "F",
       "customerId": "cust-دلاور-قناعت",
       "date": "2024-05-25",
       "items": [
@@ -1576,8 +1611,9 @@
     },
     {
       "id": "sale-64-عبدالصبور-39",
-      "invoiceNo": "RBC-64",
-      "sourceInvoiceNo": "RBC-64",
+      "invoiceNo": "RBC-F-64",
+      "sourceInvoiceNo": "RBC-F-64",
+      "invoiceGroup": "F",
       "customerId": "cust-عبدالصبور",
       "date": "2024-05-25",
       "items": [
@@ -1609,8 +1645,9 @@
     },
     {
       "id": "sale-65-نور-قرطاسیه-40",
-      "invoiceNo": "RBC-65",
-      "sourceInvoiceNo": "RBC-65",
+      "invoiceNo": "RBC-F-65",
+      "sourceInvoiceNo": "RBC-F-65",
+      "invoiceGroup": "F",
       "customerId": "cust-نور-قرطاسیه",
       "date": "2024-05-25",
       "items": [
@@ -1633,8 +1670,9 @@
     },
     {
       "id": "sale-66-عبدالواحد-شیرزاد-41",
-      "invoiceNo": "RBC-66",
-      "sourceInvoiceNo": "RBC-66",
+      "invoiceNo": "RBC-F-66",
+      "sourceInvoiceNo": "RBC-F-66",
+      "invoiceGroup": "F",
       "customerId": "cust-عبدالواحد-شیرزاد",
       "date": "2024-05-25",
       "items": [
@@ -1675,8 +1713,9 @@
     },
     {
       "id": "sale-67-طارق-42",
-      "invoiceNo": "RBC-67",
-      "sourceInvoiceNo": "RBC-67",
+      "invoiceNo": "RBC-F-67",
+      "sourceInvoiceNo": "RBC-F-67",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -1717,8 +1756,9 @@
     },
     {
       "id": "sale-68-خورشید-43",
-      "invoiceNo": "RBC-68",
-      "sourceInvoiceNo": "RBC-68",
+      "invoiceNo": "RBC-F-68",
+      "sourceInvoiceNo": "RBC-F-68",
+      "invoiceGroup": "F",
       "customerId": "cust-خورشید",
       "date": "2024-05-25",
       "items": [
@@ -1759,8 +1799,9 @@
     },
     {
       "id": "sale-69-ظریف-قناعت-44",
-      "invoiceNo": "RBC-69",
-      "sourceInvoiceNo": "RBC-69",
+      "invoiceNo": "RBC-F-69",
+      "sourceInvoiceNo": "RBC-F-69",
+      "invoiceGroup": "F",
       "customerId": "cust-ظریف-قناعت",
       "date": "2024-05-25",
       "items": [
@@ -1792,8 +1833,9 @@
     },
     {
       "id": "sale-70-صفی-الله-45",
-      "invoiceNo": "RBC-70",
-      "sourceInvoiceNo": "RBC-70",
+      "invoiceNo": "RBC-F-70",
+      "sourceInvoiceNo": "RBC-F-70",
+      "invoiceGroup": "F",
       "customerId": "cust-صفی-الله",
       "date": "2024-05-25",
       "items": [
@@ -1816,8 +1858,9 @@
     },
     {
       "id": "sale-71-وسیم-زاده-46",
-      "invoiceNo": "RBC-71",
-      "sourceInvoiceNo": "RBC-71",
+      "invoiceNo": "RBC-F-71",
+      "sourceInvoiceNo": "RBC-F-71",
+      "invoiceGroup": "F",
       "customerId": "cust-وسیم-زاده",
       "date": "2024-05-25",
       "items": [
@@ -1849,8 +1892,9 @@
     },
     {
       "id": "sale-72-شاداب-47",
-      "invoiceNo": "RBC-72",
-      "sourceInvoiceNo": "RBC-72",
+      "invoiceNo": "RBC-F-72",
+      "sourceInvoiceNo": "RBC-F-72",
+      "invoiceGroup": "F",
       "customerId": "cust-شاداب",
       "date": "2024-05-25",
       "items": [
@@ -1873,8 +1917,9 @@
     },
     {
       "id": "sale-73-امید-48",
-      "invoiceNo": "RBC-73",
-      "sourceInvoiceNo": "RBC-73",
+      "invoiceNo": "RBC-F-73",
+      "sourceInvoiceNo": "RBC-F-73",
+      "invoiceGroup": "F",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -1924,8 +1969,9 @@
     },
     {
       "id": "sale-74-طارق-49",
-      "invoiceNo": "RBC-74",
-      "sourceInvoiceNo": "RBC-74",
+      "invoiceNo": "RBC-F-74",
+      "sourceInvoiceNo": "RBC-F-74",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -1966,8 +2012,9 @@
     },
     {
       "id": "sale-75-امید-50",
-      "invoiceNo": "RBC-75",
-      "sourceInvoiceNo": "RBC-75",
+      "invoiceNo": "RBC-F-75",
+      "sourceInvoiceNo": "RBC-F-75",
+      "invoiceGroup": "F",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -1990,8 +2037,9 @@
     },
     {
       "id": "sale-76-صادق-51",
-      "invoiceNo": "RBC-76",
-      "sourceInvoiceNo": "RBC-76",
+      "invoiceNo": "RBC-F-76",
+      "sourceInvoiceNo": "RBC-F-76",
+      "invoiceGroup": "F",
       "customerId": "cust-صادق",
       "date": "2024-05-25",
       "items": [
@@ -2023,8 +2071,9 @@
     },
     {
       "id": "sale-77-مجتبی-52",
-      "invoiceNo": "RBC-77",
-      "sourceInvoiceNo": "RBC-77",
+      "invoiceNo": "RBC-F-77",
+      "sourceInvoiceNo": "RBC-F-77",
+      "invoiceGroup": "F",
       "customerId": "cust-مجتبی",
       "date": "2024-05-25",
       "items": [
@@ -2047,8 +2096,9 @@
     },
     {
       "id": "sale-78-عبدالواحد-شیرزاد-53",
-      "invoiceNo": "RBC-78",
-      "sourceInvoiceNo": "RBC-78",
+      "invoiceNo": "RBC-F-78",
+      "sourceInvoiceNo": "RBC-F-78",
+      "invoiceGroup": "F",
       "customerId": "cust-عبدالواحد-شیرزاد",
       "date": "2024-05-25",
       "items": [
@@ -2089,8 +2139,9 @@
     },
     {
       "id": "sale-79-صادق-54",
-      "invoiceNo": "RBC-79",
-      "sourceInvoiceNo": "RBC-79",
+      "invoiceNo": "RBC-F-79",
+      "sourceInvoiceNo": "RBC-F-79",
+      "invoiceGroup": "F",
       "customerId": "cust-صادق",
       "date": "2024-05-25",
       "items": [
@@ -2122,8 +2173,9 @@
     },
     {
       "id": "sale-80-ولوله-خوست-55",
-      "invoiceNo": "RBC-80",
-      "sourceInvoiceNo": "RBC-80",
+      "invoiceNo": "RBC-F-80",
+      "sourceInvoiceNo": "RBC-F-80",
+      "invoiceGroup": "F",
       "customerId": "cust-ولوله-خوست",
       "date": "2024-05-25",
       "items": [
@@ -2164,8 +2216,9 @@
     },
     {
       "id": "sale-81-المدینه-56",
-      "invoiceNo": "RBC-81",
-      "sourceInvoiceNo": "RBC-81",
+      "invoiceNo": "RBC-F-81",
+      "sourceInvoiceNo": "RBC-F-81",
+      "invoiceGroup": "F",
       "customerId": "cust-المدینه",
       "date": "2024-05-25",
       "items": [
@@ -2188,8 +2241,9 @@
     },
     {
       "id": "sale-82-بشارت-57",
-      "invoiceNo": "RBC-82",
-      "sourceInvoiceNo": "RBC-82",
+      "invoiceNo": "RBC-F-82",
+      "sourceInvoiceNo": "RBC-F-82",
+      "invoiceGroup": "F",
       "customerId": "cust-بشارت",
       "date": "2024-05-25",
       "items": [
@@ -2221,8 +2275,9 @@
     },
     {
       "id": "sale-83-یارمل-58",
-      "invoiceNo": "RBC-83",
-      "sourceInvoiceNo": "RBC-83",
+      "invoiceNo": "RBC-F-83",
+      "sourceInvoiceNo": "RBC-F-83",
+      "invoiceGroup": "F",
       "customerId": "cust-یارمل",
       "date": "2024-05-25",
       "items": [
@@ -2263,8 +2318,9 @@
     },
     {
       "id": "sale-84-طارق-59",
-      "invoiceNo": "RBC-84",
-      "sourceInvoiceNo": "RBC-84",
+      "invoiceNo": "RBC-F-84",
+      "sourceInvoiceNo": "RBC-F-84",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -2287,8 +2343,9 @@
     },
     {
       "id": "sale-85-صادق-60",
-      "invoiceNo": "RBC-85",
-      "sourceInvoiceNo": "RBC-85",
+      "invoiceNo": "RBC-F-85",
+      "sourceInvoiceNo": "RBC-F-85",
+      "invoiceGroup": "F",
       "customerId": "cust-صادق",
       "date": "2024-05-25",
       "items": [
@@ -2338,8 +2395,9 @@
     },
     {
       "id": "sale-86-صادق-61",
-      "invoiceNo": "RBC-86",
-      "sourceInvoiceNo": "RBC-86",
+      "invoiceNo": "RBC-F-86",
+      "sourceInvoiceNo": "RBC-F-86",
+      "invoiceGroup": "F",
       "customerId": "cust-صادق",
       "date": "2024-05-25",
       "items": [
@@ -2362,8 +2420,9 @@
     },
     {
       "id": "sale-87-نورالله-ابرار-62",
-      "invoiceNo": "RBC-87",
-      "sourceInvoiceNo": "RBC-87",
+      "invoiceNo": "RBC-F-87",
+      "sourceInvoiceNo": "RBC-F-87",
+      "invoiceGroup": "F",
       "customerId": "cust-نورالله-ابرار",
       "date": "2024-05-25",
       "items": [
@@ -2386,8 +2445,9 @@
     },
     {
       "id": "sale-88-عبدالصبور-63",
-      "invoiceNo": "RBC-88",
-      "sourceInvoiceNo": "RBC-88",
+      "invoiceNo": "RBC-F-88",
+      "sourceInvoiceNo": "RBC-F-88",
+      "invoiceGroup": "F",
       "customerId": "cust-عبدالصبور",
       "date": "2024-05-25",
       "items": [
@@ -2428,8 +2488,9 @@
     },
     {
       "id": "sale-89-امید-64",
-      "invoiceNo": "RBC-89",
-      "sourceInvoiceNo": "RBC-89",
+      "invoiceNo": "RBC-F-89",
+      "sourceInvoiceNo": "RBC-F-89",
+      "invoiceGroup": "F",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -2470,8 +2531,9 @@
     },
     {
       "id": "sale-90-وسیم-زاده-65",
-      "invoiceNo": "RBC-90",
-      "sourceInvoiceNo": "RBC-90",
+      "invoiceNo": "RBC-F-90",
+      "sourceInvoiceNo": "RBC-F-90",
+      "invoiceGroup": "F",
       "customerId": "cust-وسیم-زاده",
       "date": "2024-05-25",
       "items": [
@@ -2494,8 +2556,9 @@
     },
     {
       "id": "sale-91-گل-احمد-رکازاده-66",
-      "invoiceNo": "RBC-91",
-      "sourceInvoiceNo": "RBC-91",
+      "invoiceNo": "RBC-F-91",
+      "sourceInvoiceNo": "RBC-F-91",
+      "invoiceGroup": "F",
       "customerId": "cust-گل-احمد-رکازاده",
       "date": "2024-05-25",
       "items": [
@@ -2545,8 +2608,9 @@
     },
     {
       "id": "sale-92-طارق-67",
-      "invoiceNo": "RBC-92",
-      "sourceInvoiceNo": "RBC-92",
+      "invoiceNo": "RBC-F-92",
+      "sourceInvoiceNo": "RBC-F-92",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -2587,8 +2651,9 @@
     },
     {
       "id": "sale-93-نورالله-ابرار-68",
-      "invoiceNo": "RBC-93",
-      "sourceInvoiceNo": "RBC-93",
+      "invoiceNo": "RBC-F-93",
+      "sourceInvoiceNo": "RBC-F-93",
+      "invoiceGroup": "F",
       "customerId": "cust-نورالله-ابرار",
       "date": "2024-05-25",
       "items": [
@@ -2611,8 +2676,9 @@
     },
     {
       "id": "sale-94-دلاور-قناعت-69",
-      "invoiceNo": "RBC-94",
-      "sourceInvoiceNo": "RBC-94",
+      "invoiceNo": "RBC-F-94",
+      "sourceInvoiceNo": "RBC-F-94",
+      "invoiceGroup": "F",
       "customerId": "cust-دلاور-قناعت",
       "date": "2024-05-25",
       "items": [
@@ -2644,8 +2710,9 @@
     },
     {
       "id": "sale-95-شاداب-70",
-      "invoiceNo": "RBC-95",
-      "sourceInvoiceNo": "RBC-95",
+      "invoiceNo": "RBC-F-95",
+      "sourceInvoiceNo": "RBC-F-95",
+      "invoiceGroup": "F",
       "customerId": "cust-شاداب",
       "date": "2024-05-25",
       "items": [
@@ -2677,8 +2744,9 @@
     },
     {
       "id": "sale-96-امید-71",
-      "invoiceNo": "RBC-96",
-      "sourceInvoiceNo": "RBC-96",
+      "invoiceNo": "RBC-F-96",
+      "sourceInvoiceNo": "RBC-F-96",
+      "invoiceGroup": "F",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -2701,8 +2769,9 @@
     },
     {
       "id": "sale-97-صفی-الله-72",
-      "invoiceNo": "RBC-97",
-      "sourceInvoiceNo": "RBC-97",
+      "invoiceNo": "RBC-F-97",
+      "sourceInvoiceNo": "RBC-F-97",
+      "invoiceGroup": "F",
       "customerId": "cust-صفی-الله",
       "date": "2024-05-25",
       "items": [
@@ -2743,8 +2812,9 @@
     },
     {
       "id": "sale-98-هیواد-73",
-      "invoiceNo": "RBC-98",
-      "sourceInvoiceNo": "RBC-98",
+      "invoiceNo": "RBC-F-98",
+      "sourceInvoiceNo": "RBC-F-98",
+      "invoiceGroup": "F",
       "customerId": "cust-هیواد",
       "date": "2024-05-25",
       "items": [
@@ -2767,8 +2837,9 @@
     },
     {
       "id": "sale-99-صادق-74",
-      "invoiceNo": "RBC-99",
-      "sourceInvoiceNo": "RBC-99",
+      "invoiceNo": "RBC-F-99",
+      "sourceInvoiceNo": "RBC-F-99",
+      "invoiceGroup": "F",
       "customerId": "cust-صادق",
       "date": "2024-05-25",
       "items": [
@@ -2791,8 +2862,9 @@
     },
     {
       "id": "sale-100-نور-قرطاسیه-75",
-      "invoiceNo": "RBC-100",
-      "sourceInvoiceNo": "RBC-100",
+      "invoiceNo": "RBC-F-100",
+      "sourceInvoiceNo": "RBC-F-100",
+      "invoiceGroup": "F",
       "customerId": "cust-نور-قرطاسیه",
       "date": "2024-05-25",
       "items": [
@@ -2824,8 +2896,9 @@
     },
     {
       "id": "sale-101-خورشید-77",
-      "invoiceNo": "RBC-101",
-      "sourceInvoiceNo": "RBC-101",
+      "invoiceNo": "RBC-F-101",
+      "sourceInvoiceNo": "RBC-F-101",
+      "invoiceGroup": "F",
       "customerId": "cust-خورشید",
       "date": "2024-05-25",
       "items": [
@@ -2866,8 +2939,9 @@
     },
     {
       "id": "sale-102-بشارت-78",
-      "invoiceNo": "RBC-102",
-      "sourceInvoiceNo": "RBC-102",
+      "invoiceNo": "RBC-F-102",
+      "sourceInvoiceNo": "RBC-F-102",
+      "invoiceGroup": "F",
       "customerId": "cust-بشارت",
       "date": "2024-05-25",
       "items": [
@@ -2899,8 +2973,9 @@
     },
     {
       "id": "sale-103-فردین-79",
-      "invoiceNo": "RBC-103",
-      "sourceInvoiceNo": "RBC-103",
+      "invoiceNo": "RBC-F-103",
+      "sourceInvoiceNo": "RBC-F-103",
+      "invoiceGroup": "F",
       "customerId": "cust-فردین",
       "date": "2024-05-25",
       "items": [
@@ -2923,8 +2998,9 @@
     },
     {
       "id": "sale-104-هیواد-80",
-      "invoiceNo": "RBC-104",
-      "sourceInvoiceNo": "RBC-104",
+      "invoiceNo": "RBC-F-104",
+      "sourceInvoiceNo": "RBC-F-104",
+      "invoiceGroup": "F",
       "customerId": "cust-هیواد",
       "date": "2024-05-25",
       "items": [
@@ -2947,8 +3023,9 @@
     },
     {
       "id": "sale-105-نور-قرطاسیه-81",
-      "invoiceNo": "RBC-105",
-      "sourceInvoiceNo": "RBC-105",
+      "invoiceNo": "RBC-F-105",
+      "sourceInvoiceNo": "RBC-F-105",
+      "invoiceGroup": "F",
       "customerId": "cust-نور-قرطاسیه",
       "date": "2024-05-25",
       "items": [
@@ -2971,8 +3048,9 @@
     },
     {
       "id": "sale-106-صادق-82",
-      "invoiceNo": "RBC-106",
-      "sourceInvoiceNo": "RBC-106",
+      "invoiceNo": "RBC-F-106",
+      "sourceInvoiceNo": "RBC-F-106",
+      "invoiceGroup": "F",
       "customerId": "cust-صادق",
       "date": "2024-05-25",
       "items": [
@@ -2995,8 +3073,9 @@
     },
     {
       "id": "sale-107-فردین-83",
-      "invoiceNo": "RBC-107",
-      "sourceInvoiceNo": "RBC-107",
+      "invoiceNo": "RBC-F-107",
+      "sourceInvoiceNo": "RBC-F-107",
+      "invoiceGroup": "F",
       "customerId": "cust-فردین",
       "date": "2024-05-25",
       "items": [
@@ -3028,8 +3107,9 @@
     },
     {
       "id": "sale-108-مجتبی-84",
-      "invoiceNo": "RBC-108",
-      "sourceInvoiceNo": "RBC-108",
+      "invoiceNo": "RBC-F-108",
+      "sourceInvoiceNo": "RBC-F-108",
+      "invoiceGroup": "F",
       "customerId": "cust-مجتبی",
       "date": "2024-05-25",
       "items": [
@@ -3070,8 +3150,9 @@
     },
     {
       "id": "sale-109-طارق-85",
-      "invoiceNo": "RBC-109",
-      "sourceInvoiceNo": "RBC-109",
+      "invoiceNo": "RBC-F-109",
+      "sourceInvoiceNo": "RBC-F-109",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -3103,8 +3184,9 @@
     },
     {
       "id": "sale-110-صفی-الله-86",
-      "invoiceNo": "RBC-110",
-      "sourceInvoiceNo": "RBC-110",
+      "invoiceNo": "RBC-F-110",
+      "sourceInvoiceNo": "RBC-F-110",
+      "invoiceGroup": "F",
       "customerId": "cust-صفی-الله",
       "date": "2024-05-25",
       "items": [
@@ -3136,8 +3218,9 @@
     },
     {
       "id": "sale-111-طارق-87",
-      "invoiceNo": "RBC-111",
-      "sourceInvoiceNo": "RBC-111",
+      "invoiceNo": "RBC-F-111",
+      "sourceInvoiceNo": "RBC-F-111",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -3160,8 +3243,9 @@
     },
     {
       "id": "sale-112-قاری-نعمت-88",
-      "invoiceNo": "RBC-112",
-      "sourceInvoiceNo": "RBC-112",
+      "invoiceNo": "RBC-F-112",
+      "sourceInvoiceNo": "RBC-F-112",
+      "invoiceGroup": "F",
       "customerId": "cust-قاری-نعمت",
       "date": "2024-05-25",
       "items": [
@@ -3193,8 +3277,9 @@
     },
     {
       "id": "sale-113-نور-قرطاسیه-89",
-      "invoiceNo": "RBC-113",
-      "sourceInvoiceNo": "RBC-113",
+      "invoiceNo": "RBC-F-113",
+      "sourceInvoiceNo": "RBC-F-113",
+      "invoiceGroup": "F",
       "customerId": "cust-نور-قرطاسیه",
       "date": "2024-05-25",
       "items": [
@@ -3217,8 +3302,9 @@
     },
     {
       "id": "sale-114-شاداب-90",
-      "invoiceNo": "RBC-114",
-      "sourceInvoiceNo": "RBC-114",
+      "invoiceNo": "RBC-F-114",
+      "sourceInvoiceNo": "RBC-F-114",
+      "invoiceGroup": "F",
       "customerId": "cust-شاداب",
       "date": "2024-05-25",
       "items": [
@@ -3250,8 +3336,9 @@
     },
     {
       "id": "sale-115-ولوله-خوست-91",
-      "invoiceNo": "RBC-115",
-      "sourceInvoiceNo": "RBC-115",
+      "invoiceNo": "RBC-F-115",
+      "sourceInvoiceNo": "RBC-F-115",
+      "invoiceGroup": "F",
       "customerId": "cust-ولوله-خوست",
       "date": "2024-05-25",
       "items": [
@@ -3283,8 +3370,9 @@
     },
     {
       "id": "sale-116-هیواد-92",
-      "invoiceNo": "RBC-116",
-      "sourceInvoiceNo": "RBC-116",
+      "invoiceNo": "RBC-F-116",
+      "sourceInvoiceNo": "RBC-F-116",
+      "invoiceGroup": "F",
       "customerId": "cust-هیواد",
       "date": "2024-05-25",
       "items": [
@@ -3307,8 +3395,9 @@
     },
     {
       "id": "sale-117-عبدالواحد-شیرزاد-93",
-      "invoiceNo": "RBC-117",
-      "sourceInvoiceNo": "RBC-117",
+      "invoiceNo": "RBC-F-117",
+      "sourceInvoiceNo": "RBC-F-117",
+      "invoiceGroup": "F",
       "customerId": "cust-عبدالواحد-شیرزاد",
       "date": "2024-05-25",
       "items": [
@@ -3358,8 +3447,9 @@
     },
     {
       "id": "sale-118-فردین-94",
-      "invoiceNo": "RBC-118",
-      "sourceInvoiceNo": "RBC-118",
+      "invoiceNo": "RBC-F-118",
+      "sourceInvoiceNo": "RBC-F-118",
+      "invoiceGroup": "F",
       "customerId": "cust-فردین",
       "date": "2024-05-25",
       "items": [
@@ -3400,8 +3490,9 @@
     },
     {
       "id": "sale-119-عبدالواحد-شیرزاد-95",
-      "invoiceNo": "RBC-119",
-      "sourceInvoiceNo": "RBC-119",
+      "invoiceNo": "RBC-F-119",
+      "sourceInvoiceNo": "RBC-F-119",
+      "invoiceGroup": "F",
       "customerId": "cust-عبدالواحد-شیرزاد",
       "date": "2024-05-25",
       "items": [
@@ -3460,8 +3551,9 @@
     },
     {
       "id": "sale-120-طارق-96",
-      "invoiceNo": "RBC-120",
-      "sourceInvoiceNo": "RBC-120",
+      "invoiceNo": "RBC-F-120",
+      "sourceInvoiceNo": "RBC-F-120",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -3493,8 +3585,9 @@
     },
     {
       "id": "sale-121-البیرونی-97",
-      "invoiceNo": "RBC-121",
-      "sourceInvoiceNo": "RBC-121",
+      "invoiceNo": "RBC-F-121",
+      "sourceInvoiceNo": "RBC-F-121",
+      "invoiceGroup": "F",
       "customerId": "cust-البیرونی",
       "date": "2024-05-25",
       "items": [
@@ -3535,8 +3628,9 @@
     },
     {
       "id": "sale-122-ولوله-خوست-98",
-      "invoiceNo": "RBC-122",
-      "sourceInvoiceNo": "RBC-122",
+      "invoiceNo": "RBC-F-122",
+      "sourceInvoiceNo": "RBC-F-122",
+      "invoiceGroup": "F",
       "customerId": "cust-ولوله-خوست",
       "date": "2024-05-25",
       "items": [
@@ -3559,8 +3653,9 @@
     },
     {
       "id": "sale-123-عبدالصبور-99",
-      "invoiceNo": "RBC-123",
-      "sourceInvoiceNo": "RBC-123",
+      "invoiceNo": "RBC-F-123",
+      "sourceInvoiceNo": "RBC-F-123",
+      "invoiceGroup": "F",
       "customerId": "cust-عبدالصبور",
       "date": "2024-05-25",
       "items": [
@@ -3610,8 +3705,9 @@
     },
     {
       "id": "sale-124-امید-100",
-      "invoiceNo": "RBC-124",
-      "sourceInvoiceNo": "RBC-124",
+      "invoiceNo": "RBC-F-124",
+      "sourceInvoiceNo": "RBC-F-124",
+      "invoiceGroup": "F",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -3643,8 +3739,9 @@
     },
     {
       "id": "sale-125-شاداب-101",
-      "invoiceNo": "RBC-125",
-      "sourceInvoiceNo": "RBC-125",
+      "invoiceNo": "RBC-F-125",
+      "sourceInvoiceNo": "RBC-F-125",
+      "invoiceGroup": "F",
       "customerId": "cust-شاداب",
       "date": "2024-05-25",
       "items": [
@@ -3667,8 +3764,9 @@
     },
     {
       "id": "sale-126-صادق-102",
-      "invoiceNo": "RBC-126",
-      "sourceInvoiceNo": "RBC-126",
+      "invoiceNo": "RBC-F-126",
+      "sourceInvoiceNo": "RBC-F-126",
+      "invoiceGroup": "F",
       "customerId": "cust-صادق",
       "date": "2024-05-25",
       "items": [
@@ -3709,8 +3807,9 @@
     },
     {
       "id": "sale-127-خورشید-103",
-      "invoiceNo": "RBC-127",
-      "sourceInvoiceNo": "RBC-127",
+      "invoiceNo": "RBC-F-127",
+      "sourceInvoiceNo": "RBC-F-127",
+      "invoiceGroup": "F",
       "customerId": "cust-خورشید",
       "date": "2024-05-25",
       "items": [
@@ -3742,8 +3841,9 @@
     },
     {
       "id": "sale-128-دانش-104",
-      "invoiceNo": "RBC-128",
-      "sourceInvoiceNo": "RBC-128",
+      "invoiceNo": "RBC-F-128",
+      "sourceInvoiceNo": "RBC-F-128",
+      "invoiceGroup": "F",
       "customerId": "cust-دانش",
       "date": "2024-05-25",
       "items": [
@@ -3775,8 +3875,9 @@
     },
     {
       "id": "sale-129-گل-احمد-رکازاده-105",
-      "invoiceNo": "RBC-129",
-      "sourceInvoiceNo": "RBC-129",
+      "invoiceNo": "RBC-F-129",
+      "sourceInvoiceNo": "RBC-F-129",
+      "invoiceGroup": "F",
       "customerId": "cust-گل-احمد-رکازاده",
       "date": "2024-05-25",
       "items": [
@@ -3799,8 +3900,9 @@
     },
     {
       "id": "sale-130-امید-106",
-      "invoiceNo": "RBC-130",
-      "sourceInvoiceNo": "RBC-130",
+      "invoiceNo": "RBC-F-130",
+      "sourceInvoiceNo": "RBC-F-130",
+      "invoiceGroup": "F",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -3823,8 +3925,9 @@
     },
     {
       "id": "sale-131-شاداب-107",
-      "invoiceNo": "RBC-131",
-      "sourceInvoiceNo": "RBC-131",
+      "invoiceNo": "RBC-F-131",
+      "sourceInvoiceNo": "RBC-F-131",
+      "invoiceGroup": "F",
       "customerId": "cust-شاداب",
       "date": "2024-05-25",
       "items": [
@@ -3856,8 +3959,9 @@
     },
     {
       "id": "sale-132-ظریف-قناعت-108",
-      "invoiceNo": "RBC-132",
-      "sourceInvoiceNo": "RBC-132",
+      "invoiceNo": "RBC-F-132",
+      "sourceInvoiceNo": "RBC-F-132",
+      "invoiceGroup": "F",
       "customerId": "cust-ظریف-قناعت",
       "date": "2024-05-25",
       "items": [
@@ -3916,8 +4020,9 @@
     },
     {
       "id": "sale-133-طارق-109",
-      "invoiceNo": "RBC-133",
-      "sourceInvoiceNo": "RBC-133",
+      "invoiceNo": "RBC-F-133",
+      "sourceInvoiceNo": "RBC-F-133",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -3958,8 +4063,9 @@
     },
     {
       "id": "sale-134-شاداب-110",
-      "invoiceNo": "RBC-134",
-      "sourceInvoiceNo": "RBC-134",
+      "invoiceNo": "RBC-F-134",
+      "sourceInvoiceNo": "RBC-F-134",
+      "invoiceGroup": "F",
       "customerId": "cust-شاداب",
       "date": "2024-05-25",
       "items": [
@@ -3982,8 +4088,9 @@
     },
     {
       "id": "sale-135-عبدالصبور-111",
-      "invoiceNo": "RBC-135",
-      "sourceInvoiceNo": "RBC-135",
+      "invoiceNo": "RBC-F-135",
+      "sourceInvoiceNo": "RBC-F-135",
+      "invoiceGroup": "F",
       "customerId": "cust-عبدالصبور",
       "date": "2024-05-25",
       "items": [
@@ -4006,8 +4113,9 @@
     },
     {
       "id": "sale-136-خورشید-112",
-      "invoiceNo": "RBC-136",
-      "sourceInvoiceNo": "RBC-136",
+      "invoiceNo": "RBC-F-136",
+      "sourceInvoiceNo": "RBC-F-136",
+      "invoiceGroup": "F",
       "customerId": "cust-خورشید",
       "date": "2024-05-25",
       "items": [
@@ -4030,8 +4138,9 @@
     },
     {
       "id": "sale-137-امید-113",
-      "invoiceNo": "RBC-137",
-      "sourceInvoiceNo": "RBC-137",
+      "invoiceNo": "RBC-F-137",
+      "sourceInvoiceNo": "RBC-F-137",
+      "invoiceGroup": "F",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -4072,8 +4181,9 @@
     },
     {
       "id": "sale-138-عبدالصبور-114",
-      "invoiceNo": "RBC-138",
-      "sourceInvoiceNo": "RBC-138",
+      "invoiceNo": "RBC-F-138",
+      "sourceInvoiceNo": "RBC-F-138",
+      "invoiceGroup": "F",
       "customerId": "cust-عبدالصبور",
       "date": "2024-05-25",
       "items": [
@@ -4114,8 +4224,9 @@
     },
     {
       "id": "sale-139-شاداب-115",
-      "invoiceNo": "RBC-139",
-      "sourceInvoiceNo": "RBC-139",
+      "invoiceNo": "RBC-F-139",
+      "sourceInvoiceNo": "RBC-F-139",
+      "invoiceGroup": "F",
       "customerId": "cust-شاداب",
       "date": "2024-05-25",
       "items": [
@@ -4165,8 +4276,9 @@
     },
     {
       "id": "sale-140-امید-116",
-      "invoiceNo": "RBC-140",
-      "sourceInvoiceNo": "RBC-140",
+      "invoiceNo": "RBC-F-140",
+      "sourceInvoiceNo": "RBC-F-140",
+      "invoiceGroup": "F",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -4189,8 +4301,9 @@
     },
     {
       "id": "sale-141-عبدالصبور-117",
-      "invoiceNo": "RBC-141",
-      "sourceInvoiceNo": "RBC-141",
+      "invoiceNo": "RBC-F-141",
+      "sourceInvoiceNo": "RBC-F-141",
+      "invoiceGroup": "F",
       "customerId": "cust-عبدالصبور",
       "date": "2024-05-25",
       "items": [
@@ -4213,8 +4326,9 @@
     },
     {
       "id": "sale-142-فردین-118",
-      "invoiceNo": "RBC-142",
-      "sourceInvoiceNo": "RBC-142",
+      "invoiceNo": "RBC-F-142",
+      "sourceInvoiceNo": "RBC-F-142",
+      "invoiceGroup": "F",
       "customerId": "cust-فردین",
       "date": "2024-05-25",
       "items": [
@@ -4255,8 +4369,9 @@
     },
     {
       "id": "sale-143-طارق-119",
-      "invoiceNo": "RBC-143",
-      "sourceInvoiceNo": "RBC-143",
+      "invoiceNo": "RBC-F-143",
+      "sourceInvoiceNo": "RBC-F-143",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -4279,8 +4394,9 @@
     },
     {
       "id": "sale-144-صادق-120",
-      "invoiceNo": "RBC-144",
-      "sourceInvoiceNo": "RBC-144",
+      "invoiceNo": "RBC-F-144",
+      "sourceInvoiceNo": "RBC-F-144",
+      "invoiceGroup": "F",
       "customerId": "cust-صادق",
       "date": "2024-05-25",
       "items": [
@@ -4321,8 +4437,9 @@
     },
     {
       "id": "sale-145-دلاور-قناعت-121",
-      "invoiceNo": "RBC-145",
-      "sourceInvoiceNo": "RBC-145",
+      "invoiceNo": "RBC-F-145",
+      "sourceInvoiceNo": "RBC-F-145",
+      "invoiceGroup": "F",
       "customerId": "cust-دلاور-قناعت",
       "date": "2024-05-25",
       "items": [
@@ -4354,8 +4471,9 @@
     },
     {
       "id": "sale-146-امید-122",
-      "invoiceNo": "RBC-146",
-      "sourceInvoiceNo": "RBC-146",
+      "invoiceNo": "RBC-F-146",
+      "sourceInvoiceNo": "RBC-F-146",
+      "invoiceGroup": "F",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -4378,8 +4496,9 @@
     },
     {
       "id": "sale-147-عبدالصبور-123",
-      "invoiceNo": "RBC-147",
-      "sourceInvoiceNo": "RBC-147",
+      "invoiceNo": "RBC-F-147",
+      "sourceInvoiceNo": "RBC-F-147",
+      "invoiceGroup": "F",
       "customerId": "cust-عبدالصبور",
       "date": "2024-05-25",
       "items": [
@@ -4420,8 +4539,9 @@
     },
     {
       "id": "sale-148-قاری-نعمت-124",
-      "invoiceNo": "RBC-148",
-      "sourceInvoiceNo": "RBC-148",
+      "invoiceNo": "RBC-F-148",
+      "sourceInvoiceNo": "RBC-F-148",
+      "invoiceGroup": "F",
       "customerId": "cust-قاری-نعمت",
       "date": "2024-05-25",
       "items": [
@@ -4462,8 +4582,9 @@
     },
     {
       "id": "sale-149-نور-قرطاسیه-125",
-      "invoiceNo": "RBC-149",
-      "sourceInvoiceNo": "RBC-149",
+      "invoiceNo": "RBC-F-149",
+      "sourceInvoiceNo": "RBC-F-149",
+      "invoiceGroup": "F",
       "customerId": "cust-نور-قرطاسیه",
       "date": "2024-05-25",
       "items": [
@@ -4504,8 +4625,9 @@
     },
     {
       "id": "sale-150-جهان-اسلام-126",
-      "invoiceNo": "RBC-150",
-      "sourceInvoiceNo": "RBC-150",
+      "invoiceNo": "RBC-F-150",
+      "sourceInvoiceNo": "RBC-F-150",
+      "invoiceGroup": "F",
       "customerId": "cust-جهان-اسلام",
       "date": "2024-05-25",
       "items": [
@@ -4528,8 +4650,9 @@
     },
     {
       "id": "sale-151-عبدالواحد-شیرزاد-128",
-      "invoiceNo": "RBC-151",
-      "sourceInvoiceNo": "RBC-151",
+      "invoiceNo": "RBC-F-151",
+      "sourceInvoiceNo": "RBC-F-151",
+      "invoiceGroup": "F",
       "customerId": "cust-عبدالواحد-شیرزاد",
       "date": "2024-05-25",
       "items": [
@@ -4552,8 +4675,9 @@
     },
     {
       "id": "sale-152-مجتبی-129",
-      "invoiceNo": "RBC-152",
-      "sourceInvoiceNo": "RBC-152",
+      "invoiceNo": "RBC-F-152",
+      "sourceInvoiceNo": "RBC-F-152",
+      "invoiceGroup": "F",
       "customerId": "cust-مجتبی",
       "date": "2024-05-25",
       "items": [
@@ -4594,8 +4718,9 @@
     },
     {
       "id": "sale-153-امید-130",
-      "invoiceNo": "RBC-153",
-      "sourceInvoiceNo": "RBC-153",
+      "invoiceNo": "RBC-F-153",
+      "sourceInvoiceNo": "RBC-F-153",
+      "invoiceGroup": "F",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -4627,8 +4752,9 @@
     },
     {
       "id": "sale-154-عبدالصبور-131",
-      "invoiceNo": "RBC-154",
-      "sourceInvoiceNo": "RBC-154",
+      "invoiceNo": "RBC-F-154",
+      "sourceInvoiceNo": "RBC-F-154",
+      "invoiceGroup": "F",
       "customerId": "cust-عبدالصبور",
       "date": "2024-05-25",
       "items": [
@@ -4651,8 +4777,9 @@
     },
     {
       "id": "sale-155-نورالله-ابرار-132",
-      "invoiceNo": "RBC-155",
-      "sourceInvoiceNo": "RBC-155",
+      "invoiceNo": "RBC-F-155",
+      "sourceInvoiceNo": "RBC-F-155",
+      "invoiceGroup": "F",
       "customerId": "cust-نورالله-ابرار",
       "date": "2024-05-25",
       "items": [
@@ -4675,8 +4802,9 @@
     },
     {
       "id": "sale-156-ولوله-خوست-133",
-      "invoiceNo": "RBC-156",
-      "sourceInvoiceNo": "RBC-156",
+      "invoiceNo": "RBC-F-156",
+      "sourceInvoiceNo": "RBC-F-156",
+      "invoiceGroup": "F",
       "customerId": "cust-ولوله-خوست",
       "date": "2024-05-25",
       "items": [
@@ -4699,8 +4827,9 @@
     },
     {
       "id": "sale-157-شاداب-134",
-      "invoiceNo": "RBC-157",
-      "sourceInvoiceNo": "RBC-157",
+      "invoiceNo": "RBC-F-157",
+      "sourceInvoiceNo": "RBC-F-157",
+      "invoiceGroup": "F",
       "customerId": "cust-شاداب",
       "date": "2024-05-25",
       "items": [
@@ -4732,8 +4861,9 @@
     },
     {
       "id": "sale-158-طارق-135",
-      "invoiceNo": "RBC-158",
-      "sourceInvoiceNo": "RBC-158",
+      "invoiceNo": "RBC-F-158",
+      "sourceInvoiceNo": "RBC-F-158",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -4756,8 +4886,9 @@
     },
     {
       "id": "sale-159-ولوله-خوست-136",
-      "invoiceNo": "RBC-159",
-      "sourceInvoiceNo": "RBC-159",
+      "invoiceNo": "RBC-F-159",
+      "sourceInvoiceNo": "RBC-F-159",
+      "invoiceGroup": "F",
       "customerId": "cust-ولوله-خوست",
       "date": "2024-05-25",
       "items": [
@@ -4780,8 +4911,9 @@
     },
     {
       "id": "sale-160-عبدالصبور-137",
-      "invoiceNo": "RBC-160",
-      "sourceInvoiceNo": "RBC-160",
+      "invoiceNo": "RBC-F-160",
+      "sourceInvoiceNo": "RBC-F-160",
+      "invoiceGroup": "F",
       "customerId": "cust-عبدالصبور",
       "date": "2024-05-25",
       "items": [
@@ -4831,8 +4963,9 @@
     },
     {
       "id": "sale-161-طارق-138",
-      "invoiceNo": "RBC-161",
-      "sourceInvoiceNo": "RBC-161",
+      "invoiceNo": "RBC-F-161",
+      "sourceInvoiceNo": "RBC-F-161",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -4864,8 +4997,9 @@
     },
     {
       "id": "sale-162-آغا-محمد-عبدالباری-139",
-      "invoiceNo": "RBC-162",
-      "sourceInvoiceNo": "RBC-162",
+      "invoiceNo": "RBC-F-162",
+      "sourceInvoiceNo": "RBC-F-162",
+      "invoiceGroup": "F",
       "customerId": "cust-آغا-محمد-عبدالباری",
       "date": "2024-05-25",
       "items": [
@@ -4906,8 +5040,9 @@
     },
     {
       "id": "sale-163-امید-140",
-      "invoiceNo": "RBC-163",
-      "sourceInvoiceNo": "RBC-163",
+      "invoiceNo": "RBC-F-163",
+      "sourceInvoiceNo": "RBC-F-163",
+      "invoiceGroup": "F",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -4957,8 +5092,9 @@
     },
     {
       "id": "sale-164-قاری-نعمت-141",
-      "invoiceNo": "RBC-164",
-      "sourceInvoiceNo": "RBC-164",
+      "invoiceNo": "RBC-F-164",
+      "sourceInvoiceNo": "RBC-F-164",
+      "invoiceGroup": "F",
       "customerId": "cust-قاری-نعمت",
       "date": "2024-05-25",
       "items": [
@@ -4990,8 +5126,9 @@
     },
     {
       "id": "sale-165-نور-قرطاسیه-142",
-      "invoiceNo": "RBC-165",
-      "sourceInvoiceNo": "RBC-165",
+      "invoiceNo": "RBC-F-165",
+      "sourceInvoiceNo": "RBC-F-165",
+      "invoiceGroup": "F",
       "customerId": "cust-نور-قرطاسیه",
       "date": "2024-05-25",
       "items": [
@@ -5023,8 +5160,9 @@
     },
     {
       "id": "sale-166-جهان-اسلام-143",
-      "invoiceNo": "RBC-166",
-      "sourceInvoiceNo": "RBC-166",
+      "invoiceNo": "RBC-F-166",
+      "sourceInvoiceNo": "RBC-F-166",
+      "invoiceGroup": "F",
       "customerId": "cust-جهان-اسلام",
       "date": "2024-05-25",
       "items": [
@@ -5056,8 +5194,9 @@
     },
     {
       "id": "sale-167-صادق-144",
-      "invoiceNo": "RBC-167",
-      "sourceInvoiceNo": "RBC-167",
+      "invoiceNo": "RBC-F-167",
+      "sourceInvoiceNo": "RBC-F-167",
+      "invoiceGroup": "F",
       "customerId": "cust-صادق",
       "date": "2024-05-25",
       "items": [
@@ -5098,8 +5237,9 @@
     },
     {
       "id": "sale-168-طارق-145",
-      "invoiceNo": "RBC-168",
-      "sourceInvoiceNo": "RBC-168",
+      "invoiceNo": "RBC-F-168",
+      "sourceInvoiceNo": "RBC-F-168",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -5122,8 +5262,9 @@
     },
     {
       "id": "sale-169-گل-احمد-رکازاده-146",
-      "invoiceNo": "RBC-169",
-      "sourceInvoiceNo": "RBC-169",
+      "invoiceNo": "RBC-F-169",
+      "sourceInvoiceNo": "RBC-F-169",
+      "invoiceGroup": "F",
       "customerId": "cust-گل-احمد-رکازاده",
       "date": "2024-05-25",
       "items": [
@@ -5164,8 +5305,9 @@
     },
     {
       "id": "sale-170-عبدالصبور-147",
-      "invoiceNo": "RBC-170",
-      "sourceInvoiceNo": "RBC-170",
+      "invoiceNo": "RBC-F-170",
+      "sourceInvoiceNo": "RBC-F-170",
+      "invoiceGroup": "F",
       "customerId": "cust-عبدالصبور",
       "date": "2024-05-25",
       "items": [
@@ -5215,8 +5357,9 @@
     },
     {
       "id": "sale-171-طارق-148",
-      "invoiceNo": "RBC-171",
-      "sourceInvoiceNo": "RBC-171",
+      "invoiceNo": "RBC-F-171",
+      "sourceInvoiceNo": "RBC-F-171",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -5248,8 +5391,9 @@
     },
     {
       "id": "sale-172-ظریف-قناعت-149",
-      "invoiceNo": "RBC-172",
-      "sourceInvoiceNo": "RBC-172",
+      "invoiceNo": "RBC-F-172",
+      "sourceInvoiceNo": "RBC-F-172",
+      "invoiceGroup": "F",
       "customerId": "cust-ظریف-قناعت",
       "date": "2024-05-25",
       "items": [
@@ -5272,8 +5416,9 @@
     },
     {
       "id": "sale-173-وسیم-زاده-150",
-      "invoiceNo": "RBC-173",
-      "sourceInvoiceNo": "RBC-173",
+      "invoiceNo": "RBC-F-173",
+      "sourceInvoiceNo": "RBC-F-173",
+      "invoiceGroup": "F",
       "customerId": "cust-وسیم-زاده",
       "date": "2024-05-25",
       "items": [
@@ -5314,8 +5459,9 @@
     },
     {
       "id": "sale-174-طارق-151",
-      "invoiceNo": "RBC-174",
-      "sourceInvoiceNo": "RBC-174",
+      "invoiceNo": "RBC-F-174",
+      "sourceInvoiceNo": "RBC-F-174",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -5338,8 +5484,9 @@
     },
     {
       "id": "sale-175-صادق-152",
-      "invoiceNo": "RBC-175",
-      "sourceInvoiceNo": "RBC-175",
+      "invoiceNo": "RBC-F-175",
+      "sourceInvoiceNo": "RBC-F-175",
+      "invoiceGroup": "F",
       "customerId": "cust-صادق",
       "date": "2024-05-25",
       "items": [
@@ -5362,8 +5509,9 @@
     },
     {
       "id": "sale-176-دانش-153",
-      "invoiceNo": "RBC-176",
-      "sourceInvoiceNo": "RBC-176",
+      "invoiceNo": "RBC-F-176",
+      "sourceInvoiceNo": "RBC-F-176",
+      "invoiceGroup": "F",
       "customerId": "cust-دانش",
       "date": "2024-05-25",
       "items": [
@@ -5413,8 +5561,9 @@
     },
     {
       "id": "sale-177-تمیم-لغمانی-154",
-      "invoiceNo": "RBC-177",
-      "sourceInvoiceNo": "RBC-177",
+      "invoiceNo": "RBC-F-177",
+      "sourceInvoiceNo": "RBC-F-177",
+      "invoiceGroup": "F",
       "customerId": "cust-تمیم-لغمانی",
       "date": "2024-05-25",
       "items": [
@@ -5446,8 +5595,9 @@
     },
     {
       "id": "sale-178-طارق-155",
-      "invoiceNo": "RBC-178",
-      "sourceInvoiceNo": "RBC-178",
+      "invoiceNo": "RBC-F-178",
+      "sourceInvoiceNo": "RBC-F-178",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -5470,8 +5620,9 @@
     },
     {
       "id": "sale-179-فرشید-قناعت-156",
-      "invoiceNo": "RBC-179",
-      "sourceInvoiceNo": "RBC-179",
+      "invoiceNo": "RBC-F-179",
+      "sourceInvoiceNo": "RBC-F-179",
+      "invoiceGroup": "F",
       "customerId": "cust-فرشید-قناعت",
       "date": "2024-05-25",
       "items": [
@@ -5503,8 +5654,9 @@
     },
     {
       "id": "sale-180-دلاور-قناعت-157",
-      "invoiceNo": "RBC-180",
-      "sourceInvoiceNo": "RBC-180",
+      "invoiceNo": "RBC-F-180",
+      "sourceInvoiceNo": "RBC-F-180",
+      "invoiceGroup": "F",
       "customerId": "cust-دلاور-قناعت",
       "date": "2024-05-25",
       "items": [
@@ -5527,8 +5679,9 @@
     },
     {
       "id": "sale-181-خورشید-158",
-      "invoiceNo": "RBC-181",
-      "sourceInvoiceNo": "RBC-181",
+      "invoiceNo": "RBC-F-181",
+      "sourceInvoiceNo": "RBC-F-181",
+      "invoiceGroup": "F",
       "customerId": "cust-خورشید",
       "date": "2024-05-25",
       "items": [
@@ -5569,8 +5722,9 @@
     },
     {
       "id": "sale-182-زبیر-چهاریکار-159",
-      "invoiceNo": "RBC-182",
-      "sourceInvoiceNo": "RBC-182",
+      "invoiceNo": "RBC-F-182",
+      "sourceInvoiceNo": "RBC-F-182",
+      "invoiceGroup": "F",
       "customerId": "cust-زبیر-چهاریکار",
       "date": "2024-05-25",
       "items": [
@@ -5593,8 +5747,9 @@
     },
     {
       "id": "sale-183-وسیم-زاده-160",
-      "invoiceNo": "RBC-183",
-      "sourceInvoiceNo": "RBC-183",
+      "invoiceNo": "RBC-F-183",
+      "sourceInvoiceNo": "RBC-F-183",
+      "invoiceGroup": "F",
       "customerId": "cust-وسیم-زاده",
       "date": "2024-05-25",
       "items": [
@@ -5626,8 +5781,9 @@
     },
     {
       "id": "sale-184-نبی-زاده-161",
-      "invoiceNo": "RBC-184",
-      "sourceInvoiceNo": "RBC-184",
+      "invoiceNo": "RBC-F-184",
+      "sourceInvoiceNo": "RBC-F-184",
+      "invoiceGroup": "F",
       "customerId": "cust-نبی-زاده",
       "date": "2024-05-25",
       "items": [
@@ -5677,8 +5833,9 @@
     },
     {
       "id": "sale-185-طارق-162",
-      "invoiceNo": "RBC-185",
-      "sourceInvoiceNo": "RBC-185",
+      "invoiceNo": "RBC-F-185",
+      "sourceInvoiceNo": "RBC-F-185",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -5719,8 +5876,9 @@
     },
     {
       "id": "sale-186-شاداب-163",
-      "invoiceNo": "RBC-186",
-      "sourceInvoiceNo": "RBC-186",
+      "invoiceNo": "RBC-F-186",
+      "sourceInvoiceNo": "RBC-F-186",
+      "invoiceGroup": "F",
       "customerId": "cust-شاداب",
       "date": "2024-05-25",
       "items": [
@@ -5752,8 +5910,9 @@
     },
     {
       "id": "sale-187-طارق-164",
-      "invoiceNo": "RBC-187",
-      "sourceInvoiceNo": "RBC-187",
+      "invoiceNo": "RBC-F-187",
+      "sourceInvoiceNo": "RBC-F-187",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -5776,8 +5935,9 @@
     },
     {
       "id": "sale-188-طارق-165",
-      "invoiceNo": "RBC-188",
-      "sourceInvoiceNo": "RBC-188",
+      "invoiceNo": "RBC-F-188",
+      "sourceInvoiceNo": "RBC-F-188",
+      "invoiceGroup": "F",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -5800,8 +5960,9 @@
     },
     {
       "id": "sale-189-وسیم-زاده-166",
-      "invoiceNo": "RBC-189",
-      "sourceInvoiceNo": "RBC-189",
+      "invoiceNo": "RBC-F-189",
+      "sourceInvoiceNo": "RBC-F-189",
+      "invoiceGroup": "F",
       "customerId": "cust-وسیم-زاده",
       "date": "2024-05-25",
       "items": [
@@ -5824,8 +5985,9 @@
     },
     {
       "id": "sale-190-بشارت-167",
-      "invoiceNo": "RBC-190",
-      "sourceInvoiceNo": "RBC-190",
+      "invoiceNo": "RBC-F-190",
+      "sourceInvoiceNo": "RBC-F-190",
+      "invoiceGroup": "F",
       "customerId": "cust-بشارت",
       "date": "2024-05-25",
       "items": [
@@ -5866,8 +6028,9 @@
     },
     {
       "id": "sale-191-یارمل-168",
-      "invoiceNo": "RBC-191",
-      "sourceInvoiceNo": "RBC-191",
+      "invoiceNo": "RBC-F-191",
+      "sourceInvoiceNo": "RBC-F-191",
+      "invoiceGroup": "F",
       "customerId": "cust-یارمل",
       "date": "2024-05-25",
       "items": [
@@ -5917,8 +6080,9 @@
     },
     {
       "id": "sale-192-امید-169",
-      "invoiceNo": "RBC-192",
-      "sourceInvoiceNo": "RBC-192",
+      "invoiceNo": "RBC-F-192",
+      "sourceInvoiceNo": "RBC-F-192",
+      "invoiceGroup": "F",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -5968,8 +6132,9 @@
     },
     {
       "id": "sale-193-گل-احمد-رکازاده-170",
-      "invoiceNo": "RBC-193",
-      "sourceInvoiceNo": "RBC-193",
+      "invoiceNo": "RBC-F-193",
+      "sourceInvoiceNo": "RBC-F-193",
+      "invoiceGroup": "F",
       "customerId": "cust-گل-احمد-رکازاده",
       "date": "2024-05-25",
       "items": [
@@ -6010,8 +6175,9 @@
     },
     {
       "id": "sale-194-اکسفورد-171",
-      "invoiceNo": "RBC-194",
-      "sourceInvoiceNo": "RBC-194",
+      "invoiceNo": "RBC-F-194",
+      "sourceInvoiceNo": "RBC-F-194",
+      "invoiceGroup": "F",
       "customerId": "cust-اکسفورد",
       "date": "2024-05-25",
       "items": [
@@ -6052,8 +6218,9 @@
     },
     {
       "id": "sale-195-قاری-نعمت-172",
-      "invoiceNo": "RBC-195",
-      "sourceInvoiceNo": "RBC-195",
+      "invoiceNo": "RBC-F-195",
+      "sourceInvoiceNo": "RBC-F-195",
+      "invoiceGroup": "F",
       "customerId": "cust-قاری-نعمت",
       "date": "2024-05-25",
       "items": [
@@ -6094,8 +6261,9 @@
     },
     {
       "id": "sale-196-نور-قرطاسیه-173",
-      "invoiceNo": "RBC-196",
-      "sourceInvoiceNo": "RBC-196",
+      "invoiceNo": "RBC-F-196",
+      "sourceInvoiceNo": "RBC-F-196",
+      "invoiceGroup": "F",
       "customerId": "cust-نور-قرطاسیه",
       "date": "2024-05-25",
       "items": [
@@ -6136,8 +6304,9 @@
     },
     {
       "id": "sale-197-عبدالصبور-174",
-      "invoiceNo": "RBC-197",
-      "sourceInvoiceNo": "RBC-197",
+      "invoiceNo": "RBC-F-197",
+      "sourceInvoiceNo": "RBC-F-197",
+      "invoiceGroup": "F",
       "customerId": "cust-عبدالصبور",
       "date": "2024-05-25",
       "items": [
@@ -6178,8 +6347,9 @@
     },
     {
       "id": "sale-198-امید-175",
-      "invoiceNo": "RBC-198",
-      "sourceInvoiceNo": "RBC-198",
+      "invoiceNo": "RBC-F-198",
+      "sourceInvoiceNo": "RBC-F-198",
+      "invoiceGroup": "F",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -6220,8 +6390,9 @@
     },
     {
       "id": "sale-199-شاداب-176",
-      "invoiceNo": "RBC-199",
-      "sourceInvoiceNo": "RBC-199",
+      "invoiceNo": "RBC-F-199",
+      "sourceInvoiceNo": "RBC-F-199",
+      "invoiceGroup": "F",
       "customerId": "cust-شاداب",
       "date": "2024-05-25",
       "items": [
@@ -6262,8 +6433,9 @@
     },
     {
       "id": "sale-200-تاج-رشیدی-177",
-      "invoiceNo": "RBC-200",
-      "sourceInvoiceNo": "RBC-200",
+      "invoiceNo": "RBC-F-200",
+      "sourceInvoiceNo": "RBC-F-200",
+      "invoiceGroup": "F",
       "customerId": "cust-تاج-رشیدی",
       "date": "2024-05-25",
       "items": [
@@ -6313,8 +6485,9 @@
     },
     {
       "id": "sale-1-میرو-179",
-      "invoiceNo": "RBPC-1",
-      "sourceInvoiceNo": "RBPC-1",
+      "invoiceNo": "RBC-S-1",
+      "sourceInvoiceNo": "RBC-S-1",
+      "invoiceGroup": "S",
       "customerId": "cust-میرو",
       "date": "2024-05-25",
       "items": [
@@ -6337,8 +6510,9 @@
     },
     {
       "id": "sale-2-عبدالله-180",
-      "invoiceNo": "RBPC-2",
-      "sourceInvoiceNo": "RBPC-2",
+      "invoiceNo": "RBC-S-2",
+      "sourceInvoiceNo": "RBC-S-2",
+      "invoiceGroup": "S",
       "customerId": "cust-عبدالله",
       "date": "2024-05-25",
       "items": [
@@ -6406,8 +6580,9 @@
     },
     {
       "id": "sale-3-نورالله-ابرار-181",
-      "invoiceNo": "RBPC-3",
-      "sourceInvoiceNo": "RBPC-3",
+      "invoiceNo": "RBC-S-3",
+      "sourceInvoiceNo": "RBC-S-3",
+      "invoiceGroup": "S",
       "customerId": "cust-نورالله-ابرار",
       "date": "2024-05-25",
       "items": [
@@ -6430,8 +6605,9 @@
     },
     {
       "id": "sale-4-صادق-182",
-      "invoiceNo": "RBPC-4",
-      "sourceInvoiceNo": "RBPC-4",
+      "invoiceNo": "RBC-S-4",
+      "sourceInvoiceNo": "RBC-S-4",
+      "invoiceGroup": "S",
       "customerId": "cust-صادق",
       "date": "2024-05-25",
       "items": [
@@ -6463,8 +6639,9 @@
     },
     {
       "id": "sale-5-فرشید-قناعت-183",
-      "invoiceNo": "RBPC-5",
-      "sourceInvoiceNo": "RBPC-5",
+      "invoiceNo": "RBC-S-5",
+      "sourceInvoiceNo": "RBC-S-5",
+      "invoiceGroup": "S",
       "customerId": "cust-فرشید-قناعت",
       "date": "2024-05-25",
       "items": [
@@ -6505,8 +6682,9 @@
     },
     {
       "id": "sale-6-طارق-184",
-      "invoiceNo": "RBPC-6",
-      "sourceInvoiceNo": "RBPC-6",
+      "invoiceNo": "RBC-S-6",
+      "sourceInvoiceNo": "RBC-S-6",
+      "invoiceGroup": "S",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -6547,8 +6725,9 @@
     },
     {
       "id": "sale-7-المدینه-185",
-      "invoiceNo": "RBPC-7",
-      "sourceInvoiceNo": "RBPC-7",
+      "invoiceNo": "RBC-S-7",
+      "sourceInvoiceNo": "RBC-S-7",
+      "invoiceGroup": "S",
       "customerId": "cust-المدینه",
       "date": "2024-05-25",
       "items": [
@@ -6598,8 +6777,9 @@
     },
     {
       "id": "sale-8-خورشید-186",
-      "invoiceNo": "RBPC-8",
-      "sourceInvoiceNo": "RBPC-8",
+      "invoiceNo": "RBC-S-8",
+      "sourceInvoiceNo": "RBC-S-8",
+      "invoiceGroup": "S",
       "customerId": "cust-خورشید",
       "date": "2024-05-25",
       "items": [
@@ -6649,8 +6829,9 @@
     },
     {
       "id": "sale-9-نور-قرطاسیه-187",
-      "invoiceNo": "RBPC-9",
-      "sourceInvoiceNo": "RBPC-9",
+      "invoiceNo": "RBC-S-9",
+      "sourceInvoiceNo": "RBC-S-9",
+      "invoiceGroup": "S",
       "customerId": "cust-نور-قرطاسیه",
       "date": "2024-05-25",
       "items": [
@@ -6673,8 +6854,9 @@
     },
     {
       "id": "sale-10-اکرام-188",
-      "invoiceNo": "RBPC-10",
-      "sourceInvoiceNo": "RBPC-10",
+      "invoiceNo": "RBC-S-10",
+      "sourceInvoiceNo": "RBC-S-10",
+      "invoiceGroup": "S",
       "customerId": "cust-اکرام",
       "date": "2024-05-25",
       "items": [
@@ -6715,8 +6897,9 @@
     },
     {
       "id": "sale-11-طارق-189",
-      "invoiceNo": "RBPC-11",
-      "sourceInvoiceNo": "RBPC-11",
+      "invoiceNo": "RBC-S-11",
+      "sourceInvoiceNo": "RBC-S-11",
+      "invoiceGroup": "S",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -6757,8 +6940,9 @@
     },
     {
       "id": "sale-12-اقرا-190",
-      "invoiceNo": "RBPC-12",
-      "sourceInvoiceNo": "RBPC-12",
+      "invoiceNo": "RBC-S-12",
+      "sourceInvoiceNo": "RBC-S-12",
+      "invoiceGroup": "S",
       "customerId": "cust-اقرا",
       "date": "2024-05-25",
       "items": [
@@ -6799,8 +6983,9 @@
     },
     {
       "id": "sale-13-عبدالصبور-191",
-      "invoiceNo": "RBPC-13",
-      "sourceInvoiceNo": "RBPC-13",
+      "invoiceNo": "RBC-S-13",
+      "sourceInvoiceNo": "RBC-S-13",
+      "invoiceGroup": "S",
       "customerId": "cust-عبدالصبور",
       "date": "2024-05-25",
       "items": [
@@ -6850,8 +7035,9 @@
     },
     {
       "id": "sale-14-عبدالواحد-شیرزاد-192",
-      "invoiceNo": "RBPC-14",
-      "sourceInvoiceNo": "RBPC-14",
+      "invoiceNo": "RBC-S-14",
+      "sourceInvoiceNo": "RBC-S-14",
+      "invoiceGroup": "S",
       "customerId": "cust-عبدالواحد-شیرزاد",
       "date": "2024-05-25",
       "items": [
@@ -6874,8 +7060,9 @@
     },
     {
       "id": "sale-15-تمیم-لغمانی-193",
-      "invoiceNo": "RBPC-15",
-      "sourceInvoiceNo": "RBPC-15",
+      "invoiceNo": "RBC-S-15",
+      "sourceInvoiceNo": "RBC-S-15",
+      "invoiceGroup": "S",
       "customerId": "cust-تمیم-لغمانی",
       "date": "2024-05-25",
       "items": [
@@ -6907,8 +7094,9 @@
     },
     {
       "id": "sale-16-ولوله-خوست-194",
-      "invoiceNo": "RBPC-16",
-      "sourceInvoiceNo": "RBPC-16",
+      "invoiceNo": "RBC-S-16",
+      "sourceInvoiceNo": "RBC-S-16",
+      "invoiceGroup": "S",
       "customerId": "cust-ولوله-خوست",
       "date": "2024-05-25",
       "items": [
@@ -6940,8 +7128,9 @@
     },
     {
       "id": "sale-17-شاداب-195",
-      "invoiceNo": "RBPC-17",
-      "sourceInvoiceNo": "RBPC-17",
+      "invoiceNo": "RBC-S-17",
+      "sourceInvoiceNo": "RBC-S-17",
+      "invoiceGroup": "S",
       "customerId": "cust-شاداب",
       "date": "2024-05-25",
       "items": [
@@ -6964,8 +7153,9 @@
     },
     {
       "id": "sale-18-امید-196",
-      "invoiceNo": "RBPC-18",
-      "sourceInvoiceNo": "RBPC-18",
+      "invoiceNo": "RBC-S-18",
+      "sourceInvoiceNo": "RBC-S-18",
+      "invoiceGroup": "S",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -6988,8 +7178,9 @@
     },
     {
       "id": "sale-19-وسیم-زاده-197",
-      "invoiceNo": "RBPC-19",
-      "sourceInvoiceNo": "RBPC-19",
+      "invoiceNo": "RBC-S-19",
+      "sourceInvoiceNo": "RBC-S-19",
+      "invoiceGroup": "S",
       "customerId": "cust-وسیم-زاده",
       "date": "2024-05-25",
       "items": [
@@ -7012,8 +7203,9 @@
     },
     {
       "id": "sale-20-صادق-198",
-      "invoiceNo": "RBPC-20",
-      "sourceInvoiceNo": "RBPC-20",
+      "invoiceNo": "RBC-S-20",
+      "sourceInvoiceNo": "RBC-S-20",
+      "invoiceGroup": "S",
       "customerId": "cust-صادق",
       "date": "2024-05-25",
       "items": [
@@ -7036,8 +7228,9 @@
     },
     {
       "id": "sale-21-دلاور-قناعت-199",
-      "invoiceNo": "RBPC-21",
-      "sourceInvoiceNo": "RBPC-21",
+      "invoiceNo": "RBC-S-21",
+      "sourceInvoiceNo": "RBC-S-21",
+      "invoiceGroup": "S",
       "customerId": "cust-دلاور-قناعت",
       "date": "2024-05-25",
       "items": [
@@ -7060,8 +7253,9 @@
     },
     {
       "id": "sale-22-البیرونی-200",
-      "invoiceNo": "RBPC-22",
-      "sourceInvoiceNo": "RBPC-22",
+      "invoiceNo": "RBC-S-22",
+      "sourceInvoiceNo": "RBC-S-22",
+      "invoiceGroup": "S",
       "customerId": "cust-البیرونی",
       "date": "2024-05-25",
       "items": [
@@ -7129,8 +7323,9 @@
     },
     {
       "id": "sale-23-فرشید-قناعت-201",
-      "invoiceNo": "RBPC-23",
-      "sourceInvoiceNo": "RBPC-23",
+      "invoiceNo": "RBC-S-23",
+      "sourceInvoiceNo": "RBC-S-23",
+      "invoiceGroup": "S",
       "customerId": "cust-فرشید-قناعت",
       "date": "2024-05-25",
       "items": [
@@ -7162,8 +7357,9 @@
     },
     {
       "id": "sale-24-هیواد-202",
-      "invoiceNo": "RBPC-24",
-      "sourceInvoiceNo": "RBPC-24",
+      "invoiceNo": "RBC-S-24",
+      "sourceInvoiceNo": "RBC-S-24",
+      "invoiceGroup": "S",
       "customerId": "cust-هیواد",
       "date": "2024-05-25",
       "items": [
@@ -7195,8 +7391,9 @@
     },
     {
       "id": "sale-25-تمیم-لغمانی-203",
-      "invoiceNo": "RBPC-25",
-      "sourceInvoiceNo": "RBPC-25",
+      "invoiceNo": "RBC-S-25",
+      "sourceInvoiceNo": "RBC-S-25",
+      "invoiceGroup": "S",
       "customerId": "cust-تمیم-لغمانی",
       "date": "2024-05-25",
       "items": [
@@ -7219,8 +7416,9 @@
     },
     {
       "id": "sale-26-امید-204",
-      "invoiceNo": "RBPC-26",
-      "sourceInvoiceNo": "RBPC-26",
+      "invoiceNo": "RBC-S-26",
+      "sourceInvoiceNo": "RBC-S-26",
+      "invoiceGroup": "S",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -7243,8 +7441,9 @@
     },
     {
       "id": "sale-27-عبدالواحد-شیرزاد-205",
-      "invoiceNo": "RBPC-27",
-      "sourceInvoiceNo": "RBPC-27",
+      "invoiceNo": "RBC-S-27",
+      "sourceInvoiceNo": "RBC-S-27",
+      "invoiceGroup": "S",
       "customerId": "cust-عبدالواحد-شیرزاد",
       "date": "2024-05-25",
       "items": [
@@ -7285,8 +7484,9 @@
     },
     {
       "id": "sale-28-دلاور-قناعت-206",
-      "invoiceNo": "RBPC-28",
-      "sourceInvoiceNo": "RBPC-28",
+      "invoiceNo": "RBC-S-28",
+      "sourceInvoiceNo": "RBC-S-28",
+      "invoiceGroup": "S",
       "customerId": "cust-دلاور-قناعت",
       "date": "2024-05-25",
       "items": [
@@ -7327,8 +7527,9 @@
     },
     {
       "id": "sale-29-طارق-207",
-      "invoiceNo": "RBPC-29",
-      "sourceInvoiceNo": "RBPC-29",
+      "invoiceNo": "RBC-S-29",
+      "sourceInvoiceNo": "RBC-S-29",
+      "invoiceGroup": "S",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -7351,8 +7552,9 @@
     },
     {
       "id": "sale-30-عبدالصبور-208",
-      "invoiceNo": "RBPC-30",
-      "sourceInvoiceNo": "RBPC-30",
+      "invoiceNo": "RBC-S-30",
+      "sourceInvoiceNo": "RBC-S-30",
+      "invoiceGroup": "S",
       "customerId": "cust-عبدالصبور",
       "date": "2024-05-25",
       "items": [
@@ -7375,8 +7577,9 @@
     },
     {
       "id": "sale-31-طارق-209",
-      "invoiceNo": "RBPC-31",
-      "sourceInvoiceNo": "RBPC-31",
+      "invoiceNo": "RBC-S-31",
+      "sourceInvoiceNo": "RBC-S-31",
+      "invoiceGroup": "S",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -7408,8 +7611,9 @@
     },
     {
       "id": "sale-32-ابراهیم-گردیز-210",
-      "invoiceNo": "RBPC-32",
-      "sourceInvoiceNo": "RBPC-32",
+      "invoiceNo": "RBC-S-32",
+      "sourceInvoiceNo": "RBC-S-32",
+      "invoiceGroup": "S",
       "customerId": "cust-ابراهیم-گردیز",
       "date": "2024-05-25",
       "items": [
@@ -7432,8 +7636,9 @@
     },
     {
       "id": "sale-33-فردین-211",
-      "invoiceNo": "RBPC-33",
-      "sourceInvoiceNo": "RBPC-33",
+      "invoiceNo": "RBC-S-33",
+      "sourceInvoiceNo": "RBC-S-33",
+      "invoiceGroup": "S",
       "customerId": "cust-فردین",
       "date": "2024-05-25",
       "items": [
@@ -7474,8 +7679,9 @@
     },
     {
       "id": "sale-34-صادق-212",
-      "invoiceNo": "RBPC-34",
-      "sourceInvoiceNo": "RBPC-34",
+      "invoiceNo": "RBC-S-34",
+      "sourceInvoiceNo": "RBC-S-34",
+      "invoiceGroup": "S",
       "customerId": "cust-صادق",
       "date": "2024-05-25",
       "items": [
@@ -7507,8 +7713,9 @@
     },
     {
       "id": "sale-35-عبدالله-213",
-      "invoiceNo": "RBPC-35",
-      "sourceInvoiceNo": "RBPC-35",
+      "invoiceNo": "RBC-S-35",
+      "sourceInvoiceNo": "RBC-S-35",
+      "invoiceGroup": "S",
       "customerId": "cust-عبدالله",
       "date": "2024-05-25",
       "items": [
@@ -7549,8 +7756,9 @@
     },
     {
       "id": "sale-36-خورشید-214",
-      "invoiceNo": "RBPC-36",
-      "sourceInvoiceNo": "RBPC-36",
+      "invoiceNo": "RBC-S-36",
+      "sourceInvoiceNo": "RBC-S-36",
+      "invoiceGroup": "S",
       "customerId": "cust-خورشید",
       "date": "2024-05-25",
       "items": [
@@ -7591,8 +7799,9 @@
     },
     {
       "id": "sale-37-امید-215",
-      "invoiceNo": "RBPC-37",
-      "sourceInvoiceNo": "RBPC-37",
+      "invoiceNo": "RBC-S-37",
+      "sourceInvoiceNo": "RBC-S-37",
+      "invoiceGroup": "S",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -7642,8 +7851,9 @@
     },
     {
       "id": "sale-38-ولوله-خوست-216",
-      "invoiceNo": "RBPC-38",
-      "sourceInvoiceNo": "RBPC-38",
+      "invoiceNo": "RBC-S-38",
+      "sourceInvoiceNo": "RBC-S-38",
+      "invoiceGroup": "S",
       "customerId": "cust-ولوله-خوست",
       "date": "2024-05-25",
       "items": [
@@ -7666,8 +7876,9 @@
     },
     {
       "id": "sale-39-الفلاح-217",
-      "invoiceNo": "RBPC-39",
-      "sourceInvoiceNo": "RBPC-39",
+      "invoiceNo": "RBC-S-39",
+      "sourceInvoiceNo": "RBC-S-39",
+      "invoiceGroup": "S",
       "customerId": "cust-الفلاح",
       "date": "2024-05-25",
       "items": [
@@ -7690,8 +7901,9 @@
     },
     {
       "id": "sale-40-عبدالصبور-218",
-      "invoiceNo": "RBPC-40",
-      "sourceInvoiceNo": "RBPC-40",
+      "invoiceNo": "RBC-S-40",
+      "sourceInvoiceNo": "RBC-S-40",
+      "invoiceGroup": "S",
       "customerId": "cust-عبدالصبور",
       "date": "2024-05-25",
       "items": [
@@ -7723,8 +7935,9 @@
     },
     {
       "id": "sale-41-تاج-رشیدی-219",
-      "invoiceNo": "RBPC-41",
-      "sourceInvoiceNo": "RBPC-41",
+      "invoiceNo": "RBC-S-41",
+      "sourceInvoiceNo": "RBC-S-41",
+      "invoiceGroup": "S",
       "customerId": "cust-تاج-رشیدی",
       "date": "2024-05-25",
       "items": [
@@ -7747,8 +7960,9 @@
     },
     {
       "id": "sale-42-دلاور-قناعت-220",
-      "invoiceNo": "RBPC-42",
-      "sourceInvoiceNo": "RBPC-42",
+      "invoiceNo": "RBC-S-42",
+      "sourceInvoiceNo": "RBC-S-42",
+      "invoiceGroup": "S",
       "customerId": "cust-دلاور-قناعت",
       "date": "2024-05-25",
       "items": [
@@ -7789,8 +8003,9 @@
     },
     {
       "id": "sale-43-طارق-221",
-      "invoiceNo": "RBPC-43",
-      "sourceInvoiceNo": "RBPC-43",
+      "invoiceNo": "RBC-S-43",
+      "sourceInvoiceNo": "RBC-S-43",
+      "invoiceGroup": "S",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -7813,8 +8028,9 @@
     },
     {
       "id": "sale-44-امید-222",
-      "invoiceNo": "RBPC-44",
-      "sourceInvoiceNo": "RBPC-44",
+      "invoiceNo": "RBC-S-44",
+      "sourceInvoiceNo": "RBC-S-44",
+      "invoiceGroup": "S",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -7855,8 +8071,9 @@
     },
     {
       "id": "sale-45-فرشید-قناعت-223",
-      "invoiceNo": "RBPC-45",
-      "sourceInvoiceNo": "RBPC-45",
+      "invoiceNo": "RBC-S-45",
+      "sourceInvoiceNo": "RBC-S-45",
+      "invoiceGroup": "S",
       "customerId": "cust-فرشید-قناعت",
       "date": "2024-05-25",
       "items": [
@@ -7897,8 +8114,9 @@
     },
     {
       "id": "sale-46-عبدالواحد-شیرزاد-224",
-      "invoiceNo": "RBPC-46",
-      "sourceInvoiceNo": "RBPC-46",
+      "invoiceNo": "RBC-S-46",
+      "sourceInvoiceNo": "RBC-S-46",
+      "invoiceGroup": "S",
       "customerId": "cust-عبدالواحد-شیرزاد",
       "date": "2024-05-25",
       "items": [
@@ -7921,8 +8139,9 @@
     },
     {
       "id": "sale-47-جهان-اسلام-225",
-      "invoiceNo": "RBPC-47",
-      "sourceInvoiceNo": "RBPC-47",
+      "invoiceNo": "RBC-S-47",
+      "sourceInvoiceNo": "RBC-S-47",
+      "invoiceGroup": "S",
       "customerId": "cust-جهان-اسلام",
       "date": "2024-05-25",
       "items": [
@@ -7954,8 +8173,9 @@
     },
     {
       "id": "sale-48-ویژن-226",
-      "invoiceNo": "RBPC-48",
-      "sourceInvoiceNo": "RBPC-48",
+      "invoiceNo": "RBC-S-48",
+      "sourceInvoiceNo": "RBC-S-48",
+      "invoiceGroup": "S",
       "customerId": "cust-ویژن",
       "date": "2024-05-25",
       "items": [
@@ -7996,8 +8216,9 @@
     },
     {
       "id": "sale-49-نور-قرطاسیه-227",
-      "invoiceNo": "RBPC-49",
-      "sourceInvoiceNo": "RBPC-49",
+      "invoiceNo": "RBC-S-49",
+      "sourceInvoiceNo": "RBC-S-49",
+      "invoiceGroup": "S",
       "customerId": "cust-نور-قرطاسیه",
       "date": "2024-05-25",
       "items": [
@@ -8038,8 +8259,9 @@
     },
     {
       "id": "sale-50-قاری-نعمت-228",
-      "invoiceNo": "RBPC-50",
-      "sourceInvoiceNo": "RBPC-50",
+      "invoiceNo": "RBC-S-50",
+      "sourceInvoiceNo": "RBC-S-50",
+      "invoiceGroup": "S",
       "customerId": "cust-قاری-نعمت",
       "date": "2024-05-25",
       "items": [
@@ -8071,8 +8293,9 @@
     },
     {
       "id": "sale-51-شاداب-230",
-      "invoiceNo": "RBPC-51",
-      "sourceInvoiceNo": "RBPC-51",
+      "invoiceNo": "RBC-S-51",
+      "sourceInvoiceNo": "RBC-S-51",
+      "invoiceGroup": "S",
       "customerId": "cust-شاداب",
       "date": "2024-05-25",
       "items": [
@@ -8113,8 +8336,9 @@
     },
     {
       "id": "sale-52-امید-231",
-      "invoiceNo": "RBPC-52",
-      "sourceInvoiceNo": "RBPC-52",
+      "invoiceNo": "RBC-S-52",
+      "sourceInvoiceNo": "RBC-S-52",
+      "invoiceGroup": "S",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -8146,8 +8370,9 @@
     },
     {
       "id": "sale-53-تمیم-لغمانی-232",
-      "invoiceNo": "RBPC-53",
-      "sourceInvoiceNo": "RBPC-53",
+      "invoiceNo": "RBC-S-53",
+      "sourceInvoiceNo": "RBC-S-53",
+      "invoiceGroup": "S",
       "customerId": "cust-تمیم-لغمانی",
       "date": "2024-05-25",
       "items": [
@@ -8179,8 +8404,9 @@
     },
     {
       "id": "sale-54-بشارت-233",
-      "invoiceNo": "RBPC-54",
-      "sourceInvoiceNo": "RBPC-54",
+      "invoiceNo": "RBC-S-54",
+      "sourceInvoiceNo": "RBC-S-54",
+      "invoiceGroup": "S",
       "customerId": "cust-بشارت",
       "date": "2024-05-25",
       "items": [
@@ -8203,8 +8429,9 @@
     },
     {
       "id": "sale-55-فردین-234",
-      "invoiceNo": "RBPC-55",
-      "sourceInvoiceNo": "RBPC-55",
+      "invoiceNo": "RBC-S-55",
+      "sourceInvoiceNo": "RBC-S-55",
+      "invoiceGroup": "S",
       "customerId": "cust-فردین",
       "date": "2024-05-25",
       "items": [
@@ -8245,8 +8472,9 @@
     },
     {
       "id": "sale-56-نور-قرطاسیه-235",
-      "invoiceNo": "RBPC-56",
-      "sourceInvoiceNo": "RBPC-56",
+      "invoiceNo": "RBC-S-56",
+      "sourceInvoiceNo": "RBC-S-56",
+      "invoiceGroup": "S",
       "customerId": "cust-نور-قرطاسیه",
       "date": "2024-05-25",
       "items": [
@@ -8278,8 +8506,9 @@
     },
     {
       "id": "sale-57-قاری-نعمت-236",
-      "invoiceNo": "RBPC-57",
-      "sourceInvoiceNo": "RBPC-57",
+      "invoiceNo": "RBC-S-57",
+      "sourceInvoiceNo": "RBC-S-57",
+      "invoiceGroup": "S",
       "customerId": "cust-قاری-نعمت",
       "date": "2024-05-25",
       "items": [
@@ -8302,8 +8531,9 @@
     },
     {
       "id": "sale-58-عبدالصبور-237",
-      "invoiceNo": "RBPC-58",
-      "sourceInvoiceNo": "RBPC-58",
+      "invoiceNo": "RBC-S-58",
+      "sourceInvoiceNo": "RBC-S-58",
+      "invoiceGroup": "S",
       "customerId": "cust-عبدالصبور",
       "date": "2024-05-25",
       "items": [
@@ -8371,8 +8601,9 @@
     },
     {
       "id": "sale-59-طارق-238",
-      "invoiceNo": "RBPC-59",
-      "sourceInvoiceNo": "RBPC-59",
+      "invoiceNo": "RBC-S-59",
+      "sourceInvoiceNo": "RBC-S-59",
+      "invoiceGroup": "S",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -8395,8 +8626,9 @@
     },
     {
       "id": "sale-60-شاداب-239",
-      "invoiceNo": "RBPC-60",
-      "sourceInvoiceNo": "RBPC-60",
+      "invoiceNo": "RBC-S-60",
+      "sourceInvoiceNo": "RBC-S-60",
+      "invoiceGroup": "S",
       "customerId": "cust-شاداب",
       "date": "2024-05-25",
       "items": [
@@ -8419,8 +8651,9 @@
     },
     {
       "id": "sale-61-هیواد-240",
-      "invoiceNo": "RBPC-61",
-      "sourceInvoiceNo": "RBPC-61",
+      "invoiceNo": "RBC-S-61",
+      "sourceInvoiceNo": "RBC-S-61",
+      "invoiceGroup": "S",
       "customerId": "cust-هیواد",
       "date": "2024-05-25",
       "items": [
@@ -8488,8 +8721,9 @@
     },
     {
       "id": "sale-62-المدینه-241",
-      "invoiceNo": "RBPC-62",
-      "sourceInvoiceNo": "RBPC-62",
+      "invoiceNo": "RBC-S-62",
+      "sourceInvoiceNo": "RBC-S-62",
+      "invoiceGroup": "S",
       "customerId": "cust-المدینه",
       "date": "2024-05-25",
       "items": [
@@ -8548,8 +8782,9 @@
     },
     {
       "id": "sale-63-دلاور-قناعت-242",
-      "invoiceNo": "RBPC-63",
-      "sourceInvoiceNo": "RBPC-63",
+      "invoiceNo": "RBC-S-63",
+      "sourceInvoiceNo": "RBC-S-63",
+      "invoiceGroup": "S",
       "customerId": "cust-دلاور-قناعت",
       "date": "2024-05-25",
       "items": [
@@ -8590,8 +8825,9 @@
     },
     {
       "id": "sale-64-عبدالله-243",
-      "invoiceNo": "RBPC-64",
-      "sourceInvoiceNo": "RBPC-64",
+      "invoiceNo": "RBC-S-64",
+      "sourceInvoiceNo": "RBC-S-64",
+      "invoiceGroup": "S",
       "customerId": "cust-عبدالله",
       "date": "2024-05-25",
       "items": [
@@ -8659,8 +8895,9 @@
     },
     {
       "id": "sale-65-وسیم-زاده-244",
-      "invoiceNo": "RBPC-65",
-      "sourceInvoiceNo": "RBPC-65",
+      "invoiceNo": "RBC-S-65",
+      "sourceInvoiceNo": "RBC-S-65",
+      "invoiceGroup": "S",
       "customerId": "cust-وسیم-زاده",
       "date": "2024-05-25",
       "items": [
@@ -8710,8 +8947,9 @@
     },
     {
       "id": "sale-66-طارق-245",
-      "invoiceNo": "RBPC-66",
-      "sourceInvoiceNo": "RBPC-66",
+      "invoiceNo": "RBC-S-66",
+      "sourceInvoiceNo": "RBC-S-66",
+      "invoiceGroup": "S",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -8734,8 +8972,9 @@
     },
     {
       "id": "sale-67-عبدالواحد-شیرزاد-246",
-      "invoiceNo": "RBPC-67",
-      "sourceInvoiceNo": "RBPC-67",
+      "invoiceNo": "RBC-S-67",
+      "sourceInvoiceNo": "RBC-S-67",
+      "invoiceGroup": "S",
       "customerId": "cust-عبدالواحد-شیرزاد",
       "date": "2024-05-25",
       "items": [
@@ -8758,8 +8997,9 @@
     },
     {
       "id": "sale-68-تاج-رشیدی-247",
-      "invoiceNo": "RBPC-68",
-      "sourceInvoiceNo": "RBPC-68",
+      "invoiceNo": "RBC-S-68",
+      "sourceInvoiceNo": "RBC-S-68",
+      "invoiceGroup": "S",
       "customerId": "cust-تاج-رشیدی",
       "date": "2024-05-25",
       "items": [
@@ -8782,8 +9022,9 @@
     },
     {
       "id": "sale-69-وسیم-زاده-248",
-      "invoiceNo": "RBPC-69",
-      "sourceInvoiceNo": "RBPC-69",
+      "invoiceNo": "RBC-S-69",
+      "sourceInvoiceNo": "RBC-S-69",
+      "invoiceGroup": "S",
       "customerId": "cust-وسیم-زاده",
       "date": "2024-05-25",
       "items": [
@@ -8815,8 +9056,9 @@
     },
     {
       "id": "sale-70-عبدالواحد-شیرزاد-249",
-      "invoiceNo": "RBPC-70",
-      "sourceInvoiceNo": "RBPC-70",
+      "invoiceNo": "RBC-S-70",
+      "sourceInvoiceNo": "RBC-S-70",
+      "invoiceGroup": "S",
       "customerId": "cust-عبدالواحد-شیرزاد",
       "date": "2024-05-25",
       "items": [
@@ -8857,8 +9099,9 @@
     },
     {
       "id": "sale-71-شاداب-250",
-      "invoiceNo": "RBPC-71",
-      "sourceInvoiceNo": "RBPC-71",
+      "invoiceNo": "RBC-S-71",
+      "sourceInvoiceNo": "RBC-S-71",
+      "invoiceGroup": "S",
       "customerId": "cust-شاداب",
       "date": "2024-05-25",
       "items": [
@@ -8890,8 +9133,9 @@
     },
     {
       "id": "sale-72-طارق-251",
-      "invoiceNo": "RBPC-72",
-      "sourceInvoiceNo": "RBPC-72",
+      "invoiceNo": "RBC-S-72",
+      "sourceInvoiceNo": "RBC-S-72",
+      "invoiceGroup": "S",
       "customerId": "cust-طارق",
       "date": "2024-05-25",
       "items": [
@@ -8914,8 +9158,9 @@
     },
     {
       "id": "sale-73-نورالله-ابرار-252",
-      "invoiceNo": "RBPC-73",
-      "sourceInvoiceNo": "RBPC-73",
+      "invoiceNo": "RBC-S-73",
+      "sourceInvoiceNo": "RBC-S-73",
+      "invoiceGroup": "S",
       "customerId": "cust-نورالله-ابرار",
       "date": "2024-05-25",
       "items": [
@@ -8947,8 +9192,9 @@
     },
     {
       "id": "sale-74-عبدالصبور-253",
-      "invoiceNo": "RBPC-74",
-      "sourceInvoiceNo": "RBPC-74",
+      "invoiceNo": "RBC-S-74",
+      "sourceInvoiceNo": "RBC-S-74",
+      "invoiceGroup": "S",
       "customerId": "cust-عبدالصبور",
       "date": "2024-05-25",
       "items": [
@@ -8971,8 +9217,9 @@
     },
     {
       "id": "sale-75-امید-254",
-      "invoiceNo": "RBPC-75",
-      "sourceInvoiceNo": "RBPC-75",
+      "invoiceNo": "RBC-S-75",
+      "sourceInvoiceNo": "RBC-S-75",
+      "invoiceGroup": "S",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -8995,8 +9242,9 @@
     },
     {
       "id": "sale-76-امید-255",
-      "invoiceNo": "RBPC-76",
-      "sourceInvoiceNo": "RBPC-76",
+      "invoiceNo": "RBC-S-76",
+      "sourceInvoiceNo": "RBC-S-76",
+      "invoiceGroup": "S",
       "customerId": "cust-امید",
       "date": "2024-05-25",
       "items": [
@@ -9046,8 +9294,9 @@
     },
     {
       "id": "sale-77-وسیم-زاده-256",
-      "invoiceNo": "RBPC-77",
-      "sourceInvoiceNo": "RBPC-77",
+      "invoiceNo": "RBC-S-77",
+      "sourceInvoiceNo": "RBC-S-77",
+      "invoiceGroup": "S",
       "customerId": "cust-وسیم-زاده",
       "date": "2024-05-25",
       "items": [
@@ -9079,8 +9328,9 @@
     },
     {
       "id": "sale-78-شاداب-257",
-      "invoiceNo": "RBPC-78",
-      "sourceInvoiceNo": "RBPC-78",
+      "invoiceNo": "RBC-S-78",
+      "sourceInvoiceNo": "RBC-S-78",
+      "invoiceGroup": "S",
       "customerId": "cust-شاداب",
       "date": "2024-05-25",
       "items": [
@@ -9103,8 +9353,9 @@
     },
     {
       "id": "sale-79-فرشید-قناعت-258",
-      "invoiceNo": "RBPC-79",
-      "sourceInvoiceNo": "RBPC-79",
+      "invoiceNo": "RBC-S-79",
+      "sourceInvoiceNo": "RBC-S-79",
+      "invoiceGroup": "S",
       "customerId": "cust-فرشید-قناعت",
       "date": "2024-05-25",
       "items": [
@@ -9145,8 +9396,9 @@
     },
     {
       "id": "sale-80-دلاور-قناعت-259",
-      "invoiceNo": "RBPC-80",
-      "sourceInvoiceNo": "RBPC-80",
+      "invoiceNo": "RBC-S-80",
+      "sourceInvoiceNo": "RBC-S-80",
+      "invoiceGroup": "S",
       "customerId": "cust-دلاور-قناعت",
       "date": "2024-05-25",
       "items": [
@@ -9178,8 +9430,9 @@
     },
     {
       "id": "sale-81-عبدالصبور-260",
-      "invoiceNo": "RBPC-81",
-      "sourceInvoiceNo": "RBPC-81",
+      "invoiceNo": "RBC-S-81",
+      "sourceInvoiceNo": "RBC-S-81",
+      "invoiceGroup": "S",
       "customerId": "cust-عبدالصبور",
       "date": "2024-05-25",
       "items": [
@@ -9220,8 +9473,9 @@
     },
     {
       "id": "sale-82-وسیم-زاده-261",
-      "invoiceNo": "RBPC-82",
-      "sourceInvoiceNo": "RBPC-82",
+      "invoiceNo": "RBC-S-82",
+      "sourceInvoiceNo": "RBC-S-82",
+      "invoiceGroup": "S",
       "customerId": "cust-وسیم-زاده",
       "date": "2024-05-25",
       "items": [
@@ -9244,8 +9498,9 @@
     },
     {
       "id": "sale-83-دلاور-قناعت-262",
-      "invoiceNo": "RBPC-83",
-      "sourceInvoiceNo": "RBPC-83",
+      "invoiceNo": "RBC-S-83",
+      "sourceInvoiceNo": "RBC-S-83",
+      "invoiceGroup": "S",
       "customerId": "cust-دلاور-قناعت",
       "date": "2024-05-25",
       "items": [

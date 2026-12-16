@@ -607,17 +607,28 @@ function saleItemName(item,catalog){
 }
 
 function invoiceImportOrder(s,index=0){
- const explicit=Number(s?.importOrder);
- if(Number.isFinite(explicit))return explicit;
- const raw=String(s?.sourceInvoiceNo||s?.invoiceNo||'');
+ const raw=String(s?.invoiceNo||s?.sourceInvoiceNo||'');
  const m=raw.match(/(\d+)\s*$/);
- return m?Number(m[1]):index;
+ if(m)return Number(m[1]);
+ const explicit=Number(s?.importOrder);
+ return Number.isFinite(explicit)?explicit:index;
+}
+
+function invoiceGroupSortOrder(s){
+ const raw=String(s?.invoiceNo||s?.sourceInvoiceNo||'');
+ if(/^RBC-S-/i.test(raw)||/^RBPC-/i.test(raw))return 0;
+ if(/^RBC-F-/i.test(raw)||/^RBC-/i.test(raw))return 1;
+ return 2;
 }
 
 function invoiceDisplaySort(a,b){
  const aImported=Boolean(a?.migratedFrom||a?.importOrder!==undefined||a?.sourceInvoiceNo);
  const bImported=Boolean(b?.migratedFrom||b?.importOrder!==undefined||b?.sourceInvoiceNo);
- if(aImported&&bImported)return invoiceImportOrder(a)-invoiceImportOrder(b);
+ if(aImported&&bImported){
+  const groupDiff=invoiceGroupSortOrder(a)-invoiceGroupSortOrder(b);
+  if(groupDiff)return groupDiff;
+  return invoiceImportOrder(b)-invoiceImportOrder(a);
+ }
  if(aImported!==bImported)return aImported?-1:1;
  return (Number(b?.createdAt)||0)-(Number(a?.createdAt)||0)||String(b?.date||'').localeCompare(String(a?.date||''));
 }
@@ -630,10 +641,18 @@ function normalizeImportedInvoiceNumbers(data){
   const m=raw.match(/(\d+)\s*$/);
   if(!m)return false;
   const n=Number(m[1]);
-  if(previous!==null && n<previous)cycle++;
+  let group=s.invoiceGroup;
+  if(group!=='F'&&group!=='S'){
+   if(/^RBC-F-/i.test(raw)||(/^RBC-/i.test(raw)&&!/^RBC-S-/i.test(raw)))group='F';
+   else if(/^RBC-S-/i.test(raw)||/^RBPC-/i.test(raw))group='S';
+   else{
+    if(previous!==null&&n<previous)cycle++;
+    group=cycle===0?'F':'S';
+   }
+  }
   previous=n;
-  const prefix=cycle===0?'RBC':'RBPC';
-  s.invoiceNo=prefix+'-'+n;
+  s.invoiceGroup=group;
+  s.invoiceNo='RBC-'+group+'-'+n;
   s.sourceInvoiceNo=s.invoiceNo;
   s.importOrder=index;
   return true;
@@ -2829,7 +2848,7 @@ function importMigrationJson(){
 
 async function seedBundledImport(){
  try{
-  const source='24.xlsx / full replacement / 2026-12-16';
+  const source='24.xlsx / full replacement / RBC-F-RBC-S / 2026-12-16';
   const seeded=(db.migrationMeta?.bundledSeedSources||[]);
   if(seeded.includes(source))return;
   const r=await fetch(BUNDLED_IMPORT_URL,{cache:'no-store'}); if(!r.ok)throw new Error('فایل داده پیدا نشد');
