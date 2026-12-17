@@ -2673,6 +2673,9 @@ function renderReports(){
  let exp=expenses.reduce((a,e)=>a+num(e.amount),0);
  let paid=payments.reduce((a,p)=>a+num(p.amount),0)+sales.reduce((a,s)=>a+num(s.paid),0);
  let debt=activeOnly(db.customers).reduce((a,c)=>a+Math.max(0,customerBalance(c.id)),0);
+ const debtors=activeOnly(db.customers).filter(c=>customerBalance(c.id)>0).sort((a,b)=>customerBalance(b.id)-customerBalance(a.id));
+ const saleRows=sales.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(s=>[esc(s.invoiceNo||'—'),esc(customerName(s.customerId)),esc(s.date||'—'),money(s.total),money(s.paid)]);
+ const expenseRows=expenses.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(e=>[esc(e.date||'—'),esc(e.title||e.name||'هزینه'),money(e.amount)]);
  reportEl.innerHTML=`
  <div class="grid">
   <div class="stat"><small>تعداد فاکتورها</small><strong>${sales.length}</strong></div>
@@ -2684,7 +2687,9 @@ function renderReports(){
   <div class="stat"><small>سود خالص</small><strong>${money(amount-cost-exp)}</strong></div>
   <div class="stat"><small>باقی‌داری فعلی مشتریان</small><strong>${money(debt)}</strong></div>
  </div>
- <div class="card"><h3>خلاصهٔ مشتریان بدهکار</h3>${activeOnly(db.customers).filter(c=>customerBalance(c.id)>0).sort((a,b)=>customerBalance(b.id)-customerBalance(a.id)).length?table(['مشتری','مجموع خرید','باقی‌داری'],activeOnly(db.customers).filter(c=>customerBalance(c.id)>0).sort((a,b)=>customerBalance(b.id)-customerBalance(a.id)).map(c=>[esc(c.name),money(customerSales(c.id)),money(customerBalance(c.id))])):'<div class="empty">مشتری بدهکار وجود ندارد.</div>'}</div>`;
+ <div class="card"><h3>خلاصهٔ مشتریان بدهکار</h3>${debtors.length?table(['مشتری','مجموع خرید','باقی‌داری'],debtors.map(c=>[esc(c.name),money(customerSales(c.id)),money(customerBalance(c.id))])):'<div class="empty">مشتری بدهکار وجود ندارد.</div>'}</div>
+ <div class="card"><h3>جزئیات فروشات این دوره</h3>${saleRows.length?table(['شماره فاکتور','مشتری','تاریخ','مجموع','پرداخت'],saleRows):'<div class="empty">در این دوره فروشی ثبت نشده است.</div>'}</div>
+ <div class="card"><h3>جزئیات هزینه‌های این دوره</h3>${expenseRows.length?table(['تاریخ','شرح','مبلغ'],expenseRows):'<div class="empty">در این دوره هزینه‌ای ثبت نشده است.</div>'}</div>`;
  renderMonthly();
 }
 function renderMonthly(){
