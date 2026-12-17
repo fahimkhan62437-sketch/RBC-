@@ -653,15 +653,15 @@ function invoiceDisplaySort(a,b){
  const bn=String(b?.invoiceNo||b?.sourceInvoiceNo||'').trim();
  const am=an.match(/^RBC-F-(\d+)$/i), bm=bn.match(/^RBC-F-(\d+)$/i);
  const as=an.match(/^RBC-S-(\d+)$/i), bs=bn.match(/^RBC-S-(\d+)$/i);
- if(am||bm){
-  if(am&&!bm)return -1;
-  if(!am&&bm)return 1;
-  if(am&&bm)return Number(am[1])-Number(bm[1]);
- }
  if(as||bs){
   if(as&&!bs)return -1;
   if(!as&&bs)return 1;
   if(as&&bs)return Number(bs[1])-Number(as[1]);
+ }
+ if(am||bm){
+  if(am&&!bm)return 1;
+  if(!am&&bm)return -1;
+  if(am&&bm)return Number(bm[1])-Number(am[1]);
  }
  const at=Number(a?.createdAt)||0, bt=Number(b?.createdAt)||0;
  if(bt!==at)return bt-at;
