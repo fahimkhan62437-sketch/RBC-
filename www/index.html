@@ -45,6 +45,7 @@ th{background:#edf3f9;color:#173c68;white-space:nowrap}
 .notice-item{border-right:4px solid #d77a16;background:#fff8e8;padding:10px;border-radius:8px;margin:7px 0}
 .status-online{color:#16834d}.status-offline{color:#b9770e}
 .product-picker{display:grid;gap:7px;margin:5px 0 12px}.product-choice{display:flex;align-items:center;gap:10px;width:100%;text-align:right;border:1px solid #d8e2ee;border-radius:14px;padding:9px 11px;background:linear-gradient(135deg,#f8fbff,#edf5ff);color:#173c68;box-shadow:0 1px 3px #173c6814}.product-choice:active{transform:scale(.99)}.product-choice.selected{border-color:#16834d;background:linear-gradient(135deg,#e8f8f0,#dff4ed)}.product-choice.out{border-color:#d7dce3;background:#f4f5f6;color:#68778a}.product-pill{width:18px;height:12px;border-radius:999px;background:#b8c7d8;flex:0 0 auto}.product-choice.selected .product-pill{background:#16834d;box-shadow:0 0 0 4px #16834d22}.product-choice.out .product-pill{background:#aab2bb}.product-choice strong{display:block;font-size:14px}.product-choice small{display:block;color:#68778a;margin-top:2px}.product-choice .product-price{margin-right:auto;color:#1b5b98;font-weight:bold;white-space:nowrap}
+.customer-picker{display:flex;gap:9px;overflow-x:auto;padding:5px 2px 12px}.customer-choice{display:flex;align-items:center;gap:7px;min-width:150px;border:1px solid #d8e2ee;border-radius:999px;padding:7px 10px;background:linear-gradient(135deg,#fff8ed,#eef7ff);color:#173c68;box-shadow:0 1px 3px #173c6814;text-align:right}.customer-choice:active{transform:scale(.98)}.customer-choice.selected{border-color:#16834d;background:linear-gradient(135deg,#e8f8f0,#dff4ed)}.customer-avatar{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#2f80ed;color:#fff;font-weight:bold;flex:0 0 auto}.customer-choice:nth-child(3n) .customer-avatar{background:#9b51e0}.customer-choice:nth-child(3n+2) .customer-avatar{background:#f2994a}.customer-choice strong{display:block;white-space:nowrap}.customer-choice small{display:block;color:#68778a;font-size:11px;white-space:nowrap}
 @media(min-width:900px){main{max-width:1280px}.card{padding:18px}.profile-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 .lock-banner{padding:10px;background:#fff4e5;border-right:4px solid #d77a16;border-radius:7px;font-size:12px;margin-bottom:10px;color:#7a4100}
@@ -226,7 +227,7 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 <h3 id="salePageTitle">ثبت فروش جدید</h3>
 <div id="editSaleNotice" class="notice" style="display:none"></div>
 <div class="card">
-<label>انتخاب مشتری</label><select id="saleCustomer"></select>
+<label>انتخاب مشتری</label><select id="saleCustomer" style="display:none"></select><div id="saleCustomerPicker" class="customer-picker"></div>
 <label>شماره فاکتور (قابل تغییر)</label><input id="saleInvoiceNo" placeholder="مثلاً RBC-00001" maxlength="40">
 <label>تاریخ فروش</label><input type="date" id="saleDate">
 <hr>
@@ -1277,11 +1278,24 @@ function refreshSelectors(){
  }).join('');
 
  if(activeOnly(db.customers).some(c=>c.id===oldC))$('saleCustomer').value=oldC;
+ renderSaleCustomerPicker(activeOnly(db.customers),$('saleCustomer').value);
  if(filteredProducts.some(p=>p.id===oldP))$('saleProduct').value=oldP;
  renderSaleProductPicker(filteredProducts,$('saleProduct').value);
  if(activeOnly(db.customers).some(c=>c.id===oldL))$('ledgerCustomer').value=oldL;
  if($('pdCustomer')&&activeOnly(db.customers).some(c=>c.id===oldPd))$('pdCustomer').value=oldPd;
  onPriorDebtCustomerChange();
+}
+
+function chooseSaleCustomer(id){
+ $('saleCustomer').value=id;
+ renderSaleCustomerPicker(activeOnly(db.customers),id);
+}
+function renderSaleCustomerPicker(customers,selected){
+ const picker=$('saleCustomerPicker'); if(!picker)return;
+ picker.innerHTML=customers.length?customers.map(c=>{
+  const name=String(c.name||'مشتری'), initial=name.trim().charAt(0)||'م';
+  return '<button type="button" class="customer-choice '+(c.id===selected?'selected':'')+'" onclick="chooseSaleCustomer(\''+c.id+'\')"><span class="customer-avatar">'+esc(initial)+'</span><span><strong>'+esc(name)+'</strong><small>'+esc(c.phone||'بدون شماره')+'</small></span></button>';
+ }).join(''):'<div class="empty">ابتدا مشتری را در بخش مشتریان ثبت کنید.</div>';
 }
 
 function syncSaleDefaultPrice(){
@@ -1402,6 +1416,7 @@ function editInvoice(id){
  showPage('sales');
  refreshSelectors();
  $('saleCustomer').value=s.customerId;
+ renderSaleCustomerPicker(activeOnly(db.customers),s.customerId);
  $('saleInvoiceNo').value=s.invoiceNo||'';
  $('saleDate').value=s.date;
  $('saleDiscount').value=num(s.discount);
