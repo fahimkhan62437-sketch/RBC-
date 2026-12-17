@@ -2610,21 +2610,22 @@ function exportProfitAccuracyImage(){
 
 /* REPORTS */
 function rangeFilter(items,from,to,field){
- return items.filter(x=>(!from||x[field]>=from)&&(!to||x[field]<=to));
+ return (Array.isArray(items)?items:[]).filter(x=>(!from||String(x?.[field]||'')>=from)&&(!to||String(x?.[field]||'')<=to));
 }
 
 function renderReports(){
- let from=$('rFrom').value;
- let to=$('rTo').value;
- let sales=rangeFilter(activeOnly(db.sales),from,to,'date');
- let expenses=rangeFilter(activeOnly(db.expenses),from,to,'date');
- let payments=rangeFilter(activeOnly(db.payments),from,to,'date');
+ const reportEl=$('reportResult'); if(!reportEl)return;
+ let from=$('rFrom')?.value||'';
+ let to=$('rTo')?.value||'';
+ let sales=rangeFilter(activeOnly(db.sales||[]),from,to,'date');
+ let expenses=rangeFilter(activeOnly(db.expenses||[]),from,to,'date');
+ let payments=rangeFilter(activeOnly(db.payments||[]),from,to,'date');
  let amount=sales.reduce((a,s)=>a+num(s.total),0);
  let cost=sales.reduce((a,s)=>a+num(s.costTotal),0);
  let exp=expenses.reduce((a,e)=>a+num(e.amount),0);
  let paid=payments.reduce((a,p)=>a+num(p.amount),0)+sales.reduce((a,s)=>a+num(s.paid),0);
  let debt=activeOnly(db.customers).reduce((a,c)=>a+Math.max(0,customerBalance(c.id)),0);
- $('reportResult').innerHTML=`
+ reportEl.innerHTML=`
  <div class="grid">
   <div class="stat"><small>تعداد فاکتورها</small><strong>${sales.length}</strong></div>
   <div class="stat"><small>مجموع فروش</small><strong>${money(amount)}</strong></div>
@@ -2639,8 +2640,9 @@ function renderReports(){
  renderMonthly();
 }
 function renderMonthly(){
+ if(!$('monthlyReport'))return;
  let map={};
- activeOnly(db.sales).forEach(s=>{
+ activeOnly(db.sales||[]).forEach(s=>{
   let m=(s.date||'').slice(0,7);
   if(m)map[m]=(map[m]||0)+num(s.total);
  });
