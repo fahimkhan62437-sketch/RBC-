@@ -516,6 +516,8 @@ let selectedExpenseSet=new Set();
 let selectedMaterialSet=new Set();
 let customPhotoDataUrl='';
 let customPhotoFilename='RBC-Photo-Invoice.png';
+let connectionOnline=navigator.onLine;
+let connectionProbeTimer=null;
 
 let authSession=null;
 
@@ -694,7 +696,7 @@ function updateHeaderBranding(){
  if($('headerSlogan'))$('headerSlogan').textContent=(db.settings.company_slogan||'TOGETHER FOR A BETTER FUTURE')+' | سیستم مدیریت فروش و حسابداری';
  const dot=$('syncDot'), lbl=$('syncLabel');
  if(dot && lbl){
-  if(navigator.onLine){
+  if(connectionOnline){
    dot.classList.remove('off');
    lbl.textContent=db.settings.sync_url?'آنلاین | همگام‌سازی آماده (۱۰ کارمند)':'آنلاین | ذخیره محلی روی گوشی شما';
   }else{
@@ -704,13 +706,28 @@ function updateHeaderBranding(){
  }
  const banner=$('connectionBanner');
  if(banner){
-  banner.className='notice '+(navigator.onLine?'status-online':'status-offline');
-  banner.innerHTML=navigator.onLine?'● آنلاین — اتصال اینترنت فعال است':'● آفلاین — اطلاعات محلی قابل استفاده است';
+  banner.className='notice '+(connectionOnline?'status-online':'status-offline');
+  banner.innerHTML=connectionOnline?'● آنلاین — اتصال اینترنت فعال است':'● آفلاین — اتصال اینترنت موجود نیست؛ اطلاعات محلی فعال است';
  }
  applyRolePermissionsUI();
 }
-window.addEventListener('online',()=>{updateHeaderBranding();renderNotifications();if(db.settings.sync_url)syncTeamData(false);});
-window.addEventListener('offline',()=>{updateHeaderBranding();renderNotifications();});
+function setConnectionState(value){
+ connectionOnline=!!value;
+ updateHeaderBranding();
+ if(typeof renderNotifications==='function')renderNotifications();
+}
+async function refreshConnectionState(){
+ if(!navigator.onLine)return setConnectionState(false);
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),4500);
+ try{
+  await fetch('https://www.gstatic.com/generate_204?ts='+Date.now(),{method:'HEAD',mode:'no-cors',cache:'no-store',signal:controller.signal});
+  setConnectionState(true);
+ }catch(e){setConnectionState(false);}
+ finally{clearTimeout(timer);}
+}
+window.addEventListener('online',()=>{refreshConnectionState();if(db.settings.sync_url)syncTeamData(false);});
+window.addEventListener('offline',()=>setConnectionState(false));
 
 function showPage(id,btn){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -871,7 +888,7 @@ function renderNotifications(){
  if($('notificationList'))$('notificationList').innerHTML=html;
  if($('dashboardNotifications'))$('dashboardNotifications').innerHTML=rows.slice(0,5).map(x=>`<div class="notice-item"><strong>${esc(x.c.name)}</strong> — باقی‌مانده ${money(x.balance)} | خرید ${money(x.total)}</div>`).join('')||'<div class="empty">اعلانی موجود نیست.</div>';
  if($('notificationBadge'))$('notificationBadge').textContent=String(rows.filter(x=>x.balance>0).length);
- if($('notificationStatus'))$('notificationStatus').innerHTML=`<span class="${navigator.onLine?'status-online':'status-offline'}">وضعیت برنامه: ${navigator.onLine?'آنلاین':'آفلاین'}</span> | یادآوری روز: ${today()}`;
+ if($('notificationStatus'))$('notificationStatus').innerHTML=`<span class="${connectionOnline?'status-online':'status-offline'}">وضعیت برنامه: ${connectionOnline?'آنلاین':'آفلاین'}</span> | یادآوری روز: ${today()}`;
 }
 
 /* CUSTOMERS */
@@ -2955,6 +2972,7 @@ async function seedBundledImport(){
 
 window.addEventListener('DOMContentLoaded',()=>{
  updateHeaderBranding();
+ refreshConnectionState();
  refreshSelectors();
  renderDashboard();
  renderNotifications();
