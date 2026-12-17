@@ -105,6 +105,7 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 
 <section id="home" class="page active">
 <h3>داشبورد مالی</h3>
+<div id="connectionBanner" class="notice">وضعیت اتصال در حال بررسی است...</div>
 <div class="grid">
 <div class="stat"><small>مجموع فروش</small><strong id="dSales">0</strong></div>
 <div class="stat"><small>مجموع دریافت</small><strong id="dPaid">0</strong></div>
@@ -643,15 +644,11 @@ function invoiceGroupSortOrder(s){
 }
 
 function invoiceDisplaySort(a,b){
- const aImported=Boolean(a?.migratedFrom||a?.importOrder!==undefined||a?.sourceInvoiceNo);
- const bImported=Boolean(b?.migratedFrom||b?.importOrder!==undefined||b?.sourceInvoiceNo);
- if(aImported&&bImported){
-  const groupDiff=invoiceGroupSortOrder(a)-invoiceGroupSortOrder(b);
-  if(groupDiff)return groupDiff;
-  return invoiceImportOrder(b)-invoiceImportOrder(a);
- }
- if(aImported!==bImported)return aImported?-1:1;
- return (Number(b?.createdAt)||0)-(Number(a?.createdAt)||0)||String(b?.date||'').localeCompare(String(a?.date||''));
+ const at=Number(a?.createdAt)||0, bt=Number(b?.createdAt)||0;
+ if(bt!==at)return bt-at;
+ const dateDiff=String(b?.date||'').localeCompare(String(a?.date||''));
+ if(dateDiff)return dateDiff;
+ return invoiceImportOrder(b)-invoiceImportOrder(a);
 }
 
 function normalizeImportedInvoiceNumbers(data){
@@ -704,6 +701,11 @@ function updateHeaderBranding(){
    dot.classList.add('off');
    lbl.textContent='آفلاین | ذخیره روی گوشی شما';
   }
+ }
+ const banner=$('connectionBanner');
+ if(banner){
+  banner.className='notice '+(navigator.onLine?'status-online':'status-offline');
+  banner.innerHTML=navigator.onLine?'● آنلاین — اتصال اینترنت فعال است':'● آفلاین — اطلاعات محلی قابل استفاده است';
  }
  applyRolePermissionsUI();
 }
@@ -924,7 +926,7 @@ function renderCustomers(){
   list.map(c=>[
    esc(c.name),esc(c.phone),money(customerSales(c.id)),money(customerBalance(c.id)),
    admin
-    ? '<div class="actions"><button class="btn small" onclick="editCustomer(\''+c.id+'\')">ویرایش</button><button class="btn red small" onclick="deleteCustomer(\''+c.id+'\')">حذف</button></div>'
+    ? '<div class="actions"><button class="btn small" onclick="showCustomerProfile(\''+c.id+'\')">نمایه</button><button class="btn small" onclick="editCustomer(\''+c.id+'\')">ویرایش</button><button class="btn red small" onclick="deleteCustomer(\''+c.id+'\')">حذف</button></div>'
     : '<span style="color:#68778a;font-size:11px">قفل‌شده (فقط مدیر)</span>'
   ])
  ):'<div class="empty">مشتری یافت نشد.</div>';
@@ -1567,17 +1569,20 @@ function buildInvoiceSvg(d){
  let out="";
 
  const addrLines=st.company_address?wrap(st.company_address,720).slice(0,2):[];
- out+=`<rect x="0" y="0" width="1240" height="230" fill="${BLUE}"/>`;
- out+=`<rect x="1035" y="25" width="145" height="145" rx="14" fill="#ffffff"/>`;
- out+=`<image href="${BRAND_LOGO}" x="1043" y="33" width="129" height="129" preserveAspectRatio="xMidYMid meet"/>`;
- out+=R(1015,82,st.company_name||"RBC Company",{s:48,b:1,c:"#fff"});
- out+=R(1015,124,st.company_slogan||"TOGETHER FOR A BETTER FUTURE",{s:22,b:1,c:"#cde2ff"});
- if(st.company_phone)out+=R(1160,202,"تلفن: "+st.company_phone,{s:24,c:"#e4edff"});
- addrLines.forEach((l,k)=>{out+=R(860,202+k*26,l,{s:21,c:"#e4edff"})});
- out+=Lt(80,95,"INVOICE",{s:32,c:"#fff"});
- out+=Lt(80,150,i.invoice_no,{s:26,c:"#fff"});
+ out+=`<rect x="0" y="0" width="1240" height="14" fill="#123f91"/>`;
+ out+=`<rect x="0" y="14" width="1240" height="216" fill="#ffffff"/>`;
+ out+=`<rect x="0" y="226" width="1240" height="6" fill="#12a7df"/>`;
+ out+=`<rect x="1030" y="38" width="150" height="150" rx="8" fill="#ffffff"/>`;
+ out+=`<image href="${BRAND_LOGO}" x="1038" y="46" width="134" height="134" preserveAspectRatio="xMidYMid meet"/>`;
+ out+=R(1010,78,st.company_name||"RBC Company",{s:42,b:1,c:BLUE});
+ out+=R(1010,118,st.company_slogan||"با هم برای آینده بهتر",{s:22,b:1,c:"#486581"});
+ out+=R(1010,158,"تجهیزات و لوازم اداری",{s:22,c:"#486581"});
+ if(st.company_phone)out+=R(1010,198,"تلفن: "+st.company_phone,{s:20,c:"#486581"});
+ out+=Lt(80,82,"فاکتور فروش",{s:38,b:1,c:"#17233a"});
+ out+=Lt(80,132,"INVOICE",{s:22,c:BLUE});
+ out+=Lt(80,178,i.invoice_no,{s:25,b:1,c:"#17233a"});
 
- let y=300;
+ let y=290;
  out+=R(1160,y,"مشتری: "+i.customer_name,{s:30,c:BLUE}); y+=52;
  out+=R(1160,y,"تاریخ: "+i.date,{s:26}); y+=52;
  out+=R(1160,y,"تلفن: "+(i.customer_phone||"—"),{s:26});
@@ -1585,9 +1590,9 @@ function buildInvoiceSvg(d){
  custAddr.forEach((l,k)=>{ if(k===0)y+=52; else y+=lineH; out+=R(1160,y,(k===0?"آدرس: ":"")+l,{s:26}) });
 
  const tableTop=y+50;
- out+=`<rect x="60" y="${tableTop}" width="1120" height="70" rx="8" fill="#eaf0fa"/>`;
+ out+=`<rect x="60" y="${tableTop}" width="1120" height="70" rx="8" fill="#123f91"/>`;
  const hy=tableTop+45;
- out+=C(1140,hy,"ردیف",{c:BLUE})+R(1085,hy,"جنس / دسته",{c:BLUE})+C(570,hy,"تعداد",{c:BLUE})+C(395,hy,"قیمت واحد",{c:BLUE})+C(170,hy,"مجموع",{c:BLUE});
+ out+=C(1140,hy,"ردیف",{c:"#fff",b:1})+R(1085,hy,"شرح کالا / اندازه",{c:"#fff",b:1})+C(570,hy,"تعداد",{c:"#fff",b:1})+C(395,hy,"قیمت فی‌دانه",{c:"#fff",b:1})+C(170,hy,"مجموع",{c:"#fff",b:1});
  let rowTop=tableTop+70;
  d.items.forEach((x,n)=>{
   const lines=wrap(x.product_name+(x.category?' | دسته: '+x.category:''),430);
@@ -2940,6 +2945,7 @@ async function seedBundledImport(){
 
 
 window.addEventListener('DOMContentLoaded',()=>{
+ updateHeaderBranding();
  refreshSelectors();
  renderDashboard();
  renderNotifications();
