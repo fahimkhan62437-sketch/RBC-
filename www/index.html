@@ -41,7 +41,7 @@ th{background:#edf3f9;color:#173c68;white-space:nowrap}
 .empty{text-align:center;color:#8492a4;padding:20px}
 .notice{padding:10px;background:#eaf3ff;border-radius:7px;font-size:13px;margin-bottom:10px}
 .profile-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#123f91,#1b78bd);color:#fff;border-radius:12px;padding:18px}
-.profile-avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#123f91;font-weight:bold;font-size:25px}
+.profile-avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#123f91;font-weight:bold;font-size:25px;background-size:cover;background-position:center;background-repeat:no-repeat}
 .profile-title{display:flex;align-items:center;gap:12px}.profile-title h3{color:#fff;margin:0}.profile-title small{color:#dbeafe}
 .notice-item{border-right:4px solid #d77a16;background:#fff8e8;padding:10px;border-radius:8px;margin:7px 0}
 .status-online{color:#16834d}.status-offline{color:#b9770e}
@@ -133,6 +133,7 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 <label>نام مشتری</label><input id="cName">
 <label>شماره تماس</label><input id="cPhone">
 <label>آدرس</label><input id="cAddress">
+<label>عکس مشتری</label><input id="cPhoto" type="file" accept="image/*" onchange="previewCustomerPhoto()"><div id="cPhotoPreview" class="profile-avatar" style="display:none;margin:8px 0"></div>
 <label>یادداشت</label><textarea id="cNote"></textarea>
 <button class="btn green" onclick="saveCustomer()">ذخیره مشتری</button>
 <button class="btn gray" onclick="clearCustomer()">پاک کردن فورم</button>
@@ -892,6 +893,11 @@ function customerPurchaseRows(id){
  }));
  return Array.from(map.values()).sort((a,b)=>b.qty-a.qty);
 }
+function sendCustomerWhatsApp(id){
+ const c=db.customers.find(x=>x.id===id); if(!c)return;
+ const text=`سلام ${c.name}، خلاصه حساب شما از ${db.settings.company_name||'RBC Company'}: مجموع خرید ${money(customerSales(id))}، باقی‌مانده ${money(customerBalance(id))}.`;
+ openWhatsAppBusiness(whatsappPhone(c.phone),text);
+}
 function showCustomerProfile(id){
  const c=db.customers.find(x=>x.id===id); if(!c)return;
  const sales=activeOnly(db.sales).filter(s=>s.customerId===id).sort(invoiceDisplaySort);
@@ -905,7 +911,7 @@ function showCustomerProfile(id){
  const invoiceRows=sales.map(s=>[esc(s.invoiceNo),esc(s.date),money(s.total),money(invoicePaid(s)),money(Math.max(0,s.total-invoicePaid(s))),'<button class="btn small" onclick="showInvoice(\''+s.id+'\')">مشاهده فاکتور</button>']);
  const paymentRows=payments.map(p=>[esc(getReceiptNo(p)),esc(p.date),money(p.amount),esc(p.note||'بدون توضیح'),'<button class="btn small" onclick="showReceipt(\''+p.id+'\')">مشاهده رسید</button>']);
  const debtRows=priorDebts.map(d=>[esc(d.date),money(d.amount),money(d.paid),money(Math.max(0,num(d.amount)-num(d.paid))),esc(d.note||'قرض سابقه')]);
- $('customerProfileContent').innerHTML=`<div class="profile-head"><div class="profile-title"><div class="profile-avatar">${esc((c.name||'م').slice(0,1))}</div><div><h3>نمایه مشتری: ${esc(c.name)}</h3><small>شماره: ${esc(c.phone||'ثبت نشده')} | آدرس: ${esc(c.address||'ثبت نشده')} | ثبت‌شده توسط: ${esc(c.createdBy||'سیستم')}</small></div></div><div class="actions"><button class="btn" onclick="window.location.href='${href}'">ارسال با WhatsApp Business</button><button class="btn gray" onclick="showPage('customers')">بازگشت به مشتریان</button></div></div><div class="card"><h3>معلومات کامل مشتری</h3><p><strong>نام:</strong> ${esc(c.name)}</p><p><strong>شماره تماس:</strong> ${esc(c.phone||'ثبت نشده')}</p><p><strong>آدرس:</strong> ${esc(c.address||'ثبت نشده')}</p><p><strong>یادداشت:</strong> ${esc(c.note||'یادداشتی ثبت نشده است.')}</p></div><div class="grid profile-grid" style="margin-top:10px"><div class="stat"><small>مجموع خرید</small><strong>${money(customerSales(id))}</strong></div><div class="stat"><small>مجموع پرداخت</small><strong>${money(paidTotal)}</strong></div><div class="stat"><small>باقی‌داری کل</small><strong>${money(customerBalance(id))}</strong></div><div class="stat"><small>قرض سابقه باقی‌مانده</small><strong>${money(customerPriorDebtRemaining(id))}</strong></div><div class="stat"><small>تعداد فاکتورها</small><strong>${sales.length}</strong></div><div class="stat"><small>تعداد رسیدها</small><strong>${payments.length}</strong></div></div><div class="card"><h3>مقدار تخته‌ها و اجناس خریداری‌شده</h3>${purchases.length?table(['جنس / اندازه','مجموع تعداد'],purchases.map(x=>[esc(x.name),x.qty])):'<div class="empty">برای این مشتری سابقه خریدی موجود نیست.</div>'}</div><div class="card"><h3>تمام فاکتورهای مربوط به مشتری</h3>${invoiceRows.length?table(['شماره فاکتور','تاریخ','مجموع','پرداخت','باقی فاکتور','عملیات'],invoiceRows):'<div class="empty">فاکتوری برای این مشتری ثبت نشده است.</div>'}</div><div class="card"><h3>تمام رسیدها و پرداخت‌ها</h3>${paymentRows.length?table(['شماره رسید','تاریخ','مبلغ','توضیحات','عملیات'],paymentRows):'<div class="empty">رسیدی برای این مشتری ثبت نشده است.</div>'}</div><div class="card"><h3>بدهی‌ها و قرض‌های سابقه</h3>${debtRows.length?table(['تاریخ','مبلغ بدهی','پرداخت‌شده','باقی‌مانده','توضیحات'],debtRows):'<div class="empty">بدهی سابقه‌ای برای این مشتری ثبت نشده است.</div>'}</div>`;
+ $('customerProfileContent').innerHTML=`<div class="profile-head"><div class="profile-title">${customerAvatar(c)}<div><h3>نمایه مشتری: ${esc(c.name)}</h3><small>شماره: ${esc(c.phone||'ثبت نشده')} | آدرس: ${esc(c.address||'ثبت نشده')} | ثبت‌شده توسط: ${esc(c.createdBy||'سیستم')}</small></div></div><div class="actions"><button class="btn" onclick="sendCustomerWhatsApp('${id}')">ارسال با WhatsApp Business</button><button class="btn gray" onclick="showPage('customers')">بازگشت به مشتریان</button></div></div><div class="card"><h3>معلومات کامل مشتری</h3><p><strong>نام:</strong> ${esc(c.name)}</p><p><strong>شماره تماس:</strong> ${esc(c.phone||'ثبت نشده')}</p><p><strong>آدرس:</strong> ${esc(c.address||'ثبت نشده')}</p><p><strong>یادداشت:</strong> ${esc(c.note||'یادداشتی ثبت نشده است.')}</p></div><div class="grid profile-grid" style="margin-top:10px"><div class="stat"><small>مجموع خرید</small><strong>${money(customerSales(id))}</strong></div><div class="stat"><small>مجموع پرداخت</small><strong>${money(paidTotal)}</strong></div><div class="stat"><small>باقی‌داری کل</small><strong>${money(customerBalance(id))}</strong></div><div class="stat"><small>قرض سابقه باقی‌مانده</small><strong>${money(customerPriorDebtRemaining(id))}</strong></div><div class="stat"><small>تعداد فاکتورها</small><strong>${sales.length}</strong></div><div class="stat"><small>تعداد رسیدها</small><strong>${payments.length}</strong></div></div><div class="card"><h3>مقدار تخته‌ها و اجناس خریداری‌شده</h3>${purchases.length?table(['جنس / اندازه','مجموع تعداد'],purchases.map(x=>[esc(x.name),x.qty])):'<div class="empty">برای این مشتری سابقه خریدی موجود نیست.</div>'}</div><div class="card"><h3>تمام فاکتورهای مربوط به مشتری</h3>${invoiceRows.length?table(['شماره فاکتور','تاریخ','مجموع','پرداخت','باقی فاکتور','عملیات'],invoiceRows):'<div class="empty">فاکتوری برای این مشتری ثبت نشده است.</div>'}</div><div class="card"><h3>تمام رسیدها و پرداخت‌ها</h3>${paymentRows.length?table(['شماره رسید','تاریخ','مبلغ','توضیحات','عملیات'],paymentRows):'<div class="empty">رسیدی برای این مشتری ثبت نشده است.</div>'}</div><div class="card"><h3>بدهی‌ها و قرض‌های سابقه</h3>${debtRows.length?table(['تاریخ','مبلغ بدهی','پرداخت‌شده','باقی‌مانده','توضیحات'],debtRows):'<div class="empty">بدهی سابقه‌ای برای این مشتری ثبت نشده است.</div>'}`;
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); $('customerProfile').classList.add('active');
 }
 function dailyCustomerNotifications(){
@@ -921,19 +927,41 @@ function renderNotifications(){
 }
 
 /* CUSTOMERS */
-function clearCustomer(){['cId','cName','cPhone','cAddress','cNote'].forEach(x=>$(x).value='');}
+function customerAvatar(c,cls='profile-avatar'){
+ const initial=esc((c?.name||'م').slice(0,1));
+ const photo=String(c?.photo||'');
+ const style=photo.startsWith('data:image/')?` style="background-image:url('${esc(photo)}')"`:'';
+ return `<span class="${cls}"${style}>${photo.startsWith('data:image/')?'':initial}</span>`;
+}
+function previewCustomerPhoto(){
+ const f=$('cPhoto')?.files?.[0], preview=$('cPhotoPreview');
+ if(!preview)return;
+ if(!f){preview.style.display='none';preview.style.backgroundImage='';return;}
+ const r=new FileReader();
+ r.onload=()=>{preview.style.display='grid';preview.style.backgroundImage=`url('${r.result}')`;preview.textContent='';};
+ r.readAsDataURL(f);
+}
+function readCustomerPhoto(){
+ const f=$('cPhoto')?.files?.[0];
+ if(!f)return Promise.resolve('');
+ return new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||''));r.onerror=()=>resolve('');r.readAsDataURL(f);});
+}
+function clearCustomer(){['cId','cName','cPhone','cAddress','cNote'].forEach(x=>$(x).value='');$('cPhoto').value='';$('cPhotoPreview').style.display='none';$('cPhotoPreview').style.backgroundImage='';}
 
-function saveCustomer(){
+async function saveCustomer(){
  let name=$('cName').value.trim();
  if(!name)return alert('نام مشتری را وارد کنید.');
  let id=$('cId').value;
  if(id && !requireAdmin('کارمندان نمی‌توانند اطلاعات مشتری ثبت‌شده را ویرایش کنند.'))return;
+ const uploadedPhoto=await readCustomerPhoto();
+ const old=id?db.customers.find(x=>x.id===id):null;
  let obj={
   id:id||uid(),
   name,
   phone:$('cPhone').value.trim(),
   address:$('cAddress').value.trim(),
   note:$('cNote').value.trim(),
+  photo:uploadedPhoto||old?.photo||'',
   createdBy:db.settings.user_name||'کاربر',
   updatedAt:Date.now()
  };
@@ -949,7 +977,8 @@ function editCustomer(id){
  if(!requireAdmin())return;
  let c=db.customers.find(x=>x.id===id);
  if(!c)return;
- $('cId').value=c.id;$('cName').value=c.name;$('cPhone').value=c.phone||'';$('cAddress').value=c.address||'';$('cNote').value=c.note||'';
+ $('cId').value=c.id;$('cName').value=c.name;$('cPhone').value=c.phone||'';$('cAddress').value=c.address||'';$('cNote').value=c.note||'';$('cPhoto').value='';
+ $('cPhotoPreview').style.display=c.photo?'grid':'none';$('cPhotoPreview').style.backgroundImage=c.photo?`url('${esc(c.photo)}')`:'';
  window.scrollTo(0,0);
 }
 
@@ -970,7 +999,7 @@ function renderCustomers(){
  $('customerList').innerHTML=list.length?table(
   ['نام','تماس','مجموع خرید','باقی‌داری کل','عملیات'],
   list.map(c=>[
-   '<a href="#" class="customer-profile-link" onclick="showCustomerProfile(\''+c.id+'\');return false"><span class="profile-avatar">'+esc((c.name||'م').slice(0,1))+'</span>'+esc(c.name)+'</a>',esc(c.phone),money(customerSales(c.id)),money(customerBalance(c.id)),
+   '<a href="#" class="customer-profile-link" onclick="showCustomerProfile(\''+c.id+'\');return false">'+customerAvatar(c) +esc(c.name)+'</a>',esc(c.phone),money(customerSales(c.id)),money(customerBalance(c.id)),
    '<div class="actions"><button class="btn small" onclick="showCustomerProfile(\''+c.id+'\')">نمایه</button>'+
    (admin?'<button class="btn small" onclick="editCustomer(\''+c.id+'\')">ویرایش</button><button class="btn red small" onclick="deleteCustomer(\''+c.id+'\')">حذف</button>':'')+
    '</div>'
@@ -1303,8 +1332,8 @@ function renderSaleCustomerPicker(customers,selected){
  const q=($('saleCustomerSearch')?.value||'').trim().toLowerCase();
  const visible=customers.filter(c=>String(c.name||'').toLowerCase().includes(q)||String(c.phone||'').toLowerCase().includes(q));
  picker.innerHTML=visible.length?visible.map(c=>{
-  const name=String(c.name||'مشتری'), initial=name.trim().charAt(0)||'م';
-  return '<button type="button" class="customer-choice '+(c.id===selected?'selected':'')+'" onclick="chooseSaleCustomer(\''+c.id+'\')"><span class="customer-avatar">'+esc(initial)+'</span><span><strong>'+esc(name)+'</strong><small>'+esc(c.phone||'بدون شماره')+'</small></span></button>';
+  const name=String(c.name||'مشتری');
+  return '<button type="button" class="customer-choice '+(c.id===selected?'selected':'')+'" onclick="chooseSaleCustomer(\''+c.id+'\')">'+customerAvatar(c,'customer-avatar')+'<span><strong>'+esc(name)+'</strong><small>'+esc(c.phone||'بدون شماره')+'</small></span></button>';
  }).join(''):(customers.length?'<div class="empty">مشتری با این جست‌وجو پیدا نشد.</div>':'<div class="empty">ابتدا مشتری را در بخش مشتریان ثبت کنید.</div>');
 }
 function renderCustomerChoicePicker(pickerId,searchId,customers,selected,chooseFn){
@@ -1312,8 +1341,8 @@ function renderCustomerChoicePicker(pickerId,searchId,customers,selected,chooseF
  const q=($(searchId)?.value||'').trim().toLowerCase();
  const visible=customers.filter(c=>String(c.name||'').toLowerCase().includes(q)||String(c.phone||'').toLowerCase().includes(q));
  picker.innerHTML=visible.length?visible.map(c=>{
-  const name=String(c.name||'مشتری'), initial=name.trim().charAt(0)||'م';
-  return '<button type="button" class="customer-choice '+(c.id===selected?'selected':'')+'" onclick="'+chooseFn+'(\''+c.id+'\')"><span class="customer-avatar">'+esc(initial)+'</span><span><strong>'+esc(name)+'</strong><small>'+esc(c.phone||'بدون شماره')+'</small></span></button>';
+  const name=String(c.name||'مشتری');
+  return '<button type="button" class="customer-choice '+(c.id===selected?'selected':'')+'" onclick="'+chooseFn+'(\''+c.id+'\')">'+customerAvatar(c,'customer-avatar')+'<span><strong>'+esc(name)+'</strong><small>'+esc(c.phone||'بدون شماره')+'</small></span></button>';
  }).join(''):(customers.length?'<div class="empty">مشتری با این جست‌وجو پیدا نشد.</div>':'<div class="empty">ابتدا مشتری را ثبت کنید.</div>');
 }
 function renderLedgerCustomerPicker(){renderCustomerChoicePicker('ledgerCustomerPicker','ledgerCustomerSearch',activeOnly(db.customers),$('ledgerCustomer')?.value||'','chooseLedgerCustomer')}
