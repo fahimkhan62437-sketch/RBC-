@@ -39,6 +39,13 @@ th{background:#edf3f9;color:#173c68;white-space:nowrap}
 .actions{display:flex;gap:4px;flex-wrap:wrap}
 .empty{text-align:center;color:#8492a4;padding:20px}
 .notice{padding:10px;background:#eaf3ff;border-radius:7px;font-size:13px;margin-bottom:10px}
+.profile-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#123f91,#1b78bd);color:#fff;border-radius:12px;padding:18px}
+.profile-avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#123f91;font-weight:bold;font-size:25px}
+.profile-title{display:flex;align-items:center;gap:12px}.profile-title h3{color:#fff;margin:0}.profile-title small{color:#dbeafe}
+.notice-item{border-right:4px solid #d77a16;background:#fff8e8;padding:10px;border-radius:8px;margin:7px 0}
+.status-online{color:#16834d}.status-offline{color:#b9770e}
+@media(min-width:900px){main{max-width:1280px}.card{padding:18px}.profile-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 .lock-banner{padding:10px;background:#fff4e5;border-right:4px solid #d77a16;border-radius:7px;font-size:12px;margin-bottom:10px;color:#7a4100}
 .total{font-size:18px;font-weight:bold;color:#173c68}
 .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:bold}
@@ -89,6 +96,7 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 <button onclick="showPage('profitAccuracy',this)">مفاد و دقت حساب</button>
 <button onclick="showPage('expenses',this)">هزینه‌ها</button>
 <button onclick="showPage('reports',this)">گزارشات</button>
+<button onclick="showPage('notifications',this)">اعلانات <span id="notificationBadge" class="badge b-prev">0</span></button>
 <button onclick="showPage('settings',this)">تنظیمات</button>
 <button onclick="showPage('backup',this)">پشتیبان</button>
 </nav>
@@ -108,6 +116,8 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 <div class="stat"><small>تعداد اجناس</small><strong id="dProducts">0</strong></div>
 </div>
 <div class="card"><h3>آخرین فاکتورها</h3><div id="recentSales"></div></div>
+<div class="card"><h3>یادآوری‌های امروز</h3><div id="dashboardNotifications"></div></div>
+<div class="card"><h3>مشتریان بر اساس مقدار خرید</h3><div id="topCustomers"></div></div>
 </section>
 
 <section id="customers" class="page">
@@ -412,6 +422,16 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 </div>
 </section>
 
+<section id="notifications" class="page">
+<h3>اعلانات و یادآوری‌های روزانه</h3>
+<div class="notice">این بخش هر روز باقی‌ماندهٔ حساب و مقدار خرید مشتریان را نمایش می‌دهد. در حالت آفلاین نیز داده‌های ذخیره‌شدهٔ دستگاه قابل مشاهده است.</div>
+<div class="card"><div id="notificationStatus"></div><div id="notificationList"></div></div>
+</section>
+
+<section id="customerProfile" class="page">
+<div id="customerProfileContent"></div>
+</section>
+
 <section id="invoicePrint" class="page"></section>
 <section id="receiptPrint" class="page"></section>
 
@@ -425,7 +445,7 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
     </div>
     <img id="photoInvoicePreview" alt="Photo Invoice Preview">
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn green" onclick="sharePhotoInvoice()">ارسال مستقیم (واتساپ / اشتراک‌گذاری)</button>
+      <button class="btn green" onclick="sharePhotoInvoice()">اشتراک‌گذاری عکس</button>
       <button class="btn" onclick="savePhotoInvoiceToGallery()">ذخیره در گالری</button>
     </div>
   </div>
@@ -460,7 +480,8 @@ function initialDB(){
    sync_url:'',
    team_code:'RBC-TEAM-10',
    firebase_api_key:'',
-   auth_email:''
+   auth_email:'',
+   notification_last_date:''
   }
  };
 }
@@ -686,8 +707,8 @@ function updateHeaderBranding(){
  }
  applyRolePermissionsUI();
 }
-window.addEventListener('online',()=>{updateHeaderBranding();if(db.settings.sync_url)syncTeamData(false);});
-window.addEventListener('offline',updateHeaderBranding);
+window.addEventListener('online',()=>{updateHeaderBranding();renderNotifications();if(db.settings.sync_url)syncTeamData(false);});
+window.addEventListener('offline',()=>{updateHeaderBranding();renderNotifications();});
 
 function showPage(id,btn){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -697,6 +718,7 @@ function showPage(id,btn){
 
  if(id==='home')renderDashboard();
  if(id==='customers')renderCustomers();
+ if(id==='notifications')renderNotifications();
  if(id==='priorDebt'){
   refreshSelectors();
   onPriorDebtCustomerChange();
@@ -814,6 +836,40 @@ function renderDashboard(){
   ['فاکتور','مشتری','تاریخ','مبلغ'],
   list.map(s=>[esc(s.invoiceNo),esc(customerName(s.customerId)),esc(s.date),money(s.total)])
  ):'<div class="empty">هنوز فاکتوری ثبت نشده است.</div>';
+ renderNotifications();
+ const ranked=activeOnly(db.customers).map(c=>({c,total:customerSales(c.id),balance:customerBalance(c.id)})).sort((a,b)=>b.total-a.total);
+ $('topCustomers').innerHTML=ranked.length?table(['رتبه','مشتری','مجموع خرید','باقی‌داری'],ranked.slice(0,10).map((x,i)=>[i+1, '<button class="btn small" onclick="showCustomerProfile(\''+x.c.id+'\')">'+esc(x.c.name)+'</button>', money(x.total), money(x.balance)])):'<div class="empty">مشتری موجود نیست.</div>';
+}
+
+function customerPurchaseRows(id){
+ const map=new Map();
+ activeOnly(db.sales).filter(s=>s.customerId===id).forEach(s=>(s.items||[]).forEach(item=>{
+  const name=saleItemName(item); const key=item.productId||name;
+  const row=map.get(key)||{name,qty:0}; row.qty+=num(item.qty); map.set(key,row);
+ }));
+ return Array.from(map.values()).sort((a,b)=>b.qty-a.qty);
+}
+function showCustomerProfile(id){
+ const c=db.customers.find(x=>x.id===id); if(!c)return;
+ const sales=activeOnly(db.sales).filter(s=>s.customerId===id);
+ const payments=activeOnly(db.payments).filter(p=>p.customerId===id);
+ const purchases=customerPurchaseRows(id);
+ const phone=whatsappPhone(c.phone);
+ const text=`سلام ${c.name}، خلاصه حساب شما از ${db.settings.company_name||'RBC Company'}: مجموع خرید ${money(customerSales(id))}، پرداخت ${money(sales.reduce((a,s)=>a+num(s.paid),0)+payments.reduce((a,p)=>a+num(p.amount),0))}، باقی‌مانده ${money(customerBalance(id))}.`;
+ const href='whatsapp-business://send?'+(phone?'phone='+encodeURIComponent(phone)+'&':'')+'text='+encodeURIComponent(text);
+ $('customerProfileContent').innerHTML=`<div class="profile-head"><div class="profile-title"><div class="profile-avatar">${esc((c.name||'م').slice(0,1))}</div><div><h3>${esc(c.name)}</h3><small>${esc(c.phone||'شماره تماس ثبت نشده')} | ${esc(c.address||'آدرس ثبت نشده')}</small></div></div><div class="actions"><button class="btn" onclick="window.location.href='${href}'">ارسال با WhatsApp Business</button><button class="btn gray" onclick="showPage('customers')">بازگشت</button></div></div><div class="grid profile-grid" style="margin-top:10px"><div class="stat"><small>مجموع خرید</small><strong>${money(customerSales(id))}</strong></div><div class="stat"><small>پرداخت‌ها</small><strong>${money(sales.reduce((a,s)=>a+num(s.paid),0)+payments.reduce((a,p)=>a+num(p.amount),0))}</strong></div><div class="stat"><small>باقی‌داری</small><strong>${money(customerBalance(id))}</strong></div><div class="stat"><small>تعداد فاکتورها</small><strong>${sales.length}</strong></div></div><div class="card"><h3>مقدار تخته‌ها و اجناس خریداری‌شده</h3>${purchases.length?table(['جنس / اندازه','تعداد'],purchases.map(x=>[esc(x.name),x.qty])):'<div class="empty">سابقهٔ خریدی موجود نیست.</div>'}</div><div class="card"><h3>فاکتورها و رسیدها</h3>${sales.length?table(['فاکتور','تاریخ','مبلغ','باقی'],sales.sort((a,b)=>invoiceDisplaySort(a,b)).map(s=>[esc(s.invoiceNo),esc(s.date),money(s.total),money(Math.max(0,s.total-invoicePaid(s)))])):'<div class="empty">فاکتوری موجود نیست.</div>'}</div><div class="card"><h3>یادداشت</h3><p>${esc(c.note||'یادداشتی ثبت نشده است.')}</p></div>`;
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); $('customerProfile').classList.add('active');
+}
+function dailyCustomerNotifications(){
+ return activeOnly(db.customers).map(c=>({c,balance:Math.max(0,customerBalance(c.id)),total:customerSales(c.id)})).filter(x=>x.balance>0||x.total>0).sort((a,b)=>b.balance-a.balance||b.total-a.total);
+}
+function renderNotifications(){
+ const rows=dailyCustomerNotifications();
+ const html=rows.length?rows.map(x=>`<div class="notice-item"><strong>${esc(x.c.name)}</strong> — خرید: <strong>${money(x.total)}</strong> | باقی‌مانده: <strong>${money(x.balance)}</strong></div>`).join(''):'<div class="empty">برای امروز یادآوری‌ای موجود نیست.</div>';
+ if($('notificationList'))$('notificationList').innerHTML=html;
+ if($('dashboardNotifications'))$('dashboardNotifications').innerHTML=rows.slice(0,5).map(x=>`<div class="notice-item"><strong>${esc(x.c.name)}</strong> — باقی‌مانده ${money(x.balance)} | خرید ${money(x.total)}</div>`).join('')||'<div class="empty">اعلانی موجود نیست.</div>';
+ if($('notificationBadge'))$('notificationBadge').textContent=String(rows.filter(x=>x.balance>0).length);
+ if($('notificationStatus'))$('notificationStatus').innerHTML=`<span class="${navigator.onLine?'status-online':'status-offline'}">وضعیت برنامه: ${navigator.onLine?'آنلاین':'آفلاین'}</span> | یادآوری روز: ${today()}`;
 }
 
 /* CUSTOMERS */
@@ -1447,9 +1503,11 @@ function renderCustomerPurchases(){
    map.set(key,row);
   }
  }
- const rows=Array.from(map.values()).sort((a,b)=>customerName(a.customerId).localeCompare(customerName(b.customerId),'fa')||a.productName.localeCompare(b.productName,'fa'));
+ const customerTotals=new Map();
+ rows.forEach(r=>customerTotals.set(r.customerId,(customerTotals.get(r.customerId)||0)+r.qty));
+ const rows=Array.from(map.values()).sort((a,b)=>(customerTotals.get(b.customerId)||0)-(customerTotals.get(a.customerId)||0)||customerName(a.customerId).localeCompare(customerName(b.customerId),'fa')||a.productName.localeCompare(b.productName,'fa'));
  const totalQty=rows.reduce((a,r)=>a+r.qty,0);
- if($('customerPurchasesSummary'))$('customerPurchasesSummary').innerHTML='<strong>خلاصه:</strong> '+rows.length+' ردیف خرید | مجموع تعداد: <strong>'+totalQty+'</strong>';
+ if($('customerPurchasesSummary'))$('customerPurchasesSummary').innerHTML='<strong>خلاصه:</strong> '+rows.length+' ردیف خرید | مجموع تعداد: <strong>'+totalQty+'</strong> | مشتریان بر اساس خرید از بیشترین به کمترین مرتب شده‌اند';
  $('customerPurchasesList').innerHTML=rows.length?table(['مشتری','جنس','تعداد گرفته‌شده','تعداد فاکتور','آخرین خرید'],rows.map(r=>[esc(customerName(r.customerId)),esc(r.productName),r.qty,r.invoices.size,esc(r.lastDate)])):'<div class="empty">برای این فیلتر خریدی پیدا نشد.</div>';
 }
 
@@ -1612,7 +1670,7 @@ function showInvoice(id){
    <img alt="invoice" style="width:100%;display:block" src="${invoiceSvgUrl(s)}">
   </div>
   <div class="no-print" style="text-align:center;padding:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-   <button class="btn green" onclick="shareInvoiceWhatsApp()">ارسال عکس (واتساپ / اشتراک‌گذاری)</button>
+   <button class="btn green" onclick="shareInvoiceWhatsApp()">اشتراک‌گذاری عکس فاکتور</button>
    <button class="btn" onclick="shareInvoiceWhatsAppBusiness()">ارسال با WhatsApp Business</button>
    <button class="btn" onclick="saveInvoiceImage()">ذخیره عکس فاکتور در گالری</button>
    ${admin?'<button class="btn orange" onclick="editInvoice(\''+s.id+'\')">اصلاح فاکتور</button>':''}
@@ -1962,12 +2020,12 @@ function showReceipt(id){
 
  $('receiptPrint').innerHTML=`
   <div id="receiptContent" style="max-width:850px;margin:auto;padding:0 24px 30px;background:white;font-family:Tahoma,Arial">
-   <div style="background:#19458f;color:white;padding:24px 30px;display:flex;align-items:center;justify-content:space-between;gap:14px">
+   <div style="border-top:8px solid #123f91;background:#fff;color:#123f91;padding:24px 30px;border-bottom:4px solid #12a7df;display:flex;align-items:center;justify-content:space-between;gap:14px">
     <div style="display:flex;align-items:center;gap:14px">
      <img src="${BRAND_LOGO}" style="width:72px;height:72px;border-radius:12px;background:white;padding:4px;object-fit:contain">
      <div style="text-align:right">
-      <div style="font-size:20px;color:#cfe2ff">PAYMENT RECEIPT</div>
-      <div style="font-size:32px;font-weight:bold">${esc(db.settings.company_name||'RBC Company')}</div>
+      <div style="font-size:16px;color:#123f91;border:1px solid #9fc7eb;padding:5px 10px;border-radius:5px">رسید رسمی پرداخت</div>
+      <div style="font-size:30px;font-weight:bold">${esc(db.settings.company_name||'RBC Company')}</div>
       <div style="font-size:14px;color:#dbeafe">${esc(db.settings.company_slogan||'TOGETHER FOR A BETTER FUTURE')}</div>
      </div>
     </div>
@@ -1992,7 +2050,7 @@ function showReceipt(id){
    <p style="text-align:center;color:#68778a">با تشکر از پرداخت شما</p>
   </div>
   <div class="no-print" style="text-align:center;padding:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-   <button class="btn green" onclick="shareReceiptWhatsApp()">ارسال مستقیم رسید (واتساپ / اشتراک‌گذاری)</button>
+   <button class="btn" onclick="shareReceiptWhatsAppBusiness()">ارسال با WhatsApp Business</button><button class="btn green" onclick="shareReceiptWhatsApp()">اشتراک‌گذاری فایل رسید</button>
    <button class="btn" onclick="saveReceiptImage()">ذخیره عکس رسید در گالری</button>
    <button class="btn" onclick="window.print()">چاپ رسید</button>
    <button class="btn gray" onclick="showPage('ledger')">بازگشت به دفترکل</button>
@@ -2060,6 +2118,14 @@ async function saveReceiptImage(){
   let detail=String((e&&e.message)||e||'خطای نامشخص');
   alert('ذخیره عکس رسید انجام نشد.\nجزئیات: '+detail);
  }
+}
+
+function shareReceiptWhatsAppBusiness(){
+ let p=db.payments.find(x=>x.id===currentReceiptId); if(!p)return;
+ let c=db.customers.find(x=>x.id===p.customerId); const phone=whatsappPhone(c?.phone);
+ const text=`سلام ${c?.name||'مشتری گرامی'}، رسید پرداخت ${getReceiptNo(p)} به مبلغ ${money(p.amount)} ثبت شد. باقی‌مانده حساب: ${money(p.newBalance)}. تاریخ: ${p.date}`;
+ const businessUrl='whatsapp-business://send?'+(phone?'phone='+encodeURIComponent(phone)+'&':'')+'text='+encodeURIComponent(text);
+ try{window.location.href=businessUrl;setTimeout(()=>{if(document.visibilityState==='visible')alert('WhatsApp Business در این دستگاه نصب یا قابل دسترسی نیست.');},900);}catch(e){alert('بازکردن WhatsApp Business ممکن نشد.');}
 }
 
 async function shareReceiptWhatsApp(){
@@ -2515,24 +2581,28 @@ function rangeFilter(items,from,to,field){
 function renderReports(){
  let from=$('rFrom').value;
  let to=$('rTo').value;
- let sales=rangeFilter(db.sales,from,to,'date');
- let expenses=rangeFilter(db.expenses,from,to,'date');
+ let sales=rangeFilter(activeOnly(db.sales),from,to,'date');
+ let expenses=rangeFilter(activeOnly(db.expenses),from,to,'date');
+ let payments=rangeFilter(activeOnly(db.payments),from,to,'date');
  let amount=sales.reduce((a,s)=>a+num(s.total),0);
  let cost=sales.reduce((a,s)=>a+num(s.costTotal),0);
  let exp=expenses.reduce((a,e)=>a+num(e.amount),0);
-
+ let paid=payments.reduce((a,p)=>a+num(p.amount),0)+sales.reduce((a,s)=>a+num(s.paid),0);
+ let debt=activeOnly(db.customers).reduce((a,c)=>a+Math.max(0,customerBalance(c.id)),0);
  $('reportResult').innerHTML=`
  <div class="grid">
   <div class="stat"><small>تعداد فاکتورها</small><strong>${sales.length}</strong></div>
   <div class="stat"><small>مجموع فروش</small><strong>${money(amount)}</strong></div>
+  <div class="stat"><small>دریافت در دوره</small><strong>${money(paid)}</strong></div>
   <div class="stat"><small>قیمت تمام‌شده</small><strong>${money(cost)}</strong></div>
   <div class="stat"><small>سود ناخالص</small><strong>${money(amount-cost)}</strong></div>
   <div class="stat"><small>هزینه‌ها</small><strong>${money(exp)}</strong></div>
   <div class="stat"><small>سود خالص</small><strong>${money(amount-cost-exp)}</strong></div>
- </div>`;
+  <div class="stat"><small>باقی‌داری فعلی مشتریان</small><strong>${money(debt)}</strong></div>
+ </div>
+ <div class="card"><h3>خلاصهٔ مشتریان بدهکار</h3>${activeOnly(db.customers).filter(c=>customerBalance(c.id)>0).sort((a,b)=>customerBalance(b.id)-customerBalance(a.id)).length?table(['مشتری','مجموع خرید','باقی‌داری'],activeOnly(db.customers).filter(c=>customerBalance(c.id)>0).sort((a,b)=>customerBalance(b.id)-customerBalance(a.id)).map(c=>[esc(c.name),money(customerSales(c.id)),money(customerBalance(c.id))])):'<div class="empty">مشتری بدهکار وجود ندارد.</div>'}</div>`;
  renderMonthly();
 }
-
 function renderMonthly(){
  let map={};
  activeOnly(db.sales).forEach(s=>{
@@ -2872,6 +2942,7 @@ async function seedBundledImport(){
 window.addEventListener('DOMContentLoaded',()=>{
  refreshSelectors();
  renderDashboard();
+ renderNotifications();
  applyRolePermissionsUI();
  seedBundledImport();
 });
