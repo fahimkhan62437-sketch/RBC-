@@ -44,6 +44,7 @@ th{background:#edf3f9;color:#173c68;white-space:nowrap}
 .profile-title{display:flex;align-items:center;gap:12px}.profile-title h3{color:#fff;margin:0}.profile-title small{color:#dbeafe}
 .notice-item{border-right:4px solid #d77a16;background:#fff8e8;padding:10px;border-radius:8px;margin:7px 0}
 .status-online{color:#16834d}.status-offline{color:#b9770e}
+.product-picker{display:grid;gap:7px;margin:5px 0 12px}.product-choice{display:flex;align-items:center;gap:10px;width:100%;text-align:right;border:1px solid #d8e2ee;border-radius:14px;padding:9px 11px;background:linear-gradient(135deg,#f8fbff,#edf5ff);color:#173c68;box-shadow:0 1px 3px #173c6814}.product-choice:active{transform:scale(.99)}.product-choice.selected{border-color:#16834d;background:linear-gradient(135deg,#e8f8f0,#dff4ed)}.product-choice.out{border-color:#d7dce3;background:#f4f5f6;color:#68778a}.product-pill{width:18px;height:12px;border-radius:999px;background:#b8c7d8;flex:0 0 auto}.product-choice.selected .product-pill{background:#16834d;box-shadow:0 0 0 4px #16834d22}.product-choice.out .product-pill{background:#aab2bb}.product-choice strong{display:block;font-size:14px}.product-choice small{display:block;color:#68778a;margin-top:2px}.product-choice .product-price{margin-right:auto;color:#1b5b98;font-weight:bold;white-space:nowrap}
 @media(min-width:900px){main{max-width:1280px}.card{padding:18px}.profile-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 .lock-banner{padding:10px;background:#fff4e5;border-right:4px solid #d77a16;border-radius:7px;font-size:12px;margin-bottom:10px;color:#7a4100}
@@ -230,7 +231,7 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 <label>تاریخ فروش</label><input type="date" id="saleDate">
 <hr>
 <label>دسته‌بندی جنس</label><select id="saleCategory" onchange="filterSaleProducts()"><option value="">همه دسته‌ها</option></select>
-<label>انتخاب جنس</label><select id="saleProduct" onchange="syncSaleDefaultPrice()"></select>
+<label>انتخاب جنس</label><select id="saleProduct" onchange="syncSaleDefaultPrice()" style="display:none"></select><div id="saleProductPicker" class="product-picker"></div>
 <label>قیمت واحد (پیش‌فرض از بخش اجناس - قابل تغییر)</label><input type="number" id="salePrice" min="0" step="any">
 <label>تعداد</label><input type="number" id="saleQty" min="1" value="1">
 <button class="btn" onclick="addSaleItem()">افزودن جنس</button>
@@ -1212,7 +1213,21 @@ function filterSaleProducts(){
  if(filtered.some(p=>p.id===oldP)){
   $('saleProduct').value=oldP;
  }
+ renderSaleProductPicker(filtered,$('saleProduct').value);
  syncSaleDefaultPrice();
+}
+
+function chooseSaleProduct(id){
+ $('saleProduct').value=id;
+ renderSaleProductPicker(activeOnly(db.products).filter(p=>!$('saleCategory').value||(p.category||'').trim()===$('saleCategory').value),id);
+ syncSaleDefaultPrice();
+}
+function renderSaleProductPicker(products,selected){
+ const picker=$('saleProductPicker'); if(!picker)return;
+ picker.innerHTML=products.length?products.map(p=>{
+  const out=num(p.stock)<=0, cat=p.category?' | '+p.category:'';
+  return '<button type="button" class="product-choice '+(p.id===selected?'selected ':'')+(out?'out':'')+'" onclick="chooseSaleProduct(\''+p.id+'\')"><span class="product-pill"></span><span><strong>'+esc(p.name)+'</strong><small>'+esc(cat||'جنس عمومی')+' | موجودی: '+num(p.stock)+'</small></span><span class="product-price">'+money(p.sell)+'</span></button>';
+ }).join(''):'<div class="empty">جنس موجود نیست.</div>';
 }
 
 function refreshSelectors(){
@@ -1247,6 +1262,7 @@ function refreshSelectors(){
 
  if(activeOnly(db.customers).some(c=>c.id===oldC))$('saleCustomer').value=oldC;
  if(filteredProducts.some(p=>p.id===oldP))$('saleProduct').value=oldP;
+ renderSaleProductPicker(filteredProducts,$('saleProduct').value);
  if(activeOnly(db.customers).some(c=>c.id===oldL))$('ledgerCustomer').value=oldL;
  if($('pdCustomer')&&activeOnly(db.customers).some(c=>c.id===oldPd))$('pdCustomer').value=oldPd;
  onPriorDebtCustomerChange();
