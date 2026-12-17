@@ -369,6 +369,7 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 <label>شماره تماس</label><input id="sPhone">
 <label>آدرس</label><input id="sAddress">
 <label>شعار شرکت</label><input id="sSlogan">
+<label>قوانین و شرایط فاکتور و رسید</label><textarea id="sRules" rows="4" placeholder="قوانین و شرایط فروش را وارد کنید"></textarea>
 <label>واحد پول</label>
 <select id="sCurrency">
 <option value="AFN">افغانی AFN</option>
@@ -472,6 +473,7 @@ function initialDB(){
    company_phone:'0702055715',
    company_address:'کابل‌تاور، کابل، افغانستان',
    company_slogan:'TOGETHER FOR A BETTER FUTURE',
+   company_rules:'کالا هنگام تحویل بررسی شود؛ پس از تحویل، مسئولیت نگهداری با خریدار است.\nاین فاکتور سند رسمی فروش و پرداخت است؛ هر اختلاف باید با شماره فاکتور پیگیری شود.',
    currency:'AFN',
    invoice_prefix:'RBC-',
    next_invoice_number:1,
@@ -1687,10 +1689,10 @@ function buildInvoiceSvg(d){
  out+=C(910,signTop+45,"امضا و مهر فروشنده",{s:24,c:"#64748b"});
  out+=C(330,signTop+45,"امضای خریدار",{s:24,c:"#64748b"});
 
- const H=signTop+150+120;
+ const rulesLines=wrap(st.company_rules||"قوانین و شرایط فروش در تنظیمات وارد نشده است.",1080).slice(0,5);
+ const H=signTop+150+120+Math.max(0,(rulesLines.length-2)*26);
  out+=C(620,signTop+150+45,(st.company_slogan||"TOGETHER FOR A BETTER FUTURE")+" — تشکر از خرید شما",{s:23,c:"#64748b"});
-  out+=C(620,signTop+150+82,"قوانین و شرایط: کالا هنگام تحویل بررسی شود؛ پس از تحویل، مسئولیت نگهداری با خریدار است.",{s:18,c:"#64748b"});
-  out+=C(620,signTop+150+108,"این فاکتور سند رسمی فروش و پرداخت است؛ هر اختلاف باید با شماره فاکتور پیگیری شود.",{s:18,c:"#64748b"});
+  rulesLines.forEach((line,k)=>out+=C(620,signTop+150+82+k*26,(k===0?"قوانین و شرایط: ":"")+line,{s:18,c:"#64748b"}));
 
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="${H}" viewBox="0 0 1240 ${H}"><rect width="100%" height="100%" fill="#fff"/>${out}</svg>`;
  return {svg,H};
@@ -1710,7 +1712,7 @@ function invoiceData(s){
    return {product_name:saleItemName(i),category:i.category||i.product_category||product?.category||'بدون دسته',qty:i.qty,unit:i.unit||'عدد',price:i.price,line_total:i.qty*i.price};
   }),
   payments:[{amount:invoicePaid(s)}],
-  settings:{company_name:st.company_name,company_phone:st.company_phone,company_address:st.company_address,company_slogan:st.company_slogan,currency:st.currency||'AFN'}
+  settings:{company_name:st.company_name,company_phone:st.company_phone,company_address:st.company_address,company_slogan:st.company_slogan,company_rules:st.company_rules,currency:st.currency||'AFN'}
  };
 }
 
@@ -2113,6 +2115,7 @@ function showReceipt(id){
     <p>یادداشت: ${esc(p.note||'—')}</p>
    </div>
    <p style="text-align:center;color:#68778a;padding:15px">${esc(db.settings.company_slogan||'TOGETHER FOR A BETTER FUTURE')} | با هم برای آینده بهتر</p>
+   <p style="text-align:center;color:#68778a;white-space:pre-line">${esc(db.settings.company_rules||'')}</p>
    <p style="text-align:center;color:#68778a">با تشکر از پرداخت شما</p>
   </div>
   <div class="no-print" style="text-align:center;padding:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
@@ -2685,7 +2688,8 @@ function loadSettings(){
  $('sCompany').value=db.settings.company_name||'RBC Company';
  $('sPhone').value=db.settings.company_phone||'0702055715';
  $('sAddress').value=db.settings.company_address||'کابل‌تاور، کابل، افغانستان';
- $('sSlogan').value=db.settings.company_slogan||'TOGETHER FOR A BETTER FUTURE';
+	$('sSlogan').value=db.settings.company_slogan||'TOGETHER FOR A BETTER FUTURE';
+	$('sRules').value=db.settings.company_rules||'';
  $('sCurrency').value=db.settings.currency||'AFN';
  $('sPrefix').value=db.settings.invoice_prefix||'RBC-';
  $('sNext').value=db.settings.next_invoice_number||1;
@@ -2706,7 +2710,8 @@ function saveSettings(){
  let company=$('sCompany').value.trim();
  let phone=$('sPhone').value.trim();
  let address=$('sAddress').value.trim();
- let slogan=$('sSlogan').value.trim();
+	let slogan=$('sSlogan').value.trim();
+	let rules=$('sRules').value.trim();
  let currency=$('sCurrency').value;
  let prefix=$('sPrefix').value.trim();
  let next=Number($('sNext').value);
@@ -2722,7 +2727,8 @@ function saveSettings(){
  db.settings.company_name=company;
  db.settings.company_phone=phone;
  db.settings.company_address=address;
- db.settings.company_slogan=slogan;
+	db.settings.company_slogan=slogan;
+	db.settings.company_rules=rules;
  db.settings.currency=currency;
  db.settings.invoice_prefix=prefix;
  db.settings.next_invoice_number=next;
