@@ -1955,13 +1955,12 @@ function whatsappPhone(phone){
 }
 function whatsappBusinessUrl(phone,text){
  const q=(phone?'phone='+encodeURIComponent(phone)+'&':'')+'text='+encodeURIComponent(text||'');
- return 'intent://send?'+q+'#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end';
+ return 'intent://send?'+q+'#Intent;scheme=whatsapp;package=com.whatsapp.w4b;action=android.intent.action.VIEW;end';
 }
 function openWhatsAppBusiness(phone,text){
  const url=whatsappBusinessUrl(phone,text);
  try{
   window.location.href=url;
-  setTimeout(()=>{if(document.visibilityState==='visible')alert('WhatsApp Business نصب نیست یا در این دستگاه قابل دسترسی نیست. ارسال به WhatsApp عادی انجام نشد.');},1200);
  }catch(e){alert('بازکردن WhatsApp Business ممکن نشد. WhatsApp عادی باز نخواهد شد.');}
 }
 
