@@ -1699,8 +1699,7 @@ function showInvoice(id){
    <img alt="invoice" style="width:100%;display:block" src="${invoiceSvgUrl(s)}">
   </div>
   <div class="no-print" style="text-align:center;padding:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-   <button class="btn green" onclick="shareInvoiceWhatsApp()">اشتراک‌گذاری عکس فاکتور</button>
-   <button class="btn" onclick="shareInvoiceWhatsAppBusiness()">ارسال با WhatsApp Business</button>
+   <button class="btn green" onclick="shareInvoiceWhatsAppBusiness()">ارسال فقط با WhatsApp Business</button>
    <button class="btn" onclick="saveInvoiceImage()">ذخیره عکس فاکتور در گالری</button>
    ${admin?'<button class="btn orange" onclick="editInvoice(\''+s.id+'\')">اصلاح فاکتور</button>':''}
    <button class="btn" onclick="window.print()">چاپ فاکتور</button>
@@ -2087,7 +2086,7 @@ function showReceipt(id){
    <p style="text-align:center;color:#68778a">با تشکر از پرداخت شما</p>
   </div>
   <div class="no-print" style="text-align:center;padding:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-   <button class="btn" onclick="shareReceiptWhatsAppBusiness()">ارسال با WhatsApp Business</button><button class="btn green" onclick="shareReceiptWhatsApp()">اشتراک‌گذاری فایل رسید</button>
+   <button class="btn" onclick="shareReceiptWhatsAppBusiness()">ارسال فقط با WhatsApp Business</button>
    <button class="btn" onclick="saveReceiptImage()">ذخیره عکس رسید در گالری</button>
    <button class="btn" onclick="window.print()">چاپ رسید</button>
    <button class="btn gray" onclick="showPage('ledger')">بازگشت به دفترکل</button>
