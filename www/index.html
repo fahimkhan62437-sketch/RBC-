@@ -133,7 +133,7 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 <label>نام مشتری</label><input id="cName">
 <label>شماره تماس</label><input id="cPhone">
 <label>آدرس</label><input id="cAddress">
-<label>عکس مشتری</label><input id="cPhoto" type="file" accept="image/*" onchange="previewCustomerPhoto()"><div id="cPhotoPreview" class="profile-avatar" style="display:none;margin:8px 0"></div>
+<label>عکس مشتری</label><input id="cPhoto" type="file" accept="image/*" onchange="previewCustomerPhoto()"><div id="cPhotoPreview" class="profile-avatar" style="display:none;margin:8px 0"></div><button type="button" class="btn gray small" onclick="removeCustomerPhoto()">حذف عکس مشتری</button>
 <label>یادداشت</label><textarea id="cNote"></textarea>
 <button class="btn green" onclick="saveCustomer()">ذخیره مشتری</button>
 <button class="btn gray" onclick="clearCustomer()">پاک کردن فورم</button>
@@ -930,23 +930,28 @@ function renderNotifications(){
 function customerAvatar(c,cls='profile-avatar'){
  const initial=esc((c?.name||'م').slice(0,1));
  const photo=String(c?.photo||'');
- const style=photo.startsWith('data:image/')?` style="background-image:url('${esc(photo)}')"`:'';
+ const style=photo.startsWith('data:image/')?` style="background-image:url(${esc(photo)})"`:'';
  return `<span class="${cls}"${style}>${photo.startsWith('data:image/')?'':initial}</span>`;
 }
+let customerPhotoRemoved=false;
 function previewCustomerPhoto(){
  const f=$('cPhoto')?.files?.[0], preview=$('cPhotoPreview');
  if(!preview)return;
  if(!f){preview.style.display='none';preview.style.backgroundImage='';return;}
  const r=new FileReader();
- r.onload=()=>{preview.style.display='grid';preview.style.backgroundImage=`url('${r.result}')`;preview.textContent='';};
+ customerPhotoRemoved=false;
+ r.onload=()=>{preview.style.display='grid';preview.style.backgroundImage=`url(${r.result})`;preview.textContent='';};
  r.readAsDataURL(f);
+}
+function removeCustomerPhoto(){
+ customerPhotoRemoved=true;$('cPhoto').value='';$('cPhotoPreview').style.display='none';$('cPhotoPreview').style.backgroundImage='';
 }
 function readCustomerPhoto(){
  const f=$('cPhoto')?.files?.[0];
  if(!f)return Promise.resolve('');
  return new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||''));r.onerror=()=>resolve('');r.readAsDataURL(f);});
 }
-function clearCustomer(){['cId','cName','cPhone','cAddress','cNote'].forEach(x=>$(x).value='');$('cPhoto').value='';$('cPhotoPreview').style.display='none';$('cPhotoPreview').style.backgroundImage='';}
+function clearCustomer(){['cId','cName','cPhone','cAddress','cNote'].forEach(x=>$(x).value='');$('cPhoto').value='';customerPhotoRemoved=false;$('cPhotoPreview').style.display='none';$('cPhotoPreview').style.backgroundImage='';}
 
 async function saveCustomer(){
  let name=$('cName').value.trim();
@@ -961,7 +966,7 @@ async function saveCustomer(){
   phone:$('cPhone').value.trim(),
   address:$('cAddress').value.trim(),
   note:$('cNote').value.trim(),
-  photo:uploadedPhoto||old?.photo||'',
+  photo:uploadedPhoto||(customerPhotoRemoved?'':old?.photo||''),
   createdBy:db.settings.user_name||'کاربر',
   updatedAt:Date.now()
  };
@@ -978,7 +983,7 @@ function editCustomer(id){
  let c=db.customers.find(x=>x.id===id);
  if(!c)return;
  $('cId').value=c.id;$('cName').value=c.name;$('cPhone').value=c.phone||'';$('cAddress').value=c.address||'';$('cNote').value=c.note||'';$('cPhoto').value='';
- $('cPhotoPreview').style.display=c.photo?'grid':'none';$('cPhotoPreview').style.backgroundImage=c.photo?`url('${esc(c.photo)}')`:'';
+ customerPhotoRemoved=false;$('cPhotoPreview').style.display=c.photo?'grid':'none';$('cPhotoPreview').style.backgroundImage=c.photo?`url(${esc(c.photo)})`:'';
  window.scrollTo(0,0);
 }
 
@@ -1994,7 +1999,7 @@ function whatsappPhone(phone){
 }
 function whatsappBusinessUrl(phone,text){
  const q=(phone?'phone='+encodeURIComponent(phone)+'&':'')+'text='+encodeURIComponent(text||'');
- return 'intent://send?'+q+'#Intent;scheme=whatsapp;package=com.whatsapp.w4b;action=android.intent.action.VIEW;end';
+ return 'intent://send?'+q+'#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end';
 }
 async function openWhatsAppBusiness(phone,text){
  const bridge=window.Capacitor?.Plugins?.WhatsAppBusiness;
@@ -2004,7 +2009,7 @@ async function openWhatsAppBusiness(phone,text){
  }
  const url=whatsappBusinessUrl(phone,text);
  try{
-  window.location.href=url;
+  const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.style.display='none';document.body.appendChild(link);link.click();setTimeout(()=>link.remove(),1500);
  }catch(e){alert('بازکردن WhatsApp Business ممکن نشد. WhatsApp عادی باز نخواهد شد.');}
 }
 
