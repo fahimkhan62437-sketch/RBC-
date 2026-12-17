@@ -76,11 +76,6 @@ jobs:
 
           cap sync android
 
-      - name: Add WhatsApp Business native bridge
-        run: |
-          chmod +x scripts/ensure-whatsapp-business-bridge.sh
-          ./scripts/ensure-whatsapp-business-bridge.sh
-
       - name: Ensure network permissions
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
