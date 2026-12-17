@@ -1957,7 +1957,12 @@ function whatsappBusinessUrl(phone,text){
  const q=(phone?'phone='+encodeURIComponent(phone)+'&':'')+'text='+encodeURIComponent(text||'');
  return 'intent://send?'+q+'#Intent;scheme=whatsapp;package=com.whatsapp.w4b;action=android.intent.action.VIEW;end';
 }
-function openWhatsAppBusiness(phone,text){
+async function openWhatsAppBusiness(phone,text){
+ const bridge=window.Capacitor?.Plugins?.WhatsAppBusiness;
+ if(bridge?.open){
+  try{await bridge.open({phone:phone||'',text:text||''});return;}
+  catch(e){alert('WhatsApp Business نصب نیست یا قابل دسترسی نیست. ارسال به WhatsApp عادی انجام نشد.');return;}
+ }
  const url=whatsappBusinessUrl(phone,text);
  try{
   window.location.href=url;
