@@ -858,7 +858,7 @@ function showCustomerProfile(id){
  const purchases=customerPurchaseRows(id);
  const phone=whatsappPhone(c.phone);
  const text=`سلام ${c.name}، خلاصه حساب شما از ${db.settings.company_name||'RBC Company'}: مجموع خرید ${money(customerSales(id))}، پرداخت ${money(sales.reduce((a,s)=>a+num(s.paid),0)+payments.reduce((a,p)=>a+num(p.amount),0))}، باقی‌مانده ${money(customerBalance(id))}.`;
- const href='whatsapp-business://send?'+(phone?'phone='+encodeURIComponent(phone)+'&':'')+'text='+encodeURIComponent(text);
+ const href=whatsappBusinessUrl(phone,text);
  $('customerProfileContent').innerHTML=`<div class="profile-head"><div class="profile-title"><div class="profile-avatar">${esc((c.name||'م').slice(0,1))}</div><div><h3>${esc(c.name)}</h3><small>${esc(c.phone||'شماره تماس ثبت نشده')} | ${esc(c.address||'آدرس ثبت نشده')}</small></div></div><div class="actions"><button class="btn" onclick="window.location.href='${href}'">ارسال با WhatsApp Business</button><button class="btn gray" onclick="showPage('customers')">بازگشت</button></div></div><div class="grid profile-grid" style="margin-top:10px"><div class="stat"><small>مجموع خرید</small><strong>${money(customerSales(id))}</strong></div><div class="stat"><small>پرداخت‌ها</small><strong>${money(sales.reduce((a,s)=>a+num(s.paid),0)+payments.reduce((a,p)=>a+num(p.amount),0))}</strong></div><div class="stat"><small>باقی‌داری</small><strong>${money(customerBalance(id))}</strong></div><div class="stat"><small>تعداد فاکتورها</small><strong>${sales.length}</strong></div></div><div class="card"><h3>مقدار تخته‌ها و اجناس خریداری‌شده</h3>${purchases.length?table(['جنس / اندازه','تعداد'],purchases.map(x=>[esc(x.name),x.qty])):'<div class="empty">سابقهٔ خریدی موجود نیست.</div>'}</div><div class="card"><h3>فاکتورها و رسیدها</h3>${sales.length?table(['فاکتور','تاریخ','مبلغ','باقی'],sales.sort((a,b)=>invoiceDisplaySort(a,b)).map(s=>[esc(s.invoiceNo),esc(s.date),money(s.total),money(Math.max(0,s.total-invoicePaid(s)))])):'<div class="empty">فاکتوری موجود نیست.</div>'}</div><div class="card"><h3>یادداشت</h3><p>${esc(c.note||'یادداشتی ثبت نشده است.')}</p></div>`;
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); $('customerProfile').classList.add('active');
 }
@@ -925,9 +925,9 @@ function renderCustomers(){
   ['نام','تماس','مجموع خرید','باقی‌داری کل','عملیات'],
   list.map(c=>[
    esc(c.name),esc(c.phone),money(customerSales(c.id)),money(customerBalance(c.id)),
-   admin
-    ? '<div class="actions"><button class="btn small" onclick="showCustomerProfile(\''+c.id+'\')">نمایه</button><button class="btn small" onclick="editCustomer(\''+c.id+'\')">ویرایش</button><button class="btn red small" onclick="deleteCustomer(\''+c.id+'\')">حذف</button></div>'
-    : '<span style="color:#68778a;font-size:11px">قفل‌شده (فقط مدیر)</span>'
+   '<div class="actions"><button class="btn small" onclick="showCustomerProfile(\''+c.id+'\')">نمایه</button>'+
+   (admin?'<button class="btn small" onclick="editCustomer(\''+c.id+'\')">ویرایش</button><button class="btn red small" onclick="deleteCustomer(\''+c.id+'\')">حذف</button>':'')+
+   '</div>'
   ])
  ):'<div class="empty">مشتری یافت نشد.</div>';
 }
@@ -1505,9 +1505,10 @@ function renderCustomerPurchases(){
    map.set(key,row);
   }
  }
+ const rows=Array.from(map.values());
  const customerTotals=new Map();
  rows.forEach(r=>customerTotals.set(r.customerId,(customerTotals.get(r.customerId)||0)+r.qty));
- const rows=Array.from(map.values()).sort((a,b)=>(customerTotals.get(b.customerId)||0)-(customerTotals.get(a.customerId)||0)||customerName(a.customerId).localeCompare(customerName(b.customerId),'fa')||a.productName.localeCompare(b.productName,'fa'));
+ rows.sort((a,b)=>(customerTotals.get(b.customerId)||0)-(customerTotals.get(a.customerId)||0)||customerName(a.customerId).localeCompare(customerName(b.customerId),'fa')||a.productName.localeCompare(b.productName,'fa'));
  const totalQty=rows.reduce((a,r)=>a+r.qty,0);
  if($('customerPurchasesSummary'))$('customerPurchasesSummary').innerHTML='<strong>خلاصه:</strong> '+rows.length+' ردیف خرید | مجموع تعداد: <strong>'+totalQty+'</strong> | مشتریان بر اساس خرید از بیشترین به کمترین مرتب شده‌اند';
  $('customerPurchasesList').innerHTML=rows.length?table(['مشتری','جنس','تعداد گرفته‌شده','تعداد فاکتور','آخرین خرید'],rows.map(r=>[esc(customerName(r.customerId)),esc(r.productName),r.qty,r.invoices.size,esc(r.lastDate)])):'<div class="empty">برای این فیلتر خریدی پیدا نشد.</div>';
@@ -1636,7 +1637,8 @@ function buildInvoiceSvg(d){
 
  const H=signTop+150+120;
  out+=C(620,signTop+150+45,(st.company_slogan||"TOGETHER FOR A BETTER FUTURE")+" — تشکر از خرید شما",{s:23,c:"#64748b"});
-  out+=C(620,signTop+150+82,"شرایط: کالا پس از تحویل بررسی شود؛ این فاکتور سند رسمی فروش و پرداخت است.",{s:19,c:"#64748b"});
+  out+=C(620,signTop+150+82,"قوانین و شرایط: کالا هنگام تحویل بررسی شود؛ پس از تحویل، مسئولیت نگهداری با خریدار است.",{s:18,c:"#64748b"});
+  out+=C(620,signTop+150+108,"این فاکتور سند رسمی فروش و پرداخت است؛ هر اختلاف باید با شماره فاکتور پیگیری شود.",{s:18,c:"#64748b"});
 
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="${H}" viewBox="0 0 1240 ${H}"><rect width="100%" height="100%" fill="#fff"/>${out}</svg>`;
  return {svg,H};
@@ -1860,16 +1862,24 @@ function whatsappPhone(phone){
  if(p.startsWith('0'))p='+93'+p.slice(1);
  return p.replace(/\D/g,'');
 }
+function whatsappBusinessUrl(phone,text){
+ const q=(phone?'phone='+encodeURIComponent(phone)+'&':'')+'text='+encodeURIComponent(text||'');
+ return 'intent://send?'+q+'#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end';
+}
+function openWhatsAppBusiness(phone,text){
+ const url=whatsappBusinessUrl(phone,text);
+ try{
+  window.location.href=url;
+  setTimeout(()=>{if(document.visibilityState==='visible')alert('WhatsApp Business نصب نیست یا در این دستگاه قابل دسترسی نیست. ارسال به WhatsApp عادی انجام نشد.');},1200);
+ }catch(e){alert('بازکردن WhatsApp Business ممکن نشد. WhatsApp عادی باز نخواهد شد.');}
+}
 
 function shareInvoiceWhatsAppBusiness(){
  const s=db.sales.find(x=>x.id===currentInvoiceId); if(!s)return;
  const c=db.customers.find(x=>x.id===s.customerId); const phone=whatsappPhone(c?.phone);
  const due=Math.max(0,num(s.total)-invoicePaid(s));
  const text=`سلام ${c?.name||'مشتری گرامی'}، فاکتور ${s.invoiceNo} از ${db.settings.company_name||'RBC Company'} به مبلغ ${money(s.total)} صادر شد. پرداخت‌شده: ${money(invoicePaid(s))}، باقی‌مانده: ${money(due)}. تاریخ: ${s.date}`;
- const businessUrl='whatsapp-business://send?'+(phone?'phone='+encodeURIComponent(phone)+'&':'')+'text='+encodeURIComponent(text);
- const webUrl='https://wa.me/'+(phone||'')+'?text='+encodeURIComponent(text);
- try{window.location.href=businessUrl; setTimeout(()=>{if(document.visibilityState==='visible')window.location.href=webUrl;},900);}
- catch(e){window.open(webUrl,'_blank');}
+ openWhatsAppBusiness(phone,text);
 }
 
 async function shareInvoiceWhatsApp(){
@@ -2129,8 +2139,7 @@ function shareReceiptWhatsAppBusiness(){
  let p=db.payments.find(x=>x.id===currentReceiptId); if(!p)return;
  let c=db.customers.find(x=>x.id===p.customerId); const phone=whatsappPhone(c?.phone);
  const text=`سلام ${c?.name||'مشتری گرامی'}، رسید پرداخت ${getReceiptNo(p)} به مبلغ ${money(p.amount)} ثبت شد. باقی‌مانده حساب: ${money(p.newBalance)}. تاریخ: ${p.date}`;
- const businessUrl='whatsapp-business://send?'+(phone?'phone='+encodeURIComponent(phone)+'&':'')+'text='+encodeURIComponent(text);
- try{window.location.href=businessUrl;setTimeout(()=>{if(document.visibilityState==='visible')alert('WhatsApp Business در این دستگاه نصب یا قابل دسترسی نیست.');},900);}catch(e){alert('بازکردن WhatsApp Business ممکن نشد.');}
+ openWhatsAppBusiness(phone,text);
 }
 
 async function shareReceiptWhatsApp(){
