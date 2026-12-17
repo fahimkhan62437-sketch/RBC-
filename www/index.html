@@ -1770,6 +1770,7 @@ function showInvoice(id){
   </div>
   <div class="no-print" style="text-align:center;padding:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
    <button class="btn green" onclick="shareInvoiceWhatsAppBusiness()">ارسال فقط با WhatsApp Business</button>
+   <button class="btn" onclick="shareInvoiceImage()">اشتراک‌گذاری</button>
    <button class="btn" onclick="saveInvoiceImage()">ذخیره عکس فاکتور در گالری</button>
    ${admin?'<button class="btn orange" onclick="editInvoice(\''+s.id+'\')">اصلاح فاکتور</button>':''}
    <button class="btn" onclick="window.print()">چاپ فاکتور</button>
@@ -1945,6 +1946,15 @@ async function saveInvoiceImage(){
   let detail=String((e&&e.message)||e||'خطای نامشخص');
   alert('ذخیره عکس در گالری انجام نشد.\nجزئیات: '+detail);
  }
+}
+
+async function shareInvoiceImage(){
+ let s=db.sales.find(x=>x.id===currentInvoiceId),cv=await invoiceCanvas();
+ if(!s||!cv)return alert('تصویر فاکتور آماده نشد.');
+ const blob=await canvasToPngBlob(cv);
+ if(!blob)return alert('ساخت تصویر فاکتور موفق نشد.');
+ const ok=await shareImageBlob(blob,s.invoiceNo+'.png','فاکتور '+s.invoiceNo,'فاکتور '+s.invoiceNo);
+ if(!ok)alert('اشتراک‌گذاری در این دستگاه در دسترس نیست. ابتدا عکس فاکتور را ذخیره کنید.');
 }
 
 function whatsappPhone(phone){
@@ -2147,6 +2157,7 @@ function showReceipt(id){
   </div>
   <div class="no-print" style="text-align:center;padding:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
    <button class="btn" onclick="shareReceiptWhatsAppBusiness()">ارسال فقط با WhatsApp Business</button>
+   <button class="btn" onclick="shareReceiptImage()">اشتراک‌گذاری</button>
    <button class="btn" onclick="saveReceiptImage()">ذخیره عکس رسید در گالری</button>
    <button class="btn" onclick="window.print()">چاپ رسید</button>
    <button class="btn gray" onclick="showPage('ledger')">بازگشت به دفترکل</button>
@@ -2214,6 +2225,16 @@ async function saveReceiptImage(){
   let detail=String((e&&e.message)||e||'خطای نامشخص');
   alert('ذخیره عکس رسید انجام نشد.\nجزئیات: '+detail);
  }
+}
+
+async function shareReceiptImage(){
+ let p=db.payments.find(x=>x.id===currentReceiptId),cv=await receiptCanvas();
+ if(!p||!cv)return alert('تصویر رسید آماده نشد.');
+ const blob=await canvasToPngBlob(cv);
+ if(!blob)return alert('ساخت تصویر رسید موفق نشد.');
+ const filename='Receipt-'+p.id.slice(-8)+'.png';
+ const ok=await shareImageBlob(blob,filename,'رسید '+getReceiptNo(p),'رسید پرداخت '+getReceiptNo(p));
+ if(!ok)alert('اشتراک‌گذاری در این دستگاه در دسترس نیست. ابتدا عکس رسید را ذخیره کنید.');
 }
 
 function shareReceiptWhatsAppBusiness(){
