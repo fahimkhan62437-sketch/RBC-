@@ -148,7 +148,9 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 <div class="card">
 <input type="hidden" id="pdId">
 <label>انتخاب مشتری بدهکار</label>
-<select id="pdCustomer" onchange="onPriorDebtCustomerChange()"></select>
+<select id="pdCustomer" style="display:none" onchange="onPriorDebtCustomerChange()"></select>
+<input id="pdCustomerSearch" placeholder="جستجوی مشتری بر اساس نام یا شماره..." oninput="renderPriorDebtCustomerPicker()">
+<div id="pdCustomerPicker" class="customer-picker"></div>
 <label>شماره تماس مشتری</label><input id="pdPhone" readonly style="background:#f8fafc">
 <label>مبلغ قرض سابقه</label><input id="pdAmount" type="number" min="0" step="any">
 <label>مبلغ پرداخت‌شده از قرض سابقه</label><input id="pdPaid" type="number" min="0" step="any" value="0">
@@ -252,7 +254,9 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 <h3>دفترکل مشتریان</h3>
 <div id="staffLockLedger" class="lock-banner" style="display:none">حالت کارمند: امکان حذف پرداخت‌های ثبت‌شده وجود ندارد؛ فقط ثبت پرداخت جدید مجاز است.</div>
 <div class="card">
-<label>انتخاب مشتری</label><select id="ledgerCustomer" onchange="renderLedger()"></select>
+<label>انتخاب مشتری</label><select id="ledgerCustomer" style="display:none" onchange="renderLedger()"></select>
+<input id="ledgerCustomerSearch" placeholder="جستجوی مشتری بر اساس نام یا شماره..." oninput="renderLedgerCustomerPicker()">
+<div id="ledgerCustomerPicker" class="customer-picker"></div>
 <div id="ledgerSummary"></div>
 </div>
 <div class="card">
@@ -1285,6 +1289,8 @@ function refreshSelectors(){
  renderSaleProductPicker(filteredProducts,$('saleProduct').value);
  if(activeOnly(db.customers).some(c=>c.id===oldL))$('ledgerCustomer').value=oldL;
  if($('pdCustomer')&&activeOnly(db.customers).some(c=>c.id===oldPd))$('pdCustomer').value=oldPd;
+ renderLedgerCustomerPicker();
+ renderPriorDebtCustomerPicker();
  onPriorDebtCustomerChange();
 }
 
@@ -1301,6 +1307,19 @@ function renderSaleCustomerPicker(customers,selected){
   return '<button type="button" class="customer-choice '+(c.id===selected?'selected':'')+'" onclick="chooseSaleCustomer(\''+c.id+'\')"><span class="customer-avatar">'+esc(initial)+'</span><span><strong>'+esc(name)+'</strong><small>'+esc(c.phone||'بدون شماره')+'</small></span></button>';
  }).join(''):(customers.length?'<div class="empty">مشتری با این جست‌وجو پیدا نشد.</div>':'<div class="empty">ابتدا مشتری را در بخش مشتریان ثبت کنید.</div>');
 }
+function renderCustomerChoicePicker(pickerId,searchId,customers,selected,chooseFn){
+ const picker=$(pickerId); if(!picker)return;
+ const q=($(searchId)?.value||'').trim().toLowerCase();
+ const visible=customers.filter(c=>String(c.name||'').toLowerCase().includes(q)||String(c.phone||'').toLowerCase().includes(q));
+ picker.innerHTML=visible.length?visible.map(c=>{
+  const name=String(c.name||'مشتری'), initial=name.trim().charAt(0)||'م';
+  return '<button type="button" class="customer-choice '+(c.id===selected?'selected':'')+'" onclick="'+chooseFn+'(\''+c.id+'\')"><span class="customer-avatar">'+esc(initial)+'</span><span><strong>'+esc(name)+'</strong><small>'+esc(c.phone||'بدون شماره')+'</small></span></button>';
+ }).join(''):(customers.length?'<div class="empty">مشتری با این جست‌وجو پیدا نشد.</div>':'<div class="empty">ابتدا مشتری را ثبت کنید.</div>');
+}
+function renderLedgerCustomerPicker(){renderCustomerChoicePicker('ledgerCustomerPicker','ledgerCustomerSearch',activeOnly(db.customers),$('ledgerCustomer')?.value||'','chooseLedgerCustomer')}
+function chooseLedgerCustomer(id){$('ledgerCustomer').value=id;renderLedgerCustomerPicker();renderLedger()}
+function renderPriorDebtCustomerPicker(){renderCustomerChoicePicker('pdCustomerPicker','pdCustomerSearch',activeOnly(db.customers),$('pdCustomer')?.value||'','choosePriorDebtCustomer')}
+function choosePriorDebtCustomer(id){$('pdCustomer').value=id;renderPriorDebtCustomerPicker();onPriorDebtCustomerChange()}
 
 function syncSaleDefaultPrice(){
  const p=db.products.find(x=>x.id===$('saleProduct').value);
