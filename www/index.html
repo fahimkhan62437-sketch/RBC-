@@ -93,7 +93,7 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 <button data-menu-key="products" onclick="showPage('products',this)">اجناس</button>
 <button data-menu-key="materials" onclick="showPage('materials',this)">مواد خام و پخته</button>
 <button data-menu-key="sales" onclick="showPage('sales',this)">فروش جدید</button>
-<button data-menu-key="ledger" onclick="showPage('ledger',this)">دفترکل</button>
+<button data-menu-key="ledger" onclick="showPage('ledger',this)">رسیدها</button>
 <button data-menu-key="customerPurchases" onclick="showPage('customerPurchases',this)">خرید مشتریان</button>
 <button data-menu-key="invoices" onclick="showPage('invoices',this)">فاکتورها</button>
 <button data-menu-key="profitAccuracy" onclick="showPage('profitAccuracy',this)">مفاد و دقت حساب</button>
@@ -251,7 +251,7 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 </section>
 
 <section id="ledger" class="page">
-<h3>دفترکل مشتریان</h3>
+<h3>رسیدهای مشتریان</h3>
 <div id="staffLockLedger" class="lock-banner" style="display:none">حالت کارمند: امکان حذف پرداخت‌های ثبت‌شده وجود ندارد؛ فقط ثبت پرداخت جدید مجاز است.</div>
 <div class="card">
 <label>انتخاب مشتری</label><select id="ledgerCustomer" style="display:none" onchange="renderLedger()"></select>
@@ -859,7 +859,7 @@ function table(headers,rows){
 
 /* MENU ORDER */
 const defaultMenuOrder=['home','customers','priorDebt','products','materials','sales','ledger','customerPurchases','invoices','profitAccuracy','expenses','reports','notifications','settings','backup'];
-const menuLabels={home:'داشبورد',customers:'مشتریان',priorDebt:'قرض سابقه',products:'اجناس',materials:'مواد خام و پخته',sales:'فروش جدید',ledger:'دفترکل',customerPurchases:'خرید مشتریان',invoices:'فاکتورها',profitAccuracy:'مفاد و دقت حساب',expenses:'هزینه‌ها',reports:'گزارشات',notifications:'اعلانات',settings:'تنظیمات',backup:'پشتیبان'};
+const menuLabels={home:'داشبورد',customers:'مشتریان',priorDebt:'قرض سابقه',products:'اجناس',materials:'مواد خام و پخته',sales:'فروش جدید',ledger:'رسیدها',customerPurchases:'خرید مشتریان',invoices:'فاکتورها',profitAccuracy:'مفاد و دقت حساب',expenses:'هزینه‌ها',reports:'گزارشات',notifications:'اعلانات',settings:'تنظیمات',backup:'پشتیبان'};
 function normalizedMenuOrder(order){
  const valid=Array.isArray(order)?order.filter(k=>defaultMenuOrder.includes(k)):[];
  return [...new Set([...valid,...defaultMenuOrder])];
@@ -2256,7 +2256,7 @@ function showReceipt(id){
    <button class="btn" onclick="shareReceiptImage()">اشتراک‌گذاری</button>
    <button class="btn" onclick="saveReceiptImage()">ذخیره عکس رسید در گالری</button>
    <button class="btn" onclick="window.print()">چاپ رسید</button>
-   <button class="btn gray" onclick="showPage('ledger')">بازگشت به دفترکل</button>
+   <button class="btn gray" onclick="showPage('ledger')">بازگشت به رسیدها</button>
   </div>`;
 
  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
