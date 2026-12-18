@@ -87,21 +87,21 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 </header>
 
 <nav class="no-print">
-<button class="active" onclick="showPage('home',this)">داشبورد</button>
-<button onclick="showPage('customers',this)">مشتریان</button>
-<button onclick="showPage('priorDebt',this)">قرض سابقه</button>
-<button onclick="showPage('products',this)">اجناس</button>
-<button onclick="showPage('materials',this)">مواد خام و پخته</button>
-<button onclick="showPage('sales',this)">فروش جدید</button>
-<button onclick="showPage('ledger',this)">دفترکل</button>
-<button onclick="showPage('customerPurchases',this)">خرید مشتریان</button>
-<button onclick="showPage('invoices',this)">فاکتورها</button>
-<button onclick="showPage('profitAccuracy',this)">مفاد و دقت حساب</button>
-<button onclick="showPage('expenses',this)">هزینه‌ها</button>
-<button onclick="showPage('reports',this)">گزارشات</button>
-<button onclick="showPage('notifications',this)">اعلانات <span id="notificationBadge" class="badge b-prev">0</span></button>
-<button onclick="showPage('settings',this)">تنظیمات</button>
-<button onclick="showPage('backup',this)">پشتیبان</button>
+<button data-menu-key="home" class="active" onclick="showPage('home',this)">داشبورد</button>
+<button data-menu-key="customers" onclick="showPage('customers',this)">مشتریان</button>
+<button data-menu-key="priorDebt" onclick="showPage('priorDebt',this)">قرض سابقه</button>
+<button data-menu-key="products" onclick="showPage('products',this)">اجناس</button>
+<button data-menu-key="materials" onclick="showPage('materials',this)">مواد خام و پخته</button>
+<button data-menu-key="sales" onclick="showPage('sales',this)">فروش جدید</button>
+<button data-menu-key="ledger" onclick="showPage('ledger',this)">دفترکل</button>
+<button data-menu-key="customerPurchases" onclick="showPage('customerPurchases',this)">خرید مشتریان</button>
+<button data-menu-key="invoices" onclick="showPage('invoices',this)">فاکتورها</button>
+<button data-menu-key="profitAccuracy" onclick="showPage('profitAccuracy',this)">مفاد و دقت حساب</button>
+<button data-menu-key="expenses" onclick="showPage('expenses',this)">هزینه‌ها</button>
+<button data-menu-key="reports" onclick="showPage('reports',this)">گزارشات</button>
+<button data-menu-key="notifications" onclick="showPage('notifications',this)">اعلانات <span id="notificationBadge" class="badge b-prev">0</span></button>
+<button data-menu-key="settings" onclick="showPage('settings',this)">تنظیمات</button>
+<button data-menu-key="backup" onclick="showPage('backup',this)">پشتیبان</button>
 </nav>
 
 <main>
@@ -119,9 +119,9 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 <div class="stat"><small>تعداد مشتریان</small><strong id="dCustomers">0</strong></div>
 <div class="stat"><small>تعداد اجناس</small><strong id="dProducts">0</strong></div>
 </div>
-<div id="dashboardRecentCard" class="card"><h3>آخرین فاکتورها</h3><div id="recentSales"></div></div>
-<div id="dashboardNotificationsCard" class="card"><h3>یادآوری‌های امروز</h3><div id="dashboardNotifications"></div></div>
-<div id="dashboardTopCustomersCard" class="card"><h3>مشتریان بر اساس مقدار خرید</h3><div id="topCustomers"></div></div>
+<div class="card"><h3>آخرین فاکتورها</h3><div id="recentSales"></div></div>
+<div class="card"><h3>یادآوری‌های امروز</h3><div id="dashboardNotifications"></div></div>
+<div class="card"><h3>مشتریان بر اساس مقدار خرید</h3><div id="topCustomers"></div></div>
 </section>
 
 <section id="customers" class="page">
@@ -377,12 +377,9 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 <label>شماره بعدی فاکتور</label><input id="sNext" type="number" min="1">
 <label>پیشوند رسید</label><input id="sRecPrefix">
 <label>شماره بعدی رسید</label><input id="sRecNext" type="number" min="1">
-<h3>ترتیب کارت‌های داشبورد</h3>
-<div class="grid">
-<div><label>آخرین فاکتورها</label><select id="sDashboardRecentOrder"><option value="1">اول</option><option value="2">دوم</option><option value="3">آخر</option></select></div>
-<div><label>یادآوری‌های امروز</label><select id="sDashboardNotificationsOrder"><option value="1">اول</option><option value="2">دوم</option><option value="3">آخر</option></select></div>
-<div><label>مشتریان بر اساس مقدار خرید</label><select id="sDashboardTopCustomersOrder"><option value="1">اول</option><option value="2">دوم</option><option value="3">آخر</option></select></div>
-</div>
+<h3>ترتیب منوهای برنامه</h3>
+<div class="notice">با دکمه‌های بالا و پایین، ترتیب نمایش منوهایی مانند داشبورد، مشتریان و فاکتورها را تعیین کنید.</div>
+<div id="menuOrderEditor"></div>
 <button id="saveSettingsBtn" class="btn green" onclick="saveSettings()">ذخیره تنظیمات</button>
 </div>
 
@@ -481,7 +478,7 @@ function initialDB(){
    next_invoice_number:1,
    receipt_prefix:'REC-',
    next_receipt_number:1,
-   dashboard_order:{recent:1,notifications:2,topCustomers:3},
+   menu_order:['home','customers','priorDebt','products','materials','sales','ledger','customerPurchases','invoices','profitAccuracy','expenses','reports','notifications','settings','backup'],
    role:'admin',
    user_name:'مدیر (سرور اصلی)',
    sync_url:'',
@@ -858,24 +855,30 @@ function table(headers,rows){
   '</tbody></table></div>';
 }
 
+/* MENU ORDER */
+const defaultMenuOrder=['home','customers','priorDebt','products','materials','sales','ledger','customerPurchases','invoices','profitAccuracy','expenses','reports','notifications','settings','backup'];
+const menuLabels={home:'داشبورد',customers:'مشتریان',priorDebt:'قرض سابقه',products:'اجناس',materials:'مواد خام و پخته',sales:'فروش جدید',ledger:'دفترکل',customerPurchases:'خرید مشتریان',invoices:'فاکتورها',profitAccuracy:'مفاد و دقت حساب',expenses:'هزینه‌ها',reports:'گزارشات',notifications:'اعلانات',settings:'تنظیمات',backup:'پشتیبان'};
+function normalizedMenuOrder(order){
+ const valid=Array.isArray(order)?order.filter(k=>defaultMenuOrder.includes(k)):[];
+ return [...new Set([...valid,...defaultMenuOrder])];
+}
+function applyMenuOrder(){
+ const nav=document.querySelector('nav'); if(!nav)return;
+ normalizedMenuOrder(db.settings.menu_order).forEach(key=>{const button=nav.querySelector('button[data-menu-key="'+key+'"]');if(button)nav.appendChild(button);});
+}
+function renderMenuOrderEditor(){
+ const el=$('menuOrderEditor'); if(!el)return;
+ const order=normalizedMenuOrder(db.settings.menu_order);
+ el.innerHTML=order.map((key,i)=>'<div class="card menu-order-row"><strong>'+esc(menuLabels[key])+'</strong><span><button type="button" class="btn small gray" '+(i===0?'disabled':'')+' onclick="moveMenuOrder('+i+',-1)">بالا</button> <button type="button" class="btn small gray" '+(i===order.length-1?'disabled':'')+' onclick="moveMenuOrder('+i+',1)">پایین</button></span></div>').join('');
+}
+function moveMenuOrder(index,direction){
+ const order=normalizedMenuOrder(db.settings.menu_order),target=index+direction;
+ if(target<0||target>=order.length)return;
+ [order[index],order[target]]=[order[target],order[index]];
+ db.settings.menu_order=order; renderMenuOrderEditor(); applyMenuOrder();
+}
+
 /* DASHBOARD */
-function normalizedDashboardOrder(order){
- const fallback={recent:1,notifications:2,topCustomers:3};
- if(!order||typeof order!=='object')return fallback;
- const values=[Number(order.recent),Number(order.notifications),Number(order.topCustomers)];
- if(values.some(n=>![1,2,3].includes(n))||new Set(values).size!==3)return fallback;
- return {recent:values[0],notifications:values[1],topCustomers:values[2]};
-}
-function applyDashboardOrder(){
- const home=$('home'); if(!home)return;
- const order=normalizedDashboardOrder(db.settings.dashboard_order);
- const cards=[
-  {el:$('dashboardRecentCard'),rank:order.recent},
-  {el:$('dashboardNotificationsCard'),rank:order.notifications},
-  {el:$('dashboardTopCustomersCard'),rank:order.topCustomers}
- ].filter(x=>x.el).sort((a,b)=>a.rank-b.rank);
- cards.forEach(x=>home.appendChild(x.el));
-}
 function renderDashboard(){
  updateHeaderBranding();
  $('dSales').textContent=money(totalSales());
@@ -895,7 +898,6 @@ function renderDashboard(){
  renderNotifications();
  const ranked=activeOnly(db.customers).map(c=>({c,total:customerSales(c.id),balance:customerBalance(c.id)})).sort((a,b)=>b.total-a.total);
  $('topCustomers').innerHTML=ranked.length?table(['رتبه','مشتری','مجموع خرید','باقی‌داری'],ranked.slice(0,10).map((x,i)=>[i+1, '<button class="btn small" onclick="showCustomerProfile(\''+x.c.id+'\')">'+esc(x.c.name)+'</button>', money(x.total), money(x.balance)])):'<div class="empty">مشتری موجود نیست.</div>';
- applyDashboardOrder();
  }
 
 function customerPurchaseRows(id){
@@ -2813,10 +2815,8 @@ function loadSettings(){
  $('sNext').value=db.settings.next_invoice_number||1;
  $('sRecPrefix').value=db.settings.receipt_prefix||'REC-';
  $('sRecNext').value=db.settings.next_receipt_number||1;
- const dashboardOrder=normalizedDashboardOrder(db.settings.dashboard_order);
- if($('sDashboardRecentOrder'))$('sDashboardRecentOrder').value=dashboardOrder.recent;
- if($('sDashboardNotificationsOrder'))$('sDashboardNotificationsOrder').value=dashboardOrder.notifications;
- if($('sDashboardTopCustomersOrder'))$('sDashboardTopCustomersOrder').value=dashboardOrder.topCustomers;
+ renderMenuOrderEditor();
+ applyMenuOrder();
  if($('sDeviceRole'))$('sDeviceRole').value=db.settings.role||'admin';
  if($('sDeviceUser'))$('sDeviceUser').value=db.settings.user_name||'';
  if($('sSyncEndpoint'))$('sSyncEndpoint').value=db.settings.sync_url||'';
@@ -2839,18 +2839,12 @@ function saveSettings(){
  let next=Number($('sNext').value);
  let recPrefix=$('sRecPrefix').value.trim();
  let recNext=Number($('sRecNext').value);
- let dashboardOrder={
-  recent:Number($('sDashboardRecentOrder').value),
-  notifications:Number($('sDashboardNotificationsOrder').value),
-  topCustomers:Number($('sDashboardTopCustomersOrder').value)
- };
 
  if(!company)return alert('نام شرکت را وارد کنید.');
  if(!prefix)return alert('پیشوند فاکتور را وارد کنید.');
  if(!Number.isInteger(next)||next<1)return alert('شماره بعدی فاکتور باید عدد صحیح و بیشتر از صفر باشد.');
  if(!recPrefix)return alert('پیشوند رسید را وارد کنید.');
  if(!Number.isInteger(recNext)||recNext<1)return alert('شماره بعدی رسید باید عدد صحیح و بیشتر از صفر باشد.');
- if(new Set(Object.values(dashboardOrder)).size!==3||Object.values(dashboardOrder).some(n=>![1,2,3].includes(n)))return alert('رتبه‌های داشبورد نباید تکراری باشند؛ برای هر بخش رتبهٔ اول، دوم یا آخر را جداگانه انتخاب کنید.');
 
  db.settings.company_name=company;
  db.settings.company_phone=phone;
@@ -2862,7 +2856,9 @@ function saveSettings(){
  db.settings.next_invoice_number=next;
  db.settings.receipt_prefix=recPrefix;
  db.settings.next_receipt_number=recNext;
- db.settings.dashboard_order=dashboardOrder;
+ db.settings.menu_order=normalizedMenuOrder(db.settings.menu_order);
+ renderMenuOrderEditor();
+ applyMenuOrder();
 
  save();
  renderAll();
