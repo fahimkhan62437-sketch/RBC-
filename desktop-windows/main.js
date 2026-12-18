@@ -23,6 +23,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  app.setPath('userData', path.join(app.getPath('appData'), 'RBC Company Offline'));
   session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     {
