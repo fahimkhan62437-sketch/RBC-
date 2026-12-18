@@ -41,12 +41,12 @@ th{background:#edf3f9;color:#173c68;white-space:nowrap}
 .empty{text-align:center;color:#8492a4;padding:20px}
 .notice{padding:10px;background:#eaf3ff;border-radius:7px;font-size:13px;margin-bottom:10px}
 .profile-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#123f91,#1b78bd);color:#fff;border-radius:12px;padding:18px}
-.profile-avatar{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:#eaf2fb;color:#123f91;font-weight:bold;font-size:32px;background-size:contain;background-position:center;background-repeat:no-repeat;overflow:hidden;flex:0 0 auto}
+.profile-avatar{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:#eaf2fb;color:#123f91;font-weight:bold;font-size:32px;background-position:center;background-repeat:no-repeat;overflow:hidden;flex:0 0 auto}.profile-avatar img{width:100%;height:100%;display:block;object-fit:contain;border-radius:50%}
 .profile-title{display:flex;align-items:center;gap:12px}.profile-title h3{color:#fff;margin:0}.profile-title small{color:#dbeafe}
 .notice-item{border-right:4px solid #d77a16;background:#fff8e8;padding:10px;border-radius:8px;margin:7px 0}
 .status-online{color:#16834d}.status-offline{color:#b9770e}
 .product-picker{display:grid;gap:7px;margin:5px 0 12px}.product-choice{display:flex;align-items:center;gap:10px;width:100%;text-align:right;border:1px solid #d8e2ee;border-radius:14px;padding:9px 11px;background:linear-gradient(135deg,#f8fbff,#edf5ff);color:#173c68;box-shadow:0 1px 3px #173c6814}.product-choice:active{transform:scale(.99)}.product-choice.selected{border-color:#16834d;background:linear-gradient(135deg,#e8f8f0,#dff4ed)}.product-choice.out{border-color:#d7dce3;background:#f4f5f6;color:#68778a}.product-pill{width:18px;height:12px;border-radius:999px;background:#b8c7d8;flex:0 0 auto}.product-choice.selected .product-pill{background:#16834d;box-shadow:0 0 0 4px #16834d22}.product-choice.out .product-pill{background:#aab2bb}.product-choice strong{display:block;font-size:14px}.product-choice small{display:block;color:#68778a;margin-top:2px}.product-choice .product-price{margin-right:auto;color:#1b5b98;font-weight:bold;white-space:nowrap}
-.customer-picker{display:flex;gap:9px;overflow-x:auto;padding:5px 2px 12px}.customer-choice{display:flex;align-items:center;gap:7px;min-width:150px;border:1px solid #d8e2ee;border-radius:999px;padding:7px 10px;background:linear-gradient(135deg,#fff8ed,#eef7ff);color:#173c68;box-shadow:0 1px 3px #173c6814;text-align:right}.customer-choice:active{transform:scale(.98)}.customer-choice.selected{border-color:#16834d;background:linear-gradient(135deg,#e8f8f0,#dff4ed)}.customer-avatar{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#2f80ed;color:#fff;font-weight:bold;flex:0 0 auto;background-size:contain;background-position:center;background-repeat:no-repeat;overflow:hidden}.customer-choice:nth-child(3n) .customer-avatar{background-color:#9b51e0}.customer-choice:nth-child(3n+2) .customer-avatar{background-color:#f2994a}.customer-choice strong{display:block;white-space:nowrap}.customer-choice small{display:block;color:#68778a;font-size:11px;white-space:nowrap}
+.customer-picker{display:flex;gap:9px;overflow-x:auto;padding:5px 2px 12px}.customer-choice{display:flex;align-items:center;gap:7px;min-width:150px;border:1px solid #d8e2ee;border-radius:999px;padding:7px 10px;background:linear-gradient(135deg,#fff8ed,#eef7ff);color:#173c68;box-shadow:0 1px 3px #173c6814;text-align:right}.customer-choice:active{transform:scale(.98)}.customer-choice.selected{border-color:#16834d;background:linear-gradient(135deg,#e8f8f0,#dff4ed)}.customer-avatar{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#2f80ed;color:#fff;font-weight:bold;flex:0 0 auto;overflow:hidden}.customer-avatar img{width:100%;height:100%;display:block;object-fit:contain;border-radius:50%}.customer-choice:nth-child(3n) .customer-avatar{background-color:#9b51e0}.customer-choice:nth-child(3n+2) .customer-avatar{background-color:#f2994a}.customer-choice strong{display:block;white-space:nowrap}.customer-choice small{display:block;color:#68778a;font-size:11px;white-space:nowrap}
 .customer-profile-link{display:inline-flex;align-items:center;gap:9px;color:#173c68;font-weight:bold;text-decoration:none;min-width:180px}.customer-profile-link .profile-avatar{width:68px;height:68px;font-size:24px;background:#eaf2fb;color:#123f91;border:2px solid #d7e6f5}.customer-profile-link:hover{text-decoration:underline}
 @media(min-width:900px){main{max-width:1280px}.card{padding:18px}.profile-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
@@ -957,8 +957,9 @@ function renderNotifications(){
 function customerAvatar(c,cls='profile-avatar'){
  const initial=esc((c?.name||'م').slice(0,1));
  const photo=String(c?.photo||'');
- const style=photo.startsWith('data:image/')?` style="background-image:url(${esc(photo)})"`:'';
- return `<span class="${cls}"${style}>${photo.startsWith('data:image/')?'':initial}</span>`;
+ return photo.startsWith('data:image/')
+  ? `<span class="${cls}"><img src="${esc(photo)}" alt="عکس ${esc(c?.name||'مشتری')}"></span>`
+  : `<span class="${cls}">${initial}</span>`;
 }
 let customerPhotoRemoved=false;
 function previewCustomerPhoto(){
