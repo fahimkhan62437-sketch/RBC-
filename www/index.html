@@ -788,10 +788,12 @@ function customerPriorDebtRemaining(id){
  return activeOnly(db.priorDebts).filter(d=>d.customerId===id).reduce((a,d)=>a+Math.max(0,num(d.amount)-num(d.paid)),0);
 }
 function customerBalance(id){
- return customerSales(id)-
-  activeOnly(db.sales).filter(s=>s.customerId===id).reduce((a,s)=>a+num(s.paid),0)-
-  customerPayments(id)+
-  customerPriorDebtRemaining(id);
+ let invoiceDue=activeOnly(db.sales).filter(s=>s.customerId===id)
+  .reduce((a,s)=>a+Math.max(0,num(s.total)-invoicePaid(s)),0);
+ let independentPayments=activeOnly(db.payments)
+  .filter(p=>p.customerId===id&&!p.invoiceId&&!p.saleId)
+  .reduce((a,p)=>a+num(p.amount),0);
+ return Math.max(0,invoiceDue+customerPriorDebtRemaining(id)-independentPayments);
 }
 function priorDebtOriginalTotal(){return activeOnly(db.priorDebts).reduce((a,d)=>a+num(d.amount),0);}
 function priorDebtRemainingTotal(){return activeOnly(db.priorDebts).reduce((a,d)=>a+Math.max(0,num(d.amount)-num(d.paid)),0);}
