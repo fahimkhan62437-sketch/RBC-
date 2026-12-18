@@ -1,0 +1,46 @@
+{
+  "name": "rbc-company-offline",
+  "version": "1.0.0",
+  "description": "RBC Company offline desktop application for Windows",
+  "main": "main.js",
+  "author": "RBC Company",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable nsis"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "af.rbc.company.offline",
+    "productName": "RBC Company Offline",
+    "artifactName": "RBC-Company-Offline-${version}-${arch}.${ext}",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "package.json",
+      "www/**/*",
+      "assets/icon.png"
+    ],
+    "extraMetadata": {
+      "main": "main.js"
+    },
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
