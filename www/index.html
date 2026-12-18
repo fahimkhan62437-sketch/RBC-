@@ -2156,7 +2156,7 @@ function getReceiptNo(p){
 function calculateReceiptAllocations(p){
  let sales=activeOnly(db.sales)
   .filter(s=>s.customerId===p.customerId&&(Number(s.createdAt)||0)<=(Number(p.createdAt)||Infinity))
-  .sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0)||String(b.date).localeCompare(String(a.date))||String(b.id).localeCompare(String(a.id)));
+  .sort((a,b)=>(Number(a.createdAt)||0)-(Number(b.createdAt)||0)||String(a.date).localeCompare(String(b.date))||String(a.id).localeCompare(String(b.id)));
  let due=new Map(sales.map(s=>[s.id,Math.max(0,num(s.total)-num(s.paid)-activeOnly(db.payments)
   .filter(x=>x.id!==p.id&&x.invoiceId===s.id)
   .reduce((a,x)=>a+num(x.amount),0))]));
@@ -2185,7 +2185,7 @@ function calculateReceiptAllocations(p){
 function computeReceiptInvoiceDetails(p){
  let custSales=[...db.sales]
   .filter(s=>s.customerId===p.customerId&&(Number(s.createdAt)||0)<=(Number(p.createdAt)||Infinity))
-  .sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0)||String(b.date).localeCompare(String(a.date))||String(b.id).localeCompare(String(a.id)));
+  .sort((a,b)=>(Number(a.createdAt)||0)-(Number(b.createdAt)||0)||String(a.date).localeCompare(String(b.date))||String(a.id).localeCompare(String(b.id)));
 
  let priorPayments=db.payments.filter(x=>
   x.customerId===p.customerId&&
