@@ -1702,7 +1702,7 @@ function renderInvoices(){
  const admin=isAdmin();
 
  $('invoiceList').innerHTML=list.length?table(
-  ['شماره','مشتری','تاریخ','مبلغ','پرداخت','باقی','عملیات'],
+  ['شماره','مشتری','تاریخ','مبلغ','پرداخت','باقی','وضعیت','عملیات'],
   list.map(s=>[
    '<strong>'+esc(s.invoiceNo)+'</strong>',
    esc(customerName(s.customerId)),
@@ -1710,6 +1710,9 @@ function renderInvoices(){
    money(s.total),
    money(invoicePaid(s)),
    money(Math.max(0,s.total-invoicePaid(s))),
+   Math.max(0,num(s.total)-invoicePaid(s))<=0
+    ? '<span class="badge b-cur">کاملاً رسید شد</span>'
+    : '<span class="badge b-prev">باقی‌دار</span>',
    '<div class="actions">'+
    '<button class="btn small" onclick="showInvoice(\''+s.id+'\')">مشاهده</button>'+
    (admin
@@ -2145,7 +2148,7 @@ function getReceiptNo(p){
 function computeReceiptInvoiceDetails(p){
  let custSales=[...db.sales]
   .filter(s=>s.customerId===p.customerId&&(Number(s.createdAt)||0)<=(Number(p.createdAt)||Infinity))
-  .sort((a,b)=>(Number(a.createdAt)||0)-(Number(b.createdAt)||0)||String(a.date).localeCompare(String(b.date)));
+  .sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0)||String(b.date).localeCompare(String(a.date))||String(b.id).localeCompare(String(a.id)));
 
  let priorPayments=db.payments.filter(x=>
   x.customerId===p.customerId&&
