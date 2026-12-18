@@ -509,6 +509,46 @@ function loadDB(){
  }catch(e){return initialDB();}
 }
 
+const NATIVE_DB_PATH='RBC Company/Data/rbc-company-db.json';
+let nativeDBLoaded=false;
+function utf8ToBase64(text){
+ const bytes=new TextEncoder().encode(text); let binary='';
+ for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+ return btoa(binary);
+}
+function base64ToUtf8(value){
+ const binary=atob(value); const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+ return new TextDecoder().decode(bytes);
+}
+async function persistNativeDB(){
+ if(!isNativeApp())return;
+ try{
+  const cap=window.Capacitor,P=cap&&cap.Plugins,dirs=cap?.FilesystemDirectory||{};
+  if(!P?.Filesystem?.writeFile)return;
+  await P.Filesystem.writeFile({path:NATIVE_DB_PATH,data:utf8ToBase64(JSON.stringify(db)),directory:dirs.Data||'DATA',recursive:true});
+ }catch(e){console.warn('native database save failed',e);}
+}
+async function loadNativeDB(){
+ if(!isNativeApp())return false;
+ try{
+  const cap=window.Capacitor,P=cap&&cap.Plugins,dirs=cap?.FilesystemDirectory||{};
+  if(!P?.Filesystem?.readFile)return false;
+  const result=await P.Filesystem.readFile({path:NATIVE_DB_PATH,directory:dirs.Data||'DATA'});
+  const d=JSON.parse(base64ToUtf8(result.data));
+  if(!d||typeof d!=='object')return false;
+  const b=initialDB();
+  db=normalizeLegacyRecords({...b,...d,
+   customers:Array.isArray(d.customers)?d.customers:[],products:Array.isArray(d.products)?d.products:[],
+   sales:Array.isArray(d.sales)?d.sales:[],payments:Array.isArray(d.payments)?d.payments:[],
+   expenses:Array.isArray(d.expenses)?d.expenses:[],priorDebts:Array.isArray(d.priorDebts)?d.priorDebts:[],
+   materials:Array.isArray(d.materials)?d.materials:[],financeVars:{...b.financeVars,...(d.financeVars||{})},
+   settings:{...b.settings,...(d.settings||{})}
+  });
+  nativeDBLoaded=true;
+  return true;
+ }catch(e){return false;}
+}
+
 let db=loadDB();
 let cart=[];
 let currentInvoiceId=null;
@@ -600,8 +640,14 @@ function applyRolePermissionsUI(){
 }
 
 function save(autoSync=true){
+ let localSaved=true;
  try{localStorage.setItem(KEY,JSON.stringify(db));}
- catch(e){alert('ذخیره‌سازی انجام نشد؛ عکس مشتری بسیار بزرگ است. لطفاً عکس را دوباره انتخاب کنید.');return false;}
+ catch(e){localSaved=false;}
+ persistNativeDB();
+ if(!localSaved&&!isNativeApp()){
+  alert('ذخیره‌سازی انجام نشد؛ عکس مشتری بسیار بزرگ است. لطفاً عکس را دوباره انتخاب کنید.');
+  return false;
+ }
  updateHeaderBranding();
  applyRolePermissionsUI();
  if(autoSync && navigator.onLine && db.settings.sync_url){
@@ -3225,6 +3271,7 @@ function importMigrationJson(){
 
 async function seedBundledImport(){
  try{
+  if(nativeDBLoaded)return;
   const source='24.xlsx / full replacement / RBC-F-RBC-S / 2026-12-16';
   const seeded=(db.migrationMeta?.bundledSeedSources||[]);
   if(seeded.includes(source))return;
@@ -3246,7 +3293,8 @@ async function seedBundledImport(){
 }
 
 
-window.addEventListener('DOMContentLoaded',()=>{
+window.addEventListener('DOMContentLoaded',async()=>{
+ await loadNativeDB();
  updateHeaderBranding();
  refreshConnectionState();
  refreshSelectors();
