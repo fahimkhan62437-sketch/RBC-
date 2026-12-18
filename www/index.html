@@ -2096,11 +2096,50 @@ function prepareLedger(){
  renderLedger();
 }
 
+function receiptPrefix(){return db.settings.receipt_prefix||'REC-';}
+function receiptSequenceFromNo(v){
+ let m=String(v||'').match(/(\d+)$/);
+ return m?Number(m[1]):0;
+}
+function explicitReceiptSequences(){
+ let used=new Set();
+ db.payments.forEach(p=>{
+  let n=receiptSequenceFromNo(p.receiptNo);
+  if(n>0)used.add(n);
+ });
+ return used;
+}
+function usedReceiptSequences(){
+ let used=explicitReceiptSequences();
+ let n=1;
+ db.payments.forEach(p=>{
+  if(p.receiptNo)return;
+  while(used.has(n))n++;
+  used.add(n++);
+ });
+ return used;
+}
+function nextReceiptNumber(){
+ let used=usedReceiptSequences();
+ let n=Math.max(1,num(db.settings.next_receipt_number)||1);
+ while(used.has(n))n++;
+ return n;
+}
 function getReceiptNo(p){
  if(p&&p.receiptNo)return p.receiptNo;
- let idx=db.payments.findIndex(x=>x.id===p.id);
- let numVal=idx>=0?(idx+1):(num(db.settings.next_receipt_number)||1);
- return (db.settings.receipt_prefix||'REC-')+String(numVal).padStart(5,'0');
+ let idx=db.payments.findIndex(x=>x.id===p?.id);
+ let used=explicitReceiptSequences();
+ let numVal=1;
+ let legacyPayments=db.payments.slice(0,idx>=0?idx+1:db.payments.length);
+ for(let x of legacyPayments){
+  if(x.receiptNo){used.add(receiptSequenceFromNo(x.receiptNo));continue;}
+  while(used.has(numVal))numVal++;
+  if(x===p)break;
+  used.add(numVal);
+  numVal++;
+ }
+ if(idx<0)numVal=nextReceiptNumber();
+ return receiptPrefix()+String(numVal).padStart(5,'0');
 }
 
 function computeReceiptInvoiceDetails(p){
@@ -2178,8 +2217,8 @@ function addCustomerPayment(){
  if(balance<=0)return alert('این مشتری قرض ندارد.');
  if(amount>balance)return alert('مبلغ پرداخت از باقی‌داری بیشتر است.');
 
- let nextRecNum=num(db.settings.next_receipt_number)||1;
- let recPrefix=db.settings.receipt_prefix||'REC-';
+ let nextRecNum=nextReceiptNumber();
+ let recPrefix=receiptPrefix();
  let receiptNo=recPrefix+String(nextRecNum).padStart(5,'0');
 
  let paymentId=uid();
