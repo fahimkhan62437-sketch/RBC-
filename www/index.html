@@ -1772,7 +1772,7 @@ function buildInvoiceSvg(d){
  out+=C(1140,hy,"ردیف",{c:"#fff",b:1})+R(1085,hy,"شرح کالا / اندازه",{c:"#fff",b:1})+C(570,hy,"تعداد",{c:"#fff",b:1})+C(395,hy,"قیمت فی‌دانه",{c:"#fff",b:1})+C(170,hy,"مجموع",{c:"#fff",b:1});
  let rowTop=tableTop+70;
  d.items.forEach((x,n)=>{
-  const lines=wrap(x.product_name+(x.category?' | دسته: '+x.category:''),430);
+  const lines=wrap(x.product_name+(x.category?' | '+x.category:''),430);
   const h=Math.max(78,lines.length*lineH+34);
   const cy=rowTop+h/2+9;
   out+=`<line x1="60" y1="${rowTop}" x2="1180" y2="${rowTop}" stroke="#dce4f2"/>`;
@@ -1831,7 +1831,7 @@ function invoiceData(s){
    subtotal:s.totalBeforeDiscount,discount:s.discount,total:s.total,previous_balance:prevBalance},
   items:s.items.map(i=>{
    const product=db.products.find(p=>p.id===i.productId);
-   return {product_name:saleItemName(i),category:product?.category||i.category||i.product_category||'بدون دسته',qty:i.qty,unit:i.unit||'عدد',price:i.price,line_total:i.qty*i.price};
+   return {product_name:saleItemName(i),category:product?.category||i.category||i.product_category||'',qty:i.qty,unit:i.unit||'عدد',price:i.price,line_total:i.qty*i.price};
   }),
   payments:[{amount:invoicePaid(s)}],
   settings:{company_name:st.company_name,company_phone:st.company_phone,company_address:st.company_address,company_slogan:st.company_slogan,company_rules:st.company_rules,currency:st.currency||'AFN'}
