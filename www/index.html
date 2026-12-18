@@ -898,6 +898,16 @@ function sendCustomerWhatsApp(id){
  const text=`سلام ${c.name}، خلاصه حساب شما از ${db.settings.company_name||'RBC Company'}: مجموع خرید ${money(customerSales(id))}، باقی‌مانده ${money(customerBalance(id))}.`;
  openWhatsAppBusiness(whatsappPhone(c.phone),text);
 }
+async function shareCustomerPhotoToWhatsAppBusiness(id){
+ const c=db.customers.find(x=>x.id===id); if(!c)return;
+ const text=`سلام ${c.name}، خلاصه حساب شما از ${db.settings.company_name||'RBC Company'}: مجموع خرید ${money(customerSales(id))}، باقی‌مانده ${money(customerBalance(id))}.`;
+ if(!String(c.photo||'').startsWith('data:image/'))return openWhatsAppBusiness(whatsappPhone(c.phone),text);
+ try{
+  const blob=await (await fetch(c.photo)).blob();
+  const ok=await shareImageBlob(blob,'Customer-'+id+'.png','ارسال به WhatsApp Business',text);
+  if(!ok)alert('اشتراک‌گذاری عکس مشتری در این دستگاه در دسترس نیست.');
+ }catch(e){alert('آماده‌سازی عکس مشتری برای اشتراک‌گذاری موفق نشد.');}
+}
 function showCustomerProfile(id){
  const c=db.customers.find(x=>x.id===id); if(!c)return;
  const sales=activeOnly(db.sales).filter(s=>s.customerId===id).sort(invoiceDisplaySort);
@@ -911,7 +921,7 @@ function showCustomerProfile(id){
  const invoiceRows=sales.map(s=>[esc(s.invoiceNo),esc(s.date),money(s.total),money(invoicePaid(s)),money(Math.max(0,s.total-invoicePaid(s))),'<button class="btn small" onclick="showInvoice(\''+s.id+'\')">مشاهده فاکتور</button>']);
  const paymentRows=payments.map(p=>[esc(getReceiptNo(p)),esc(p.date),money(p.amount),esc(p.note||'بدون توضیح'),'<button class="btn small" onclick="showReceipt(\''+p.id+'\')">مشاهده رسید</button>']);
  const debtRows=priorDebts.map(d=>[esc(d.date),money(d.amount),money(d.paid),money(Math.max(0,num(d.amount)-num(d.paid))),esc(d.note||'قرض سابقه')]);
- $('customerProfileContent').innerHTML=`<div class="profile-head"><div class="profile-title">${customerAvatar(c)}<div><h3>نمایه مشتری: ${esc(c.name)}</h3><small>شماره: ${esc(c.phone||'ثبت نشده')} | آدرس: ${esc(c.address||'ثبت نشده')} | ثبت‌شده توسط: ${esc(c.createdBy||'سیستم')}</small></div></div><div class="actions"><button class="btn" onclick="sendCustomerWhatsApp('${id}')">ارسال با WhatsApp Business</button><button class="btn gray" onclick="showPage('customers')">بازگشت به مشتریان</button></div></div><div class="card"><h3>معلومات کامل مشتری</h3><p><strong>نام:</strong> ${esc(c.name)}</p><p><strong>شماره تماس:</strong> ${esc(c.phone||'ثبت نشده')}</p><p><strong>آدرس:</strong> ${esc(c.address||'ثبت نشده')}</p><p><strong>یادداشت:</strong> ${esc(c.note||'یادداشتی ثبت نشده است.')}</p></div><div class="grid profile-grid" style="margin-top:10px"><div class="stat"><small>مجموع خرید</small><strong>${money(customerSales(id))}</strong></div><div class="stat"><small>مجموع پرداخت</small><strong>${money(paidTotal)}</strong></div><div class="stat"><small>باقی‌داری کل</small><strong>${money(customerBalance(id))}</strong></div><div class="stat"><small>قرض سابقه باقی‌مانده</small><strong>${money(customerPriorDebtRemaining(id))}</strong></div><div class="stat"><small>تعداد فاکتورها</small><strong>${sales.length}</strong></div><div class="stat"><small>تعداد رسیدها</small><strong>${payments.length}</strong></div></div><div class="card"><h3>مقدار تخته‌ها و اجناس خریداری‌شده</h3>${purchases.length?table(['جنس / اندازه','مجموع تعداد'],purchases.map(x=>[esc(x.name),x.qty])):'<div class="empty">برای این مشتری سابقه خریدی موجود نیست.</div>'}</div><div class="card"><h3>تمام فاکتورهای مربوط به مشتری</h3>${invoiceRows.length?table(['شماره فاکتور','تاریخ','مجموع','پرداخت','باقی فاکتور','عملیات'],invoiceRows):'<div class="empty">فاکتوری برای این مشتری ثبت نشده است.</div>'}</div><div class="card"><h3>تمام رسیدها و پرداخت‌ها</h3>${paymentRows.length?table(['شماره رسید','تاریخ','مبلغ','توضیحات','عملیات'],paymentRows):'<div class="empty">رسیدی برای این مشتری ثبت نشده است.</div>'}</div><div class="card"><h3>بدهی‌ها و قرض‌های سابقه</h3>${debtRows.length?table(['تاریخ','مبلغ بدهی','پرداخت‌شده','باقی‌مانده','توضیحات'],debtRows):'<div class="empty">بدهی سابقه‌ای برای این مشتری ثبت نشده است.</div>'}`;
+ $('customerProfileContent').innerHTML=`<div class="profile-head"><div class="profile-title">${customerAvatar(c)}<div><h3>نمایه مشتری: ${esc(c.name)}</h3><small>شماره: ${esc(c.phone||'ثبت نشده')} | آدرس: ${esc(c.address||'ثبت نشده')} | ثبت‌شده توسط: ${esc(c.createdBy||'سیستم')}</small></div></div><div class="actions"><button class="btn" onclick="shareCustomerPhotoToWhatsAppBusiness('${id}')">ارسال عکس با WhatsApp Business</button><button class="btn gray" onclick="showPage('customers')">بازگشت به مشتریان</button></div></div><div class="card"><h3>معلومات کامل مشتری</h3><p><strong>نام:</strong> ${esc(c.name)}</p><p><strong>شماره تماس:</strong> ${esc(c.phone||'ثبت نشده')}</p><p><strong>آدرس:</strong> ${esc(c.address||'ثبت نشده')}</p><p><strong>یادداشت:</strong> ${esc(c.note||'یادداشتی ثبت نشده است.')}</p></div><div class="grid profile-grid" style="margin-top:10px"><div class="stat"><small>مجموع خرید</small><strong>${money(customerSales(id))}</strong></div><div class="stat"><small>مجموع پرداخت</small><strong>${money(paidTotal)}</strong></div><div class="stat"><small>باقی‌داری کل</small><strong>${money(customerBalance(id))}</strong></div><div class="stat"><small>قرض سابقه باقی‌مانده</small><strong>${money(customerPriorDebtRemaining(id))}</strong></div><div class="stat"><small>تعداد فاکتورها</small><strong>${sales.length}</strong></div><div class="stat"><small>تعداد رسیدها</small><strong>${payments.length}</strong></div></div><div class="card"><h3>مقدار تخته‌ها و اجناس خریداری‌شده</h3>${purchases.length?table(['جنس / اندازه','مجموع تعداد'],purchases.map(x=>[esc(x.name),x.qty])):'<div class="empty">برای این مشتری سابقه خریدی موجود نیست.</div>'}</div><div class="card"><h3>تمام فاکتورهای مربوط به مشتری</h3>${invoiceRows.length?table(['شماره فاکتور','تاریخ','مجموع','پرداخت','باقی فاکتور','عملیات'],invoiceRows):'<div class="empty">فاکتوری برای این مشتری ثبت نشده است.</div>'}</div><div class="card"><h3>تمام رسیدها و پرداخت‌ها</h3>${paymentRows.length?table(['شماره رسید','تاریخ','مبلغ','توضیحات','عملیات'],paymentRows):'<div class="empty">رسیدی برای این مشتری ثبت نشده است.</div>'}</div><div class="card"><h3>بدهی‌ها و قرض‌های سابقه</h3>${debtRows.length?table(['تاریخ','مبلغ بدهی','پرداخت‌شده','باقی‌مانده','توضیحات'],debtRows):'<div class="empty">بدهی سابقه‌ای برای این مشتری ثبت نشده است.</div>'}`;
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); $('customerProfile').classList.add('active');
 }
 function dailyCustomerNotifications(){
@@ -1803,7 +1813,7 @@ function showInvoice(id){
    <img alt="invoice" style="width:100%;display:block" src="${invoiceSvgUrl(s)}">
   </div>
   <div class="no-print" style="text-align:center;padding:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-   <button class="btn green" onclick="shareInvoiceWhatsAppBusiness()">ارسال فقط با WhatsApp Business</button>
+   <button class="btn green" onclick="shareInvoiceToWhatsAppBusiness()">ارسال عکس با WhatsApp Business</button>
    <button class="btn" onclick="shareInvoiceImage()">اشتراک‌گذاری</button>
    <button class="btn" onclick="saveInvoiceImage()">ذخیره عکس فاکتور در گالری</button>
    ${admin?'<button class="btn orange" onclick="editInvoice(\''+s.id+'\')">اصلاح فاکتور</button>':''}
@@ -1989,6 +1999,17 @@ async function shareInvoiceImage(){
  if(!blob)return alert('ساخت تصویر فاکتور موفق نشد.');
  const ok=await shareImageBlob(blob,s.invoiceNo+'.png','فاکتور '+s.invoiceNo,'فاکتور '+s.invoiceNo);
  if(!ok)alert('اشتراک‌گذاری در این دستگاه در دسترس نیست. ابتدا عکس فاکتور را ذخیره کنید.');
+}
+
+async function shareInvoiceToWhatsAppBusiness(){
+ let s=db.sales.find(x=>x.id===currentInvoiceId),cv=await invoiceCanvas();
+ if(!s||!cv)return alert('تصویر فاکتور آماده نشد.');
+ const blob=await canvasToPngBlob(cv);
+ if(!blob)return alert('ساخت تصویر فاکتور موفق نشد.');
+ const c=db.customers.find(x=>x.id===s.customerId);
+ const text=`سلام ${c?.name||'مشتری گرامی'}، فاکتور ${s.invoiceNo} از ${db.settings.company_name||'RBC Company'}.`;
+ const ok=await shareImageBlob(blob,s.invoiceNo+'.png','ارسال به WhatsApp Business',text);
+ if(!ok)alert('اشتراک‌گذاری تصویر در این دستگاه در دسترس نیست.');
 }
 
 function whatsappPhone(phone){
@@ -2190,7 +2211,7 @@ function showReceipt(id){
    <p style="text-align:center;color:#68778a">با تشکر از پرداخت شما</p>
   </div>
   <div class="no-print" style="text-align:center;padding:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-   <button class="btn" onclick="shareReceiptWhatsAppBusiness()">ارسال فقط با WhatsApp Business</button>
+   <button class="btn" onclick="shareReceiptToWhatsAppBusiness()">ارسال عکس با WhatsApp Business</button>
    <button class="btn" onclick="shareReceiptImage()">اشتراک‌گذاری</button>
    <button class="btn" onclick="saveReceiptImage()">ذخیره عکس رسید در گالری</button>
    <button class="btn" onclick="window.print()">چاپ رسید</button>
@@ -2269,6 +2290,17 @@ async function shareReceiptImage(){
  const filename='Receipt-'+p.id.slice(-8)+'.png';
  const ok=await shareImageBlob(blob,filename,'رسید '+getReceiptNo(p),'رسید پرداخت '+getReceiptNo(p));
  if(!ok)alert('اشتراک‌گذاری در این دستگاه در دسترس نیست. ابتدا عکس رسید را ذخیره کنید.');
+}
+
+async function shareReceiptToWhatsAppBusiness(){
+ let p=db.payments.find(x=>x.id===currentReceiptId),cv=await receiptCanvas();
+ if(!p||!cv)return alert('تصویر رسید آماده نشد.');
+ const blob=await canvasToPngBlob(cv);
+ if(!blob)return alert('ساخت تصویر رسید موفق نشد.');
+ const c=db.customers.find(x=>x.id===p.customerId);
+ const text=`سلام ${c?.name||'مشتری گرامی'}، رسید پرداخت ${getReceiptNo(p)}.`;
+ const ok=await shareImageBlob(blob,'Receipt-'+p.id.slice(-8)+'.png','ارسال به WhatsApp Business',text);
+ if(!ok)alert('اشتراک‌گذاری تصویر در این دستگاه در دسترس نیست.');
 }
 
 function shareReceiptWhatsAppBusiness(){
