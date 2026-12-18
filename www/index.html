@@ -631,7 +631,7 @@ function expenseName(e){
 function saleItemName(item,catalog){
  const products=catalog||(typeof db!=='undefined'&&Array.isArray(db.products)?db.products:[]);
  const product=products.find(p=>p.id===item?.productId);
- const name=item?.product_name??item?.productName??item?.name??product?.name??item?.code??'';
+ const name=product?.name??item?.product_name??item?.productName??item?.name??item?.code??'';
  return String(name).trim()||'جنس نامشخص';
 }
 
@@ -1173,6 +1173,11 @@ function saveProduct(){
   let i=db.products.findIndex(x=>x.id===id);
   if(i>=0)db.products[i]=obj;
  }else{db.products.push(obj);}
+ if(id){
+  db.sales.forEach(s=>(s.items||[]).forEach(item=>{
+   if(item.productId===id){item.name=name;item.product_name=name;item.category=obj.category;item.product_category=obj.category;}
+  }));
+ }
  save();clearProduct();renderProducts();refreshSelectors();
  alert('جنس ذخیره شد.');
 }
@@ -1666,7 +1671,7 @@ function renderCustomerPurchases(){
  for(const sale of activeOnly(db.sales)){
   if(chosen&&sale.customerId!==chosen)continue;
   for(const item of (Array.isArray(sale.items)?sale.items:[])){
-   const productName=item.name||db.products.find(p=>p.id===item.productId)?.name||'جنس نامشخص';
+   const productName=saleItemName(item);
    if(q&&!productName.toLowerCase().includes(q))continue;
    const key=sale.customerId+'::'+(item.productId||productName);
    const row=map.get(key)||{customerId:sale.customerId,productId:item.productId||'',productName,qty:0,invoices:new Set(),lastDate:''};
@@ -1826,7 +1831,7 @@ function invoiceData(s){
    subtotal:s.totalBeforeDiscount,discount:s.discount,total:s.total,previous_balance:prevBalance},
   items:s.items.map(i=>{
    const product=db.products.find(p=>p.id===i.productId);
-   return {product_name:saleItemName(i),category:i.category||i.product_category||product?.category||'بدون دسته',qty:i.qty,unit:i.unit||'عدد',price:i.price,line_total:i.qty*i.price};
+   return {product_name:saleItemName(i),category:product?.category||i.category||i.product_category||'بدون دسته',qty:i.qty,unit:i.unit||'عدد',price:i.price,line_total:i.qty*i.price};
   }),
   payments:[{amount:invoicePaid(s)}],
   settings:{company_name:st.company_name,company_phone:st.company_phone,company_address:st.company_address,company_slogan:st.company_slogan,company_rules:st.company_rules,currency:st.currency||'AFN'}
