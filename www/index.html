@@ -787,12 +787,16 @@ function customerPayments(id){return activeOnly(db.payments).filter(p=>p.custome
 function customerPriorDebtRemaining(id){
  return activeOnly(db.priorDebts).filter(d=>d.customerId===id).reduce((a,d)=>a+Math.max(0,num(d.amount)-num(d.paid)),0);
 }
+function paymentAllocatedTotal(p){
+ return Array.isArray(p?.allocations)?p.allocations.reduce((a,x)=>a+num(x.amount),0):0;
+}
+function paymentUnallocated(p){return Math.max(0,num(p?.amount)-paymentAllocatedTotal(p));}
 function customerBalance(id){
  let invoiceDue=activeOnly(db.sales).filter(s=>s.customerId===id)
   .reduce((a,s)=>a+Math.max(0,num(s.total)-invoicePaid(s)),0);
  let independentPayments=activeOnly(db.payments)
   .filter(p=>p.customerId===id&&!p.invoiceId&&!p.saleId)
-  .reduce((a,p)=>a+num(p.amount),0);
+  .reduce((a,p)=>a+paymentUnallocated(p),0);
  return Math.max(0,invoiceDue+customerPriorDebtRemaining(id)-independentPayments);
 }
 function priorDebtOriginalTotal(){return activeOnly(db.priorDebts).reduce((a,d)=>a+num(d.amount),0);}
@@ -1657,7 +1661,11 @@ function completeSale(){
 
 /* INVOICES */
 function invoicePaid(s){
- return num(s.paid)+activeOnly(db.payments).filter(p=>p.invoiceId===s.id).reduce((a,p)=>a+num(p.amount),0);
+ return num(s.paid)+activeOnly(db.payments).reduce((a,p)=>{
+  if(p.invoiceId===s.id)return a+num(p.amount);
+  if(Array.isArray(p.allocations))return a+p.allocations.filter(x=>x.invoiceId===s.id).reduce((b,x)=>b+num(x.amount),0);
+  return a;
+ },0);
 }
 
 /* CUSTOMER PURCHASE QUANTITY REPORT */
@@ -2145,6 +2153,35 @@ function getReceiptNo(p){
  return receiptPrefix()+String(numVal).padStart(5,'0');
 }
 
+function calculateReceiptAllocations(p){
+ let sales=activeOnly(db.sales)
+  .filter(s=>s.customerId===p.customerId&&(Number(s.createdAt)||0)<=(Number(p.createdAt)||Infinity))
+  .sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0)||String(b.date).localeCompare(String(a.date))||String(b.id).localeCompare(String(a.id)));
+ let due=new Map(sales.map(s=>[s.id,Math.max(0,num(s.total)-num(s.paid)-activeOnly(db.payments)
+  .filter(x=>x.id!==p.id&&x.invoiceId===s.id)
+  .reduce((a,x)=>a+num(x.amount),0))]));
+ let previous=activeOnly(db.payments).filter(x=>x.id!==p.id&&x.customerId===p.customerId&&!x.invoiceId&&!x.saleId&&
+  ((Number(x.createdAt)||0)<(Number(p.createdAt)||0)||((Number(x.createdAt)||0)===(Number(p.createdAt)||0)&&String(x.id)<String(p.id))))
+  .sort((a,b)=>(Number(a.createdAt)||0)-(Number(b.createdAt)||0)||String(a.id).localeCompare(String(b.id)));
+ const apply=(amount,stored)=>{
+  let left=num(amount);
+  if(Array.isArray(stored)){
+   stored.forEach(x=>{let n=Math.min(num(x.amount),due.get(x.invoiceId)||0);due.set(x.invoiceId,Math.max(0,(due.get(x.invoiceId)||0)-n));left=Math.max(0,left-n);});
+  }else{
+   for(const s of sales){let n=Math.min(due.get(s.id)||0,left);due.set(s.id,Math.max(0,(due.get(s.id)||0)-n));left=Math.max(0,left-n);if(!left)break;}
+  }
+  return left;
+ };
+ previous.forEach(x=>apply(x.amount,x.allocations));
+ let left=num(p.amount),allocations=[];
+ for(const s of sales){
+  let n=Math.min(due.get(s.id)||0,left);
+  if(n){allocations.push({invoiceId:s.id,invoiceNo:s.invoiceNo,amount:n});due.set(s.id,Math.max(0,(due.get(s.id)||0)-n));left=Math.max(0,left-n);}
+  if(!left)break;
+ }
+ return {allocations,unallocated:left};
+}
+
 function computeReceiptInvoiceDetails(p){
  let custSales=[...db.sales]
   .filter(s=>s.customerId===p.customerId&&(Number(s.createdAt)||0)<=(Number(p.createdAt)||Infinity))
@@ -2225,7 +2262,7 @@ function addCustomerPayment(){
  let receiptNo=recPrefix+String(nextRecNum).padStart(5,'0');
 
  let paymentId=uid();
- db.payments.push({
+ let payment={
   id:paymentId,
   receiptNo,
   customerId:id,
@@ -2237,7 +2274,9 @@ function addCustomerPayment(){
   createdBy:db.settings.user_name||'کاربر',
   createdAt:Date.now(),
   updatedAt:Date.now()
- });
+ };
+ payment.allocations=calculateReceiptAllocations(payment).allocations;
+ db.payments.push(payment);
  db.settings.next_receipt_number=nextRecNum+1;
 
  save();
