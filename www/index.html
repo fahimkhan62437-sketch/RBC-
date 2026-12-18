@@ -779,7 +779,7 @@ function showPage(id,btn){
  if(id==='profitAccuracy')renderProfitAccuracy();
  if(id==='expenses'){if(!$('eDate').value)$('eDate').value=today();renderExpenses();}
  if(id==='reports'){
-  if(!$('rFrom').value)$('rFrom').value=today().slice(0,8)+'01';
+  if(!$('rFrom').value)$('rFrom').value='';
   if(!$('rTo').value)$('rTo').value=today();
   renderReports();
  }
@@ -2738,13 +2738,18 @@ function exportProfitAccuracyImage(){
 
 /* REPORTS */
 function rangeFilter(items,from,to,field){
- return (Array.isArray(items)?items:[]).filter(x=>(!from||String(x?.[field]||'')>=from)&&(!to||String(x?.[field]||'')<=to));
+ return (Array.isArray(items)?items:[]).filter(x=>{
+  const raw=x?.[field]||x?.createdAt||'';
+  const value=raw instanceof Date?raw.toISOString().slice(0,10):String(raw).slice(0,10);
+  return (!from||value>=from)&&(!to||value<=to);
+ });
 }
 
 function renderReports(){
  const reportEl=$('reportResult'); if(!reportEl)return;
  let from=$('rFrom')?.value||'';
  let to=$('rTo')?.value||'';
+ if(from&&to&&from>to){const swap=from;from=to;to=swap;$('rFrom').value=from;$('rTo').value=to;}
  let sales=rangeFilter(activeOnly(db.sales||[]),from,to,'date');
  let expenses=rangeFilter(activeOnly(db.expenses||[]),from,to,'date');
  let payments=rangeFilter(activeOnly(db.payments||[]),from,to,'date');
