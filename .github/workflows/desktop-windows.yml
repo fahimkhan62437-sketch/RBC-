@@ -35,13 +35,11 @@ jobs:
           node --check preload.js
 
       - name: Build Windows portable and installer
-        run: npm run build:win
+        run: npx electron-builder --win portable --x64
 
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
         with:
           name: rbc-company-windows
-          path: |
-            desktop-windows/dist/*.exe
-            desktop-windows/dist/*.yml
+          path: desktop-windows/dist/*.exe
           if-no-files-found: error
