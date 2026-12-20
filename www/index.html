@@ -509,8 +509,10 @@ function loadDB(){
  }catch(e){return initialDB();}
 }
 
-const NATIVE_DB_PATH='RBC Company/Data/rbc-company-db.json';
+const NATIVE_DB_PATH='rbc-company-db.json';
+const LEGACY_NATIVE_DB_PATH='RBC Company/Data/rbc-company-db.json';
 let nativeDBLoaded=false;
+let nativeSavePromise=Promise.resolve();
 function utf8ToBase64(text){
  const bytes=new TextEncoder().encode(text); let binary='';
  for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
@@ -520,20 +522,24 @@ function base64ToUtf8(value){
  const binary=atob(value); const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
  return new TextDecoder().decode(bytes);
 }
-async function persistNativeDB(){
- if(!isNativeApp())return;
- try{
-  const cap=window.Capacitor,P=cap&&cap.Plugins,dirs=cap?.FilesystemDirectory||{};
-  if(!P?.Filesystem?.writeFile)return;
-  await P.Filesystem.writeFile({path:NATIVE_DB_PATH,data:utf8ToBase64(JSON.stringify(db)),directory:dirs.Data||'DATA',recursive:true});
- }catch(e){console.warn('native database save failed',e);}
+function persistNativeDB(){
+ if(!isNativeApp())return nativeSavePromise;
+ const cap=window.Capacitor,P=cap&&cap.Plugins,dirs=cap?.FilesystemDirectory||{};
+ if(!P?.Filesystem?.writeFile)return nativeSavePromise;
+ const payload=utf8ToBase64(JSON.stringify(db));
+ nativeSavePromise=nativeSavePromise.catch(()=>{}).then(()=>P.Filesystem.writeFile({path:NATIVE_DB_PATH,data:payload,directory:dirs.Data||'DATA',recursive:true})).catch(e=>console.warn('native database save failed',e));
+ return nativeSavePromise;
 }
 async function loadNativeDB(){
  if(!isNativeApp())return false;
  try{
   const cap=window.Capacitor,P=cap&&cap.Plugins,dirs=cap?.FilesystemDirectory||{};
   if(!P?.Filesystem?.readFile)return false;
-  const result=await P.Filesystem.readFile({path:NATIVE_DB_PATH,directory:dirs.Data||'DATA'});
+  let result=null;
+  for(const path of [NATIVE_DB_PATH,LEGACY_NATIVE_DB_PATH]){
+   try{result=await P.Filesystem.readFile({path,directory:dirs.Data||'DATA'});if(result?.data)break;}catch(e){}
+  }
+  if(!result?.data)return false;
   const d=JSON.parse(base64ToUtf8(result.data));
   if(!d||typeof d!=='object')return false;
   const b=initialDB();
@@ -643,7 +649,7 @@ function save(autoSync=true){
  let localSaved=true;
  try{localStorage.setItem(KEY,JSON.stringify(db));}
  catch(e){localSaved=false;}
- persistNativeDB();
+ nativeSavePromise=persistNativeDB();
  if(!localSaved&&!isNativeApp()){
   alert('ذخیره‌سازی انجام نشد؛ عکس مشتری بسیار بزرگ است. لطفاً عکس را دوباره انتخاب کنید.');
   return false;
@@ -2982,7 +2988,7 @@ function loadSettings(){
  applyRolePermissionsUI();
 }
 
-function saveSettings(){
+async function saveSettings(){
  if(!requireAdmin('فقط مدیر می‌تواند تنظیمات شرکت را تغییر دهد.'))return;
  let company=$('sCompany').value.trim();
  let phone=$('sPhone').value.trim();
@@ -3016,11 +3022,12 @@ function saveSettings(){
  applyMenuOrder();
 
  save();
+ await nativeSavePromise;
  renderAll();
  alert('تنظیمات شرکت با موفقیت ذخیره شد.');
 }
 
-function saveTeamSyncConfig(){
+async function saveTeamSyncConfig(){
  let prevRole=db.settings.role||'admin';
  let newRole=$('sDeviceRole').value;
  if(prevRole==='staff' && newRole==='admin'){
@@ -3035,6 +3042,7 @@ function saveTeamSyncConfig(){
   db.settings.team_code=$('sTeamCode').value.trim()||'RBC-TEAM-10';
  }
  save(false);
+ await nativeSavePromise;
  alert('تنظیمات همگام‌سازی ذخیره شد.');
 }
 
@@ -3303,6 +3311,10 @@ window.addEventListener('DOMContentLoaded',async()=>{
  applyRolePermissionsUI();
  seedBundledImport();
 });
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='hidden')persistNativeDB();
+});
+window.addEventListener('pagehide',()=>persistNativeDB());
 </script>
 </body>
 </html>
