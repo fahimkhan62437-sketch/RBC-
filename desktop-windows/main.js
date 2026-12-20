@@ -1,5 +1,10 @@
-const { app, BrowserWindow, Menu, session } = require('electron');
+const { app, BrowserWindow, Menu, session, ipcMain } = require('electron');
 const path = require('path');
+const fs = require('fs');
+
+const appDataPath = path.join(app.getPath('appData'), 'RBC Company Offline');
+app.setPath('userData', appDataPath);
+const databaseFile = path.join(appDataPath, 'rbc-company-db.json');
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -14,6 +19,7 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: false,
+      preload: path.join(__dirname, 'preload.js'),
       spellcheck: false
     }
   });
@@ -22,8 +28,28 @@ function createWindow() {
   win.loadFile(path.join(__dirname, 'www', 'index.html'));
 }
 
+ipcMain.handle('rbc-storage-load', async () => {
+  try {
+    return { ok: true, data: await fs.promises.readFile(databaseFile, 'utf8') };
+  } catch (error) {
+    if (error.code === 'ENOENT') return { ok: true, data: null };
+    return { ok: false, error: error.message };
+  }
+});
+
+ipcMain.handle('rbc-storage-save', async (_event, data) => {
+  try {
+    await fs.promises.mkdir(appDataPath, { recursive: true });
+    const tempFile = `${databaseFile}.tmp`;
+    await fs.promises.writeFile(tempFile, String(data), 'utf8');
+    await fs.promises.rename(tempFile, databaseFile);
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error.message };
+  }
+});
+
 app.whenReady().then(() => {
-  app.setPath('userData', path.join(app.getPath('appData'), 'RBC Company Offline'));
   session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     {

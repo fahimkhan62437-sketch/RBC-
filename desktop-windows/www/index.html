@@ -509,6 +509,33 @@ function loadDB(){
  }catch(e){return initialDB();}
 }
 
+let desktopDBLoaded=false;
+async function loadDesktopDB(){
+ if(!window.rbcDesktopStorage?.load)return false;
+ try{
+  const result=await window.rbcDesktopStorage.load();
+  if(!result?.ok||!result.data)return false;
+  const d=JSON.parse(result.data),b=initialDB();
+  if(!d||typeof d!=='object')return false;
+  db=normalizeLegacyRecords({...b,...d,
+   customers:Array.isArray(d.customers)?d.customers:[],products:Array.isArray(d.products)?d.products:[],
+   sales:Array.isArray(d.sales)?d.sales:[],payments:Array.isArray(d.payments)?d.payments:[],
+   expenses:Array.isArray(d.expenses)?d.expenses:[],priorDebts:Array.isArray(d.priorDebts)?d.priorDebts:[],
+   materials:Array.isArray(d.materials)?d.materials:[],financeVars:{...b.financeVars,...(d.financeVars||{})},
+   settings:{...b.settings,...(d.settings||{})}
+  });
+  desktopDBLoaded=true;
+  return true;
+ }catch(e){console.warn('desktop database load failed',e);return false;}
+}
+async function persistDesktopDB(){
+ if(!window.rbcDesktopStorage?.save)return;
+ try{
+  const result=await window.rbcDesktopStorage.save(JSON.stringify(db));
+  if(!result?.ok)console.warn('desktop database save failed',result?.error||'unknown error');
+ }catch(e){console.warn('desktop database save failed',e);}
+}
+
 let db=loadDB();
 let cart=[];
 let currentInvoiceId=null;
@@ -602,6 +629,7 @@ function applyRolePermissionsUI(){
 function save(autoSync=true){
  try{localStorage.setItem(KEY,JSON.stringify(db));}
  catch(e){alert('ذخیره‌سازی انجام نشد؛ عکس مشتری بسیار بزرگ است. لطفاً عکس را دوباره انتخاب کنید.');return false;}
+ persistDesktopDB();
  updateHeaderBranding();
  applyRolePermissionsUI();
  if(autoSync && navigator.onLine && db.settings.sync_url){
@@ -3225,6 +3253,7 @@ function importMigrationJson(){
 
 async function seedBundledImport(){
  try{
+  if(desktopDBLoaded)return;
   const source='24.xlsx / full replacement / RBC-F-RBC-S / 2026-12-16';
   const seeded=(db.migrationMeta?.bundledSeedSources||[]);
   if(seeded.includes(source))return;
@@ -3246,7 +3275,8 @@ async function seedBundledImport(){
 }
 
 
-window.addEventListener('DOMContentLoaded',()=>{
+window.addEventListener('DOMContentLoaded',async()=>{
+ await loadDesktopDB();
  updateHeaderBranding();
  refreshConnectionState();
  refreshSelectors();
