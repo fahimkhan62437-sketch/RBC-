@@ -2183,14 +2183,14 @@ function getReceiptNo(p){
 
 function calculateReceiptAllocations(p){
  let sales=activeOnly(db.sales)
-  .filter(s=>s.customerId===p.customerId&&(Number(s.createdAt)||0)<=(Number(p.createdAt)||Infinity))
-  .sort((a,b)=>(Number(a.createdAt)||0)-(Number(b.createdAt)||0)||String(a.date).localeCompare(String(b.date))||String(a.id).localeCompare(String(b.id)));
+  .filter(s=>s.customerId===p.customerId&&(!p.date||!s.date||String(s.date)<=String(p.date)))
+  .sort((a,b)=>String(a.date||'9999-99-99').localeCompare(String(b.date||'9999-99-99'))||(Number(a.createdAt)||0)-(Number(b.createdAt)||0)||String(a.id).localeCompare(String(b.id)));
  let due=new Map(sales.map(s=>[s.id,Math.max(0,num(s.total)-num(s.paid)-activeOnly(db.payments)
   .filter(x=>x.id!==p.id&&x.invoiceId===s.id)
   .reduce((a,x)=>a+num(x.amount),0))]));
  let previous=activeOnly(db.payments).filter(x=>x.id!==p.id&&x.customerId===p.customerId&&!x.invoiceId&&!x.saleId&&
-  ((Number(x.createdAt)||0)<(Number(p.createdAt)||0)||((Number(x.createdAt)||0)===(Number(p.createdAt)||0)&&String(x.id)<String(p.id))))
-  .sort((a,b)=>(Number(a.createdAt)||0)-(Number(b.createdAt)||0)||String(a.id).localeCompare(String(b.id)));
+  (!p.date||!x.date||String(x.date)<=String(p.date)))
+  .sort((a,b)=>String(a.date||'9999-99-99').localeCompare(String(b.date||'9999-99-99'))||(Number(a.createdAt)||0)-(Number(b.createdAt)||0)||String(a.id).localeCompare(String(b.id)));
  const apply=(amount,stored)=>{
   let left=num(amount);
   if(Array.isArray(stored)){
@@ -2212,8 +2212,8 @@ function calculateReceiptAllocations(p){
 
 function computeReceiptInvoiceDetails(p){
  let custSales=[...db.sales]
-  .filter(s=>s.customerId===p.customerId&&(Number(s.createdAt)||0)<=(Number(p.createdAt)||Infinity))
-  .sort((a,b)=>(Number(a.createdAt)||0)-(Number(b.createdAt)||0)||String(a.date).localeCompare(String(b.date))||String(a.id).localeCompare(String(b.id)));
+  .filter(s=>s.customerId===p.customerId&&(!p.date||!s.date||String(s.date)<=String(p.date)))
+  .sort((a,b)=>String(a.date||'9999-99-99').localeCompare(String(b.date||'9999-99-99'))||(Number(a.createdAt)||0)-(Number(b.createdAt)||0)||String(a.id).localeCompare(String(b.id)));
 
  let priorPayments=db.payments.filter(x=>
   x.customerId===p.customerId&&
