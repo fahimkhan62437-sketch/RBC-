@@ -2207,14 +2207,14 @@ function getReceiptNo(p){
 
 function calculateReceiptAllocations(p){
  let sales=activeOnly(db.sales)
-  .filter(s=>s.customerId===p.customerId&&(Number(s.createdAt)||0)<=(Number(p.createdAt)||Infinity))
-  .sort((a,b)=>(Number(a.createdAt)||0)-(Number(b.createdAt)||0)||String(a.date).localeCompare(String(b.date))||String(a.id).localeCompare(String(b.id)));
+  .filter(s=>s.customerId===p.customerId&&(!p.date||!s.date||String(s.date)<=String(p.date)))
+  .sort((a,b)=>String(a.date||'9999-99-99').localeCompare(String(b.date||'9999-99-99'))||(Number(a.createdAt)||0)-(Number(b.createdAt)||0)||String(a.id).localeCompare(String(b.id)));
  let due=new Map(sales.map(s=>[s.id,Math.max(0,num(s.total)-num(s.paid)-activeOnly(db.payments)
   .filter(x=>x.id!==p.id&&x.invoiceId===s.id)
   .reduce((a,x)=>a+num(x.amount),0))]));
  let previous=activeOnly(db.payments).filter(x=>x.id!==p.id&&x.customerId===p.customerId&&!x.invoiceId&&!x.saleId&&
-  ((Number(x.createdAt)||0)<(Number(p.createdAt)||0)||((Number(x.createdAt)||0)===(Number(p.createdAt)||0)&&String(x.id)<String(p.id))))
-  .sort((a,b)=>(Number(a.createdAt)||0)-(Number(b.createdAt)||0)||String(a.id).localeCompare(String(b.id)));
+  (!p.date||!x.date||String(x.date)<=String(p.date)))
+  .sort((a,b)=>String(a.date||'9999-99-99').localeCompare(String(b.date||'9999-99-99'))||(Number(a.createdAt)||0)-(Number(b.createdAt)||0)||String(a.id).localeCompare(String(b.id)));
  const apply=(amount,stored)=>{
   let left=num(amount);
   if(Array.isArray(stored)){
@@ -2236,8 +2236,8 @@ function calculateReceiptAllocations(p){
 
 function computeReceiptInvoiceDetails(p){
  let custSales=[...db.sales]
-  .filter(s=>s.customerId===p.customerId&&(Number(s.createdAt)||0)<=(Number(p.createdAt)||Infinity))
-  .sort((a,b)=>(Number(a.createdAt)||0)-(Number(b.createdAt)||0)||String(a.date).localeCompare(String(b.date))||String(a.id).localeCompare(String(b.id)));
+  .filter(s=>s.customerId===p.customerId&&(!p.date||!s.date||String(s.date)<=String(p.date)))
+  .sort((a,b)=>String(a.date||'9999-99-99').localeCompare(String(b.date||'9999-99-99'))||(Number(a.createdAt)||0)-(Number(b.createdAt)||0)||String(a.id).localeCompare(String(b.id)));
 
  let priorPayments=db.payments.filter(x=>
   x.customerId===p.customerId&&
@@ -3153,18 +3153,18 @@ async function downloadBackup(){
   if(isNativeApp()&&P&&P.Filesystem){
    const b64=await blobToBase64(blob);
    const dirs=cap.FilesystemDirectory||{};
-   let result=null,lastErr=null;
+   let result=null,lastErr=null,chosen=null;
    for(const candidate of [
     {directory:dirs.Documents||'DOCUMENTS',path:'RBC Company/Backups/'+filename},
     {directory:dirs.Data||'DATA',path:'RBC Company/Backups/'+filename},
     {directory:dirs.Cache||'CACHE',path:filename}
    ]){
-    try{result=await P.Filesystem.writeFile({path:candidate.path,data:b64,directory:candidate.directory,recursive:true});break;}catch(e){lastErr=e;}
+    try{result=await P.Filesystem.writeFile({path:candidate.path,data:b64,directory:candidate.directory,recursive:true});chosen=candidate;break;}catch(e){lastErr=e;}
    }
    if(!result)throw lastErr||new Error('ذخیره فایل در دستگاه ناموفق بود');
    if(P.Share){
     let uri=result.uri;
-    if(!uri&&P.Filesystem.getUri){const u=await P.Filesystem.getUri({path:'RBC Company/Backups/'+filename,directory:dirs.Documents||'DOCUMENTS'});uri=u.uri;}
+    if(!uri&&P.Filesystem.getUri&&chosen){const u=await P.Filesystem.getUri({path:chosen.path,directory:chosen.directory});uri=u.uri;}
     if(uri)await P.Share.share({title:'پشتیبان RBC',text:'فایل پشتیبان اطلاعات RBC',url:uri,files:[uri],dialogTitle:'اشتراک‌گذاری پشتیبان'});
    }
    alert('پشتیبان با موفقیت در دستگاه ذخیره شد: '+filename);
