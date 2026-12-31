@@ -2427,7 +2427,7 @@ function addCustomerPayment(){
 	 const C=(x,y,value,o={})=>T(x,y,value,{...o,dir:'rtl',anchor:'middle'});
 	 const short=(value,max)=>{let a=Array.from(String(value??''));return a.length>max?a.slice(0,max-1).join('')+'…':a.join('');};
 	 const rows=receiptLineItems(p),rowCount=Math.max(4,rows.length),tableTop=510,headerH=48,rowH=46;
-	 const tableEnd=tableTop+headerH+rowCount*rowH,wordsY=tableEnd+20,totalY=wordsY+92,footerY=totalY+110,H=footerY+70;
+	 const tableEnd=tableTop+headerH+rowCount*rowH,wordsY=tableEnd+20,totalY=wordsY+92,footerY=totalY+166,H=footerY+70;
 	 const previous=Number.isFinite(Number(p.previousBalance))?num(p.previousBalance):num(p.newBalance)+num(p.amount);
 	 const balance=Number.isFinite(Number(p.newBalance))?num(p.newBalance):Math.max(0,previous-num(p.amount));
 	 const method=String(p.method||'');
@@ -2458,11 +2458,11 @@ function addCustomerPayment(){
 	  out+=`<rect x="${x}" y="389" width="20" height="20" rx="3" fill="#fff" stroke="#47789d" stroke-width="2"/>`;
 	  if(method===key)out+=`<path d="M${x+4} 399 l5 5 l9 -11" fill="none" stroke="${blue}" stroke-width="3"/>`;
 	  out+=T(x-8,405,label,{size:16});
-	 });
-	 if(!method)out+=T(1510,438,'روش پرداخت ثبت نشده | توضیحات: '+short(p.note||'—',34),{size:16,color:'#64748b'});
-	 else out+=T(1510,438,'توضیحات: '+short(p.note||'—',47),{size:18});
-	 out+=T(1510,472,'مانده قبل: '+fmt(previous)+' افغانی  |  باقی‌مانده: '+fmt(balance)+' افغانی',{size:16,color:'#456783'});
-	 const edges=[60,440,820,1260,1540],centers=[1400,1040,630,250];
+	  });
+	  if(!method)out+=T(1510,438,'روش پرداخت ثبت نشده | توضیحات: '+short(p.note||'—',34),{size:16,color:'#64748b'});
+	  else out+=T(1510,438,'توضیحات: '+short(p.note||'—',47),{size:18});
+	  out+=T(1510,472,'مانده حساب پیش از این پرداخت: '+fmt(previous)+' افغانی',{size:18,bold:true,color:'#456783'});
+	  const edges=[60,440,820,1260,1540],centers=[1400,1040,630,250];
 	 out+=`<rect x="60" y="${tableTop}" width="1480" height="${headerH}" rx="8" fill="${blue}"/>`;
 	 ['ردیف','شرح کالا / خدمات','مبلغ (افغانی)','ملاحظات'].forEach((label,index)=>out+=C(centers[index],tableTop+32,label,{size:19,bold:true,color:'#fff'}));
 	 for(let index=0;index<rowCount;index++){
@@ -2479,18 +2479,20 @@ function addCustomerPayment(){
 	  }
 	 }
 	 out+=`<rect x="60" y="${tableTop}" width="1480" height="${headerH+rowCount*rowH}" rx="8" fill="none" stroke="#7da8c6" stroke-width="2"/>`;
-	 out+=`<rect x="60" y="${wordsY}" width="1480" height="76" rx="10" fill="#f8fbfd" stroke="#7da8c6" stroke-width="2"/>`;
-	 out+=T(1510,wordsY+27,'مبلغ به حروف:',{size:19,bold:true});
-	 out+=T(1510,wordsY+57,amountInWordsAFN(p.amount),{size:23,color:'#173c68'});
-	 out+=`<rect x="60" y="${totalY}" width="690" height="82" rx="12" fill="${blue}"/><circle cx="112" cy="${totalY+41}" r="25" fill="#fff"/>`;
-	 out+=C(112,totalY+49,'؋',{size:30,bold:true,color:blue});
-	 out+=T(720,totalY+34,'مبلغ کل دریافتی:',{size:20,bold:true,color:'#fff'});
-	 out+=L(150,totalY+66,fmt(p.amount)+' افغانی',{size:25,bold:true,color:'#fff'});
-	 out+=`<circle cx="800" cy="${totalY+39}" r="38" fill="#fff" stroke="${blue}" stroke-width="3"/><image href="${BRAND_LOGO}" x="772" y="${totalY+11}" width="56" height="56" preserveAspectRatio="xMidYMid meet"/>`;
-	 out+=`<line x1="930" y1="${totalY+48}" x2="1125" y2="${totalY+48}" stroke="#456783" stroke-width="2"/><line x1="1260" y1="${totalY+48}" x2="1510" y2="${totalY+48}" stroke="#456783" stroke-width="2"/>`;
-	 out+=C(1027,totalY+72,'امضای کارمند شرکت',{size:17,bold:true});
-	 out+=C(1385,totalY+72,'امضای مشتری',{size:17,bold:true});
-	 out+=`<rect x="0" y="${footerY}" width="1600" height="70" fill="${blue}"/>`;
+	  out+=`<rect x="60" y="${wordsY}" width="1480" height="76" rx="10" fill="#f8fbfd" stroke="#7da8c6" stroke-width="2"/>`;
+	  out+=T(1510,wordsY+27,'مبلغ به حروف:',{size:19,bold:true});
+	  out+=T(1510,wordsY+57,amountInWordsAFN(p.amount),{size:23,color:'#173c68'});
+	  out+=`<rect x="60" y="${totalY}" width="690" height="88" rx="12" fill="${blue}"/><circle cx="112" cy="${totalY+44}" r="25" fill="#fff"/>`;
+	  out+=C(112,totalY+49,'؋',{size:30,bold:true,color:blue});
+	  out+=T(720,totalY+34,'مبلغ کل دریافتی:',{size:20,bold:true,color:'#fff'});
+	  out+=L(150,totalY+68,fmt(p.amount)+' افغانی',{size:25,bold:true,color:'#fff'});
+	  out+=`<rect x="780" y="${totalY}" width="760" height="88" rx="12" fill="#fff4f2" stroke="#d64747" stroke-width="3"/>`;
+	  out+=T(1505,totalY+33,'مبلغ باقی‌مانده پس از پرداخت',{size:22,bold:true,color:'#a51d1d'});
+	  out+=L(820,totalY+69,fmt(balance)+' افغانی',{size:31,bold:true,color:'#a51d1d'});
+	  out+=`<line x1="930" y1="${totalY+126}" x2="1125" y2="${totalY+126}" stroke="#456783" stroke-width="2"/><line x1="1260" y1="${totalY+126}" x2="1510" y2="${totalY+126}" stroke="#456783" stroke-width="2"/>`;
+	  out+=C(1027,totalY+151,'امضای کارمند شرکت',{size:17,bold:true});
+	  out+=C(1385,totalY+151,'امضای مشتری',{size:17,bold:true});
+	  out+=`<rect x="0" y="${footerY}" width="1600" height="70" fill="${blue}"/>`;
 	 out+=C(800,footerY+29,'با هم برای آینده بهتر',{size:22,bold:true,color:'#fff'});
 	 out+=T(800,footerY+55,'RBC COMPANY  |  '+(st.company_phone||'0702055715')+'  |  '+(st.company_email||'rbc.company@gmail.com'),{size:16,color:'#d8edff',dir:'ltr',anchor:'middle'});
 	 const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="${H}" viewBox="0 0 1600 ${H}">${out}</svg>`;
