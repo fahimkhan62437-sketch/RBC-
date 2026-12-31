@@ -3044,7 +3044,7 @@ async function saveSettings(){
  renderMenuOrderEditor();
  applyMenuOrder();
 
- save();
+ if(!save())return;
  await nativeSavePromise;
  renderAll();
  alert('تنظیمات شرکت با موفقیت ذخیره شد.');
