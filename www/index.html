@@ -382,8 +382,8 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 <label>شماره بعدی فاکتور</label><input id="sNext" type="number" min="1">
 <label>پیشوند رسید</label><input id="sRecPrefix">
 <label>شماره بعدی رسید</label><input id="sRecNext" type="number" min="1">
-<h3>ترتیب منوهای برنامه</h3>
-<div class="notice">با دکمه‌های بالا و پایین، ترتیب نمایش منوهایی مانند داشبورد، مشتریان و فاکتورها را تعیین کنید.</div>
+<h3>ترتیب دکمه‌های نوار بالای برنامه</h3>
+<div class="notice">ترتیب فعلی از راست به چپ نمایش داده می‌شود. با دکمه‌های «بالا» و «پایین» جای هر بخش را تغییر دهید و سپس «ذخیره تنظیمات» را بزنید؛ ترتیب پس از بازکردن دوبارهٔ برنامه نیز حفظ می‌شود.</div>
 <div id="menuOrderEditor"></div>
 <button id="saveSettingsBtn" class="btn green" onclick="saveSettings()">ذخیره تنظیمات</button>
 </div>
@@ -935,7 +935,7 @@ function applyMenuOrder(){
 function renderMenuOrderEditor(){
  const el=$('menuOrderEditor'); if(!el)return;
  const order=normalizedMenuOrder(db.settings.menu_order);
- el.innerHTML=order.map((key,i)=>'<div class="card menu-order-row"><strong>'+esc(menuLabels[key])+'</strong><span><button type="button" class="btn small gray" '+(i===0?'disabled':'')+' onclick="moveMenuOrder('+i+',-1)">بالا</button> <button type="button" class="btn small gray" '+(i===order.length-1?'disabled':'')+' onclick="moveMenuOrder('+i+',1)">پایین</button></span></div>').join('');
+ el.innerHTML=order.map((key,i)=>'<div class="card menu-order-row"><strong>'+esc(menuLabels[key])+'</strong><small class="muted">جایگاه '+String(i+1).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)])+'</small><span><button type="button" class="btn small gray" '+(i===0?'disabled':'')+' onclick="moveMenuOrder('+i+',-1)">بالا</button> <button type="button" class="btn small gray" '+(i===order.length-1?'disabled':'')+' onclick="moveMenuOrder('+i+',1)">پایین</button></span></div>').join('');
 }
 function moveMenuOrder(index,direction){
  const order=normalizedMenuOrder(db.settings.menu_order),target=index+direction;
@@ -3326,6 +3326,7 @@ async function seedBundledImport(){
 
 window.addEventListener('DOMContentLoaded',async()=>{
  await loadNativeDB();
+ applyMenuOrder();
  updateHeaderBranding();
  refreshConnectionState();
  refreshSelectors();
