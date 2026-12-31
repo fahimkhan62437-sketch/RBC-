@@ -1844,11 +1844,12 @@ function renderInvoices(){
 function buildInvoiceSvg(d){
  const fmt=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(Number(n)||0);
  const xml=s=>String(s??'').replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','\"':'&quot;'}[c]));
- const i=d.invoice, st=d.settings, currency=st.currency||'AFN';
- const paid=d.payments.reduce((a,p)=>a+Number(p.amount||0),0);
- const balance=Math.max(0,Number(i.total)-paid);
- const previousBalance=Number(i.previous_balance)||0;
- const mc=document.createElement('canvas').getContext('2d');
+	 const i=d.invoice, st=d.settings, currency=st.currency||'AFN';
+	 const paid=d.payments.reduce((a,p)=>a+Number(p.amount||0),0);
+	 const balance=Math.max(0,Number(i.total)-paid);
+	 const previousBalance=Number(i.previous_balance)||0;
+	 const finalBalance=Number.isFinite(Number(i.account_balance))?Math.max(0,Number(i.account_balance)):Math.max(0,previousBalance+balance);
+	 const mc=document.createElement('canvas').getContext('2d');
  mc.font='24px Tahoma, Arial, sans-serif';
  const wrap=(txt,maxW)=>{
   const out=[];let cur='';
@@ -1916,22 +1917,28 @@ function buildInvoiceSvg(d){
  }
 	 out+=`<rect x="60" y="${tableTop}" width="1120" height="${headerH+rowCount*rowH}" rx="8" fill="none" stroke="#7da8c6" stroke-width="2"/>`;
 	 // Totals on the left, customer notes on the right.
-	 const panelTop=y+30, panelH=238;
+	 const panelTop=y+30, panelH=250;
 	 out+=`<rect x="60" y="${panelTop}" width="540" height="${panelH}" rx="10" fill="#eef6fb" stroke="#9abbd1" stroke-width="2"/>`;
 	 out+=`<rect x="620" y="${panelTop}" width="560" height="${panelH}" rx="10" fill="#f8fbfd" stroke="#7da8c6" stroke-width="2"/>`;
-	 const totals=[['مجموع',i.subtotal],['تخفیف',i.discount],['قابل پرداخت',i.total,'bold'],['پرداخت‌شده',paid],['باقی بل فروش',balance],['باقی‌مانده قبلی',previousBalance]];
+	 const totals=[['مجموع',i.subtotal],['تخفیف',i.discount],['قابل پرداخت',i.total,'bold'],['پرداخت‌شده',paid],['باقی بل جاری',balance],['مانده حساب قبلی',previousBalance],['مانده نهایی حساب',finalBalance,'final']];
 	 totals.forEach((r,k)=>{
-	  const yy=panelTop+38+k*33;
-	  if(r[2])out+=`<rect x="62" y="${yy-25}" width="536" height="34" fill="${BLUE}"/>`;
-	  out+=R(570,yy,r[0]+':',{s:r[2]?21:19,b:!!r[2],c:r[2]?'#fff':'#244c73'});
-	  out+=L(82,yy,fmt(r[1])+' '+currency,{s:r[2]?21:19,b:!!r[2],c:r[2]?'#fff':'#244c73'});
+	  const yy=panelTop+32+k*30,isFinal=r[2]==='final',isBold=r[2]==='bold';
+	  if(isBold)out+=`<rect x="62" y="${yy-24}" width="536" height="32" fill="${BLUE}"/>`;
+	  if(isFinal)out+=`<rect x="62" y="${yy-24}" width="536" height="32" rx="5" fill="#fce5e5" stroke="#d64747" stroke-width="2"/>`;
+	  const color=isBold?'#fff':isFinal?'#a51d1d':'#244c73';
+	  out+=R(570,yy,r[0]+':',{s:isBold||isFinal?20:18,b:isBold||isFinal,c:color});
+	  out+=L(82,yy,fmt(r[1])+' '+currency,{s:isBold||isFinal?20:18,b:isBold||isFinal,c:color});
 	 });
 	 out+=R(1150,panelTop+38,'ملاحظات:',{s:22,b:1});
- const noteLines=wrap(d.invoice.note||' ',470).slice(0,5);
- noteLines.forEach((line,k)=>out+=R(1150,panelTop+76+k*30,line||'..................................................................',{s:18,c:'#456783'}));
- for(let k=1;k<5;k++)out+=`<line x1="650" y1="${panelTop+82+k*30}" x2="1150" y2="${panelTop+82+k*30}" stroke="#d4e2ec" stroke-dasharray="3 5"/>`;
- // Signature lines and footer contact strip.
- const signTop=panelTop+panelH+34;
+	 const noteLines=wrap(d.invoice.note||' ',470).slice(0,5);
+	 noteLines.forEach((line,k)=>out+=R(1150,panelTop+76+k*30,line||'..................................................................',{s:18,c:'#456783'}));
+	 for(let k=1;k<5;k++)out+=`<line x1="650" y1="${panelTop+82+k*30}" x2="1150" y2="${panelTop+82+k*30}" stroke="#d4e2ec" stroke-dasharray="3 5"/>`;
+	 const wordsTop=panelTop+panelH+18,wordsH=92,balanceWords=wrap(amountInWordsAFN(finalBalance),1040).slice(0,2);
+	 out+=`<rect x="60" y="${wordsTop}" width="1120" height="${wordsH}" rx="10" fill="#fff4f2" stroke="#d64747" stroke-width="3"/>`;
+	 out+=R(1150,wordsTop+29,'ماندهٔ نهایی حساب به حروف:',{s:21,b:1,c:'#a51d1d'});
+	 balanceWords.forEach((line,k)=>out+=R(1150,wordsTop+62+k*24,line,{s:23,b:1,c:'#8f1b1b'}));
+	 // Signature lines and footer contact strip.
+	 const signTop=wordsTop+wordsH+20;
  out+=`<line x1="720" y1="${signTop+48}" x2="1150" y2="${signTop+48}" stroke="#456783" stroke-width="2"/>`;
  out+=`<line x1="90" y1="${signTop+48}" x2="520" y2="${signTop+48}" stroke="#456783" stroke-width="2"/>`;
  out+=C(935,signTop+78,'مهر و امضای شرکت',{s:20,b:1});
@@ -1953,7 +1960,7 @@ function invoiceData(s){
  let prevBalance=Number.isFinite(liveBalance)?Math.max(0,liveBalance-currentInvoiceDue):num(s.previousBalance);
  return {
   invoice:{invoice_no:s.invoiceNo,date:s.date,customer_name:c?.name||'',customer_phone:c?.phone||'',customer_address:c?.address||'',note:s.note||'',
-   subtotal:financial.subtotal,discount:financial.discount,total:financial.total,previous_balance:prevBalance},
+	   subtotal:financial.subtotal,discount:financial.discount,total:financial.total,previous_balance:prevBalance,account_balance:Math.max(0,liveBalance)},
   items:s.items.map(i=>{
    const product=db.products.find(p=>p.id===i.productId);
    return {product_name:saleItemName(i),category:product?.category||i.category||i.product_category||'',qty:i.qty,unit:i.unit||'عدد',price:i.price,line_total:i.qty*i.price};
