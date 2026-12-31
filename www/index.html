@@ -531,9 +531,9 @@ function base64ToUtf8(value){
 function persistNativeDB(){
  if(!isNativeApp())return nativeSavePromise;
  const cap=window.Capacitor,P=cap&&cap.Plugins,dirs=cap?.FilesystemDirectory||{};
- if(!P?.Filesystem?.writeFile)return nativeSavePromise;
+ if(!P?.Filesystem?.writeFile){nativeSavePromise=Promise.resolve(false);return nativeSavePromise;}
  const payload=utf8ToBase64(JSON.stringify(db));
- nativeSavePromise=nativeSavePromise.catch(()=>{}).then(()=>P.Filesystem.writeFile({path:NATIVE_DB_PATH,data:payload,directory:dirs.Data||'DATA',recursive:true})).catch(e=>console.warn('native database save failed',e));
+ nativeSavePromise=nativeSavePromise.catch(()=>false).then(()=>P.Filesystem.writeFile({path:NATIVE_DB_PATH,data:payload,directory:dirs.Data||'DATA',recursive:true})).then(()=>true).catch(e=>{console.warn('native database save failed',e);return false;});
  return nativeSavePromise;
 }
 async function loadNativeDB(){
@@ -3045,7 +3045,8 @@ async function saveSettings(){
  applyMenuOrder();
 
  if(!save())return;
- await nativeSavePromise;
+ const nativeSaved=await nativeSavePromise;
+ if(isNativeApp()&&nativeSaved!==true)return alert('ذخیره‌سازی تنظیمات در دستگاه ناموفق بود؛ فضای ذخیره‌سازی برنامه را بررسی کنید و دوباره تلاش نمایید.');
  renderAll();
  alert('تنظیمات شرکت با موفقیت ذخیره شد.');
 }
