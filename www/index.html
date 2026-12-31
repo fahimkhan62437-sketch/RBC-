@@ -44,6 +44,7 @@ th{background:#edf3f9;color:#173c68;white-space:nowrap}
 .profile-avatar{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:#eaf2fb;color:#123f91;font-weight:bold;font-size:32px;background-position:center;background-repeat:no-repeat;overflow:hidden;flex:0 0 auto}.profile-avatar img{width:100%;height:100%;display:block;object-fit:contain;border-radius:50%}
 .profile-title{display:flex;align-items:center;gap:12px}.profile-title h3{color:#fff;margin:0}.profile-title small{color:#dbeafe}
 .notice-item{border-right:4px solid #d77a16;background:#fff8e8;padding:10px;border-radius:8px;margin:7px 0}
+.notification-device{padding:12px;border:1px solid #d9e6f1;border-radius:10px;background:#f7fbff;margin:12px 0}.notification-device h4{margin:0 0 6px;color:#173c68}.notification-device p{margin:4px 0 10px;font-size:13px;color:#56677a}.notification-device-status{font-size:12px;margin-top:8px;color:#56677a}
 .status-online{color:#16834d}.status-offline{color:#b9770e}
 .product-picker{display:grid;gap:7px;margin:5px 0 12px}.product-choice{display:flex;align-items:center;gap:10px;width:100%;text-align:right;border:1px solid #d8e2ee;border-radius:14px;padding:9px 11px;background:linear-gradient(135deg,#f8fbff,#edf5ff);color:#173c68;box-shadow:0 1px 3px #173c6814}.product-choice:active{transform:scale(.99)}.product-choice.selected{border-color:#16834d;background:linear-gradient(135deg,#e8f8f0,#dff4ed)}.product-choice.out{border-color:#d7dce3;background:#f4f5f6;color:#68778a}.product-pill{width:18px;height:12px;border-radius:999px;background:#b8c7d8;flex:0 0 auto}.product-choice.selected .product-pill{background:#16834d;box-shadow:0 0 0 4px #16834d22}.product-choice.out .product-pill{background:#aab2bb}.product-choice strong{display:block;font-size:14px}.product-choice small{display:block;color:#68778a;margin-top:2px}.product-choice .product-price{margin-right:auto;color:#1b5b98;font-weight:bold;white-space:nowrap}
 .customer-picker{display:flex;gap:9px;overflow-x:auto;padding:5px 2px 12px}.customer-choice{display:flex;align-items:center;gap:7px;min-width:150px;border:1px solid #d8e2ee;border-radius:999px;padding:7px 10px;background:linear-gradient(135deg,#fff8ed,#eef7ff);color:#173c68;box-shadow:0 1px 3px #173c6814;text-align:right}.customer-choice:active{transform:scale(.98)}.customer-choice.selected{border-color:#16834d;background:linear-gradient(135deg,#e8f8f0,#dff4ed)}.customer-avatar{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#2f80ed;color:#fff;font-weight:bold;flex:0 0 auto;overflow:hidden}.customer-avatar img{width:100%;height:100%;display:block;object-fit:contain;border-radius:50%}.customer-choice:nth-child(3n) .customer-avatar{background-color:#9b51e0}.customer-choice:nth-child(3n+2) .customer-avatar{background-color:#f2994a}.customer-choice strong{display:block;white-space:nowrap}.customer-choice small{display:block;color:#68778a;font-size:11px;white-space:nowrap}
@@ -432,8 +433,8 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 
 <section id="notifications" class="page">
 <h3>اعلانات و یادآوری‌های روزانه</h3>
-<div class="notice">این بخش هر روز باقی‌ماندهٔ حساب و مقدار خرید مشتریان را نمایش می‌دهد. در حالت آفلاین نیز داده‌های ذخیره‌شدهٔ دستگاه قابل مشاهده است.</div>
-<div class="card"><div id="notificationStatus"></div><div id="notificationList"></div></div>
+<div class="notice">این بخش یادآوری‌های حساب را از اطلاعات ذخیره‌شدهٔ دستگاه می‌سازد و بدون اینترنت هم کار می‌کند. اعلان موبایل فقط روی همین گوشی نمایش داده می‌شود؛ با لمس آن، این صفحه باز می‌گردد.</div>
+<div class="card"><div id="notificationStatus"></div><div class="notification-device"><h4>اعلان روزانه روی موبایل شما</h4><p>در صورت فعال‌سازی و دادن مجوز اندروید، هر روز ساعت ۹:۰۰ صبح به وقت گوشی، تعداد مشتریان بدهکار و مجموع باقی‌مانده به شکل اعلان سیستمی نمایش داده می‌شود. اگر بدهی باقی نمانده باشد، اعلانی فرستاده نمی‌شود.</p><div class="actions"><button type="button" class="btn green" onclick="enableDeviceNotifications()">فعال‌کردن اعلان موبایل</button><button type="button" class="btn gray" onclick="disableDeviceNotifications()">خاموش‌کردن</button><button type="button" class="btn small" onclick="testDeviceNotification()">آزمایش اعلان</button></div><div id="deviceNotificationStatus" class="notification-device-status" role="status" aria-live="polite"></div></div><div id="notificationList"></div></div>
 </section>
 
 <section id="customerProfile" class="page">
@@ -1047,6 +1048,80 @@ function showCustomerProfile(id){
 function dailyCustomerNotifications(){
  return activeOnly(db.customers).map(c=>({c,balance:Math.max(0,customerBalance(c.id)),total:customerSales(c.id)})).filter(x=>x.balance>0||x.total>0).sort((a,b)=>b.balance-a.balance||b.total-a.total);
 }
+const DAILY_DEVICE_NOTIFICATION_ID=581901;
+const TEST_DEVICE_NOTIFICATION_ID=581902;
+const DEVICE_NOTIFICATION_PREF_KEY='rbcDailyDeviceNotificationsEnabled';
+function localNotificationPlugin(){return window.Capacitor?.Plugins?.LocalNotifications||null;}
+function deviceNotificationsEnabled(){try{return localStorage.getItem(DEVICE_NOTIFICATION_PREF_KEY)==='1';}catch(e){return false;}}
+function deviceNotificationSummary(){
+ const debtors=dailyCustomerNotifications().filter(x=>x.balance>0);
+ if(!debtors.length)return null;
+ const total=debtors.reduce((sum,x)=>sum+x.balance,0);
+ const count=debtors.length;
+ return {title:'یادآوری روزانه RBC',body:`${count} مشتری باقی‌ماندهٔ حساب دارند؛ مجموع باقی‌مانده: ${money(total)}.`,largeBody:`${count} مشتری حساب باقی‌مانده دارند. مجموع ماندهٔ حساب‌ها: ${money(total)}. برای دیدن جزئیات، این اعلان را لمس کنید.`,summaryText:'جزئیات در برنامهٔ RBC'};
+}
+async function refreshDeviceNotificationStatus(){
+ const target=$('deviceNotificationStatus');if(!target)return;
+ const plugin=localNotificationPlugin();
+ if(!plugin){target.textContent='اعلان سیستمی در پیش‌نمایش وب فعال نیست؛ از نسخهٔ نصب‌شدهٔ APK استفاده کنید.';return;}
+ try{
+  const permission=await plugin.checkPermissions();
+  if(permission.display!=='granted')target.textContent='مجوز اعلان اندروید داده نشده است. برای فعال‌سازی، دکمهٔ «فعال‌کردن اعلان موبایل» را بزنید.';
+  else if(deviceNotificationsEnabled())target.textContent='اعلان روزانه فعال است؛ هر روز ساعت ۹:۰۰ صبح، در صورت وجود بدهی، روی این گوشی نمایش داده می‌شود.';
+  else target.textContent='اعلان موبایل خاموش است؛ با فعال‌کردن آن، برنامه هر روز وضعیت حساب‌ها را یادآوری می‌کند.';
+ }catch(e){target.textContent='وضعیت مجوز اعلان موبایل قابل بررسی نیست.';}
+}
+async function synchronizeDailyDeviceNotification(){
+ const plugin=localNotificationPlugin();if(!plugin||!deviceNotificationsEnabled())return;
+ try{
+  const permission=await plugin.checkPermissions();
+  if(permission.display!=='granted'){refreshDeviceNotificationStatus();return;}
+  await plugin.cancel({notifications:[{id:DAILY_DEVICE_NOTIFICATION_ID}]});
+  const summary=deviceNotificationSummary();
+  if(!summary){refreshDeviceNotificationStatus();return;}
+  await plugin.schedule({notifications:[{id:DAILY_DEVICE_NOTIFICATION_ID,...summary,channelId:'default',schedule:{on:{hour:9,minute:0}}}]});
+  refreshDeviceNotificationStatus();
+ }catch(e){console.warn('Daily device notification scheduling failed',e);const target=$('deviceNotificationStatus');if(target)target.textContent='زمان‌بندی اعلان ناموفق شد؛ مجوز اعلان‌های برنامه را در تنظیمات اندروید بررسی کنید.';}
+}
+function queueDailyDeviceNotificationUpdate(){
+ if(!deviceNotificationsEnabled())return;
+ clearTimeout(queueDailyDeviceNotificationUpdate.timer);
+ queueDailyDeviceNotificationUpdate.timer=setTimeout(()=>synchronizeDailyDeviceNotification(),700);
+}
+async function enableDeviceNotifications(){
+ const plugin=localNotificationPlugin();
+ if(!plugin){alert('برای اعلان موبایل، نسخهٔ APK برنامه را روی گوشی نصب کنید.');return;}
+ try{
+  let permission=await plugin.checkPermissions();
+  if(permission.display!=='granted')permission=await plugin.requestPermissions();
+  if(permission.display!=='granted'){await refreshDeviceNotificationStatus();return;}
+  localStorage.setItem(DEVICE_NOTIFICATION_PREF_KEY,'1');
+  await synchronizeDailyDeviceNotification();
+  await refreshDeviceNotificationStatus();
+  alert('اعلان روزانه روی این گوشی فعال شد. زمان نمایش: ساعت ۹:۰۰ صبح به وقت گوشی.');
+ }catch(e){console.error('Enabling device notifications failed',e);alert('فعال‌سازی اعلان موبایل موفق نشد. مجوز اعلان را در تنظیمات اندروید بررسی کنید.');}
+}
+async function disableDeviceNotifications(){
+ try{localStorage.removeItem(DEVICE_NOTIFICATION_PREF_KEY);}catch(e){}
+ const plugin=localNotificationPlugin();
+ if(plugin){try{await plugin.cancel({notifications:[{id:DAILY_DEVICE_NOTIFICATION_ID},{id:TEST_DEVICE_NOTIFICATION_ID}]});}catch(e){console.warn('Could not cancel device notifications',e);}}
+ await refreshDeviceNotificationStatus();
+}
+async function testDeviceNotification(){
+ const plugin=localNotificationPlugin();
+ if(!plugin){alert('آزمایش اعلان فقط در نسخهٔ APK نصب‌شده روی گوشی ممکن است.');return;}
+ try{
+  const permission=await plugin.checkPermissions();
+  if(permission.display!=='granted'){alert('ابتدا اعلان موبایل را فعال کنید و مجوز اندروید را بدهید.');return;}
+  await plugin.schedule({notifications:[{id:TEST_DEVICE_NOTIFICATION_ID,title:'آزمایش اعلان RBC',body:'اعلان‌های موبایل برنامهٔ RBC فعال است.',channelId:'default',schedule:{at:new Date(Date.now()+5000)}}]});
+  alert('اعلان آزمایشی تا چند ثانیهٔ دیگر روی همین گوشی نمایش داده می‌شود.');
+ }catch(e){console.error('Device notification test failed',e);alert('ساخت اعلان آزمایشی موفق نشد.');}
+}
+async function registerDeviceNotificationActions(){
+ const plugin=localNotificationPlugin();if(!plugin||registerDeviceNotificationActions.bound)return;
+ try{await plugin.addListener('localNotificationActionPerformed',()=>showPage('notifications'));registerDeviceNotificationActions.bound=true;}
+ catch(e){console.warn('Notification tap handler could not be registered',e);}
+}
 function renderNotifications(){
  const rows=dailyCustomerNotifications();
  const html=rows.length?rows.map(x=>`<div class="notice-item"><strong>${esc(x.c.name)}</strong> — خرید: <strong>${money(x.total)}</strong> | باقی‌مانده: <strong>${money(x.balance)}</strong></div>`).join(''):'<div class="empty">برای امروز یادآوری‌ای موجود نیست.</div>';
@@ -1054,6 +1129,8 @@ function renderNotifications(){
  if($('dashboardNotifications'))$('dashboardNotifications').innerHTML=rows.slice(0,5).map(x=>`<div class="notice-item"><strong>${esc(x.c.name)}</strong> — باقی‌مانده ${money(x.balance)} | خرید ${money(x.total)}</div>`).join('')||'<div class="empty">اعلانی موجود نیست.</div>';
  if($('notificationBadge'))$('notificationBadge').textContent=String(rows.filter(x=>x.balance>0).length);
  if($('notificationStatus'))$('notificationStatus').innerHTML=`<span class="${connectionOnline?'status-online':'status-offline'}">وضعیت برنامه: ${connectionOnline?'آنلاین':'آفلاین'}</span> | یادآوری روز: ${today()}`;
+ refreshDeviceNotificationStatus();
+ queueDailyDeviceNotificationUpdate();
 }
 
 /* CUSTOMERS */
@@ -3460,6 +3537,7 @@ async function seedBundledImport(){
 
 window.addEventListener('DOMContentLoaded',async()=>{
  await loadNativeDB();
+ await registerDeviceNotificationActions();
  applyMenuOrder();
  updateHeaderBranding();
  refreshConnectionState();
@@ -3468,6 +3546,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
  renderNotifications();
  applyRolePermissionsUI();
  seedBundledImport();
+ refreshDeviceNotificationStatus();
 });
 document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='hidden')persistNativeDB();
