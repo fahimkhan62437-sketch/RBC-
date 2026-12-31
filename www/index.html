@@ -452,7 +452,7 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
     </div>
     <img id="photoInvoicePreview" alt="Photo Invoice Preview">
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn green" onclick="sharePhotoInvoice()">ارسال عکس فقط با WhatsApp Business</button>
+      <button class="btn green" onclick="sharePhotoInvoice()">اشتراک‌گذاری / ارسال عکس</button>
       <button class="btn" onclick="savePhotoInvoiceToGallery()">ذخیره در گالری</button>
     </div>
   </div>
@@ -571,6 +571,8 @@ let selectedExpenseSet=new Set();
 let selectedMaterialSet=new Set();
 let customPhotoDataUrl='';
 let customPhotoFilename='RBC-Photo-Invoice.png';
+let customPhotoFolder='Invoices';
+let customPhotoShareText='';
 let connectionOnline=navigator.onLine;
 let connectionProbeTimer=null;
 
@@ -2748,7 +2750,7 @@ function renderExpenses(){
 async function openBrandedTablePhoto(cfg){
  const cv=document.createElement('canvas');
  const W=1240;
- const rows=cfg.rows.slice(0,20);
+ const rows=cfg.rows.slice(0,Number(cfg.maxRows)||20);
  const H=340+(rows.length+1)*52+cfg.totals.length*44;
  cv.width=W;cv.height=H;
  const ctx=cv.getContext('2d');
@@ -2835,6 +2837,8 @@ async function openBrandedTablePhoto(cfg){
 
  customPhotoDataUrl=cv.toDataURL('image/png');
  customPhotoFilename=cfg.filename;
+ customPhotoFolder=cfg.folder||'Invoices';
+ customPhotoShareText=cfg.shareText||cfg.title;
  $('photoInvoicePreview').src=customPhotoDataUrl;
  $('photoInvoiceTitle').textContent=cfg.title;
  $('photoInvoiceModal').style.display='block';
@@ -2853,14 +2857,15 @@ function dataUrlToBlob(dataUrl){
 async function savePhotoInvoiceToGallery(){
  if(!customPhotoDataUrl)return;
  const blob=dataUrlToBlob(customPhotoDataUrl);
- const saved=await saveImageToGalleryFolder(blob,customPhotoFilename,'Invoices');
- alert('عکس فاکتور در گالری / پوشه Pictures ذخیره شد:\n'+saved);
+ const saved=await saveImageToGalleryFolder(blob,customPhotoFilename,customPhotoFolder||'Invoices');
+ alert('عکس در گالری / پوشه Pictures ذخیره شد:\n'+saved);
 }
 
 async function sharePhotoInvoice(){
  if(!customPhotoDataUrl)return;
- if(!currentInvoiceId)return alert('برای ارسال، ابتدا فاکتور مربوط را باز کنید.');
- shareInvoiceWhatsAppBusiness();
+ const title=$('photoInvoiceTitle')?.textContent||'عکس RBC Company';
+ const ok=await shareImageBlob(dataUrlToBlob(customPhotoDataUrl),customPhotoFilename,title,customPhotoShareText||title);
+ if(!ok)alert('اشتراک‌گذاری عکس در این دستگاه در دسترس نیست.');
 }
 
 function exportSingleExpensePhoto(id){
@@ -2931,6 +2936,27 @@ function exportProfitAccuracyImage(){
  });
 }
 
+function exportCustomerDebtPhoto(){
+ const debtors=activeOnly(db.customers).map(c=>({c,balance:Math.max(0,customerBalance(c.id))})).filter(x=>x.balance>0).sort((a,b)=>b.balance-a.balance);
+ if(!debtors.length)return alert('مشتری بدهکار برای تهیه گزارش وجود ندارد.');
+ const limit=100,shown=debtors.slice(0,limit);
+ const shownTotal=shown.reduce((a,x)=>a+x.balance,0);
+ const totalDebt=debtors.reduce((a,x)=>a+x.balance,0);
+ const rows=shown.map((x,i)=>[String(i+1),x.c.name||'—',money(customerSales(x.c.id)),money(x.balance)]);
+ const totals=[
+  {label:'مشتریان نمایش‌داده‌شده',val:shown.length+' از '+debtors.length},
+  {label:debtors.length>limit?'باقی‌داری ۱۰۰ مشتری اول':'مجموع باقی‌داری',val:money(shownTotal)}
+ ];
+ if(debtors.length>limit)totals.push({label:'مجموع بدهی همه مشتریان',val:money(totalDebt)});
+ openBrandedTablePhoto({
+  title:debtors.length>limit?'گزارش بدهی مشتریان — ۱۰۰ مورد اول':'گزارش بدهی مشتریان',
+  headers:['ردیف','نام مشتری','مجموع خرید','باقی‌داری'],
+  rows,maxRows:limit,totals,folder:'Reports',
+  shareText:'گزارش بدهی مشتریان — '+debtors.length+' مشتری بدهکار، مجموع باقی‌داری '+money(totalDebt),
+  filename:'RBC-Customer-Debts-'+today()+'.png'
+ });
+}
+
 /* REPORTS */
 function rangeFilter(items,from,to,field){
  return (Array.isArray(items)?items:[]).filter(x=>{
@@ -2967,7 +2993,7 @@ function renderReports(){
   <div class="stat"><small>سود خالص</small><strong>${money(amount-cost-exp)}</strong></div>
   <div class="stat"><small>باقی‌داری فعلی مشتریان</small><strong>${money(debt)}</strong></div>
  </div>
- <div class="card"><h3>خلاصهٔ مشتریان بدهکار</h3>${debtors.length?table(['مشتری','مجموع خرید','باقی‌داری'],debtors.map(c=>[esc(c.name),money(customerSales(c.id)),money(customerBalance(c.id))])):'<div class="empty">مشتری بدهکار وجود ندارد.</div>'}</div>
+ <div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3 style="margin:0">خلاصهٔ مشتریان بدهکار</h3><button class="btn purple" onclick="exportCustomerDebtPhoto()">ساخت عکس قابل ارسال</button></div>${debtors.length?table(['مشتری','مجموع خرید','باقی‌داری'],debtors.map(c=>[esc(c.name),money(customerSales(c.id)),money(customerBalance(c.id))])):'<div class="empty">مشتری بدهکار وجود ندارد.</div>'}</div>
  <div class="card"><h3>جزئیات فروشات این دوره</h3>${saleRows.length?table(['شماره فاکتور','مشتری','تاریخ','مجموع','پرداخت'],saleRows):'<div class="empty">در این دوره فروشی ثبت نشده است.</div>'}</div>
  <div class="card"><h3>جزئیات هزینه‌های این دوره</h3>${expenseRows.length?table(['تاریخ','شرح','مبلغ'],expenseRows):'<div class="empty">در این دوره هزینه‌ای ثبت نشده است.</div>'}</div>`;
  renderMonthly();
