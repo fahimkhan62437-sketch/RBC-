@@ -265,6 +265,7 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 <div class="card">
 <h3>ثبت پرداخت</h3>
 <label>مبلغ پرداخت</label><input id="paymentAmount" type="number" min="0">
+<label>روش پرداخت</label><select id="paymentMethod"><option value="cash">نقدی</option><option value="bank">بانکی</option><option value="mobile">موبایل‌بانک</option><option value="transfer">انتقال بانکی</option></select>
 <label>تاریخ</label><input id="paymentDate" type="date">
 <label>توضیحات</label><input id="paymentNote">
 <button class="btn green" onclick="addCustomerPayment()">ثبت پرداخت</button>
@@ -679,6 +680,30 @@ function today(){
  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
 function money(v){return snum(v).toLocaleString('en-US')+' '+(db.settings.currency||'AFN');}
+function dariIntegerWords(value){
+	 let n=Math.floor(Math.abs(Number(value)||0));
+	 if(!n)return 'صفر';
+	 const units=['','یک','دو','سه','چهار','پنج','شش','هفت','هشت','نه','ده','یازده','دوازده','سیزده','چهارده','پانزده','شانزده','هفده','هجده','نوزده'];
+	 const tens=['','','بیست','سی','چهل','پنجاه','شصت','هفتاد','هشتاد','نود'];
+	 const hundreds=['','یک‌صد','دوصد','سه‌صد','چهارصد','پانصد','ششصد','هفتصد','هشتصد','نهصد'];
+	 const scales=['','هزار','میلیون','میلیارد','تریلیون','کوادریلیون'];
+	 const underThousand=value=>{
+	  let r=[],h=Math.floor(value/100),rest=value%100;
+	  if(h)r.push(hundreds[h]);
+	  if(rest>=20){r.push(tens[Math.floor(rest/10)]);if(rest%10)r.push(units[rest%10]);}
+	  else if(rest)r.push(units[rest]);
+	  return r.join(' و ');
+	 };
+	 let groups=[];
+	 while(n>0){groups.push(n%1000);n=Math.floor(n/1000);}
+	 return groups.map((group,index)=>({group,index})).filter(x=>x.group).reverse().map(x=>underThousand(x.group)+(scales[x.index]?' '+scales[x.index]:'')).join(' و ');
+}
+function amountInWordsAFN(value){
+	 let minor=Math.round(num(value)*100),whole=Math.floor(minor/100),fraction=minor%100;
+	 let words=dariIntegerWords(whole)+' افغانی';
+	 if(fraction)words+=' و '+dariIntegerWords(fraction)+' پول';
+	 return words+' فقط';
+}
 function esc(s){
  return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
@@ -2350,14 +2375,15 @@ function addCustomerPayment(){
  let paymentId=uid();
  let payment={
   id:paymentId,
-  receiptNo,
-  customerId:id,
-  amount,
-  date:$('paymentDate').value||today(),
-  note:$('paymentNote').value.trim(),
-  previousBalance:balance,
-  newBalance:Math.max(0,balance-amount),
-  createdBy:db.settings.user_name||'کاربر',
+	  receiptNo,
+	  customerId:id,
+	  amount,
+	  date:$('paymentDate').value||today(),
+	  note:$('paymentNote').value.trim(),
+	  method:$('paymentMethod')?.value||'cash',
+	  previousBalance:balance,
+	  newBalance:Math.max(0,balance-amount),
+	  createdBy:db.settings.user_name||'کاربر',
   createdAt:Date.now(),
   updatedAt:Date.now()
  };
@@ -2365,122 +2391,151 @@ function addCustomerPayment(){
  db.payments.push(payment);
  db.settings.next_receipt_number=nextRecNum+1;
 
- save();
- $('paymentAmount').value='';
- $('paymentNote').value='';
- $('paymentDate').value=today();
+	 save();
+	 $('paymentAmount').value='';
+	 $('paymentNote').value='';
+	 $('paymentMethod').value='cash';
+	 $('paymentDate').value=today();
 
- renderLedger();
- renderAll();
- showReceipt(paymentId);
-}
+	 renderLedger();
+	 renderAll();
+	 showReceipt(paymentId);
+	}
 
-function showReceipt(id){
- let p=db.payments.find(x=>x.id===id);
- if(!p)return;
- currentReceiptId=id;
+	function receiptLineItems(p){
+	 const plan=Array.isArray(p.allocations)?{allocations:p.allocations}:calculateReceiptAllocations(p);
+	 let left=num(p.amount),rows=[];
+	 (plan.allocations||[]).forEach(a=>{
+	  const amount=Math.min(left,num(a.amount));
+	  if(amount<=0)return;
+	  const sale=db.sales.find(s=>s.id===a.invoiceId);
+	  rows.push({description:'پرداخت بل فروش '+(a.invoiceNo||sale?.invoiceNo||'—'),amount,note:''});
+	  left=Math.max(0,left-amount);
+	 });
+	 if(left>0)rows.push({description:computeReceiptInvoiceDetails(p).text||'پرداخت به حساب مشتری',amount:left,note:''});
+	 if(!rows.length)rows.push({description:computeReceiptInvoiceDetails(p).text||'پرداخت به حساب مشتری',amount:num(p.amount),note:''});
+	 if(p.note)rows[0].note=p.note;
+	 return rows;
+	}
 
- let c=db.customers.find(x=>x.id===p.customerId);
- let previous=Number.isFinite(Number(p.previousBalance))
-  ?num(p.previousBalance)
-  :num(p.newBalance)+num(p.amount);
- let recNo=getReceiptNo(p);
- let invDetails=computeReceiptInvoiceDetails(p);
- let invHtml=invDetails.lines.map(l=>`<div style="margin-top:4px;font-size:16px;color:#1e293b">• ${esc(l)}</div>`).join('');
+	function buildReceiptSvg(p){
+	 const st=db.settings,c=db.customers.find(x=>x.id===p.customerId),blue='#0754a4';
+	 const fmt=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(Number(n)||0);
+	 const xml=s=>String(s??'').replace(/[<>&'\"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','\"':'&quot;'}[c]));
+	 const T=(x,y,value,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.anchor||(o.dir==='ltr'?'end':'start')}" direction="${o.dir||'rtl'}" font-family="Tahoma, Arial, sans-serif" font-size="${o.size||22}"${o.bold?' font-weight="bold"':''} fill="${o.color||'#173c68'}">${xml(value)}</text>`;
+	 const L=(x,y,value,o={})=>T(x,y,value,{...o,dir:'ltr',anchor:'start'});
+	 const C=(x,y,value,o={})=>T(x,y,value,{...o,dir:'rtl',anchor:'middle'});
+	 const short=(value,max)=>{let a=Array.from(String(value??''));return a.length>max?a.slice(0,max-1).join('')+'…':a.join('');};
+	 const rows=receiptLineItems(p),rowCount=Math.max(4,rows.length),tableTop=510,headerH=48,rowH=46;
+	 const tableEnd=tableTop+headerH+rowCount*rowH,wordsY=tableEnd+20,totalY=wordsY+92,footerY=totalY+110,H=footerY+70;
+	 const previous=Number.isFinite(Number(p.previousBalance))?num(p.previousBalance):num(p.newBalance)+num(p.amount);
+	 const balance=Number.isFinite(Number(p.newBalance))?num(p.newBalance):Math.max(0,previous-num(p.amount));
+	 const method=String(p.method||'');
+	 let out='';
+	 out+=`<rect width="1600" height="${H}" fill="#fff"/><rect width="1600" height="14" fill="${blue}"/><rect y="14" width="1600" height="216" fill="#f8fcff"/>`;
+	 out+=`<polygon points="1000,14 1600,14 1600,230 900,230" fill="${blue}"/><polygon points="945,14 1000,14 875,230 820,230" fill="#22a8e0"/>`;
+	 out+=`<image href="${BRAND_LOGO}" x="64" y="38" width="154" height="154" preserveAspectRatio="xMidYMid meet"/>`;
+	 out+=L(245,82,st.company_name||'RBC Company',{size:45,bold:true,color:blue});
+	 out+=L(245,119,st.company_slogan||'TOGETHER FOR A BETTER FUTURE',{size:19,bold:true,color:'#315b86'});
+	 out+=L(245,157,'⌖  '+(st.company_address||'کابل‌تاور، کابل، افغانستان'),{size:19});
+	 out+=L(245,187,'☎  '+(st.company_phone||'0702055715')+'    ✉  '+(st.company_email||'rbc.company@gmail.com'),{size:18});
+	 out+=T(1530,89,'رسید دریافت پول',{size:43,bold:true,color:'#fff'});
+	 out+=T(1530,132,'PAYMENT RECEIPT',{size:23,bold:true,color:'#d8edff',dir:'ltr'});
+	 out+=T(1530,178,'از اعتماد و همکاری شما سپاسگزاریم',{size:18,color:'#d8edff'});
+	 out+=`<rect x="60" y="246" width="1480" height="70" rx="12" fill="#f2f8fc" stroke="#91bad4" stroke-width="2"/>`;
+	 out+=T(1490,274,'شماره رسید: '+getReceiptNo(p),{size:23,bold:true});
+	 out+=T(1490,301,'تاریخ: '+(p.date||'—'),{size:21});
+	 out+=L(90,288,'RBC  •  '+(st.company_name||'RBC Company'),{size:20,bold:true,color:blue});
+	 out+=`<rect x="60" y="338" width="740" height="150" rx="10" fill="#f7fbfe" stroke="#79a7c6" stroke-width="2"/><rect x="820" y="338" width="720" height="150" rx="10" fill="#f7fbfe" stroke="#79a7c6" stroke-width="2"/>`;
+	 out+=`<path d="M520 338 H800 V376 H490 Z" fill="${blue}"/><path d="M1250 338 H1540 V376 H1220 Z" fill="${blue}"/>`;
+	 out+=T(770,366,'مشخصات مشتری',{size:20,bold:true,color:'#fff'});
+	 out+=T(1510,366,'روش پرداخت و توضیحات',{size:20,bold:true,color:'#fff'});
+	 out+=T(770,408,'نام مشتری: '+(c?.name||'—'),{size:20});
+	 out+=T(770,444,'شماره تماس: '+(c?.phone||'—'),{size:19});
+	 out+=T(770,476,'آدرس: '+short(c?.address||'—',45),{size:18});
+	 const methods=[['cash','نقدی',1450],['bank','بانکی',1315],['mobile','موبایل‌بانک',1165],['transfer','انتقال بانکی',985]];
+	 methods.forEach(([key,label,x])=>{
+	  out+=`<rect x="${x}" y="389" width="20" height="20" rx="3" fill="#fff" stroke="#47789d" stroke-width="2"/>`;
+	  if(method===key)out+=`<path d="M${x+4} 399 l5 5 l9 -11" fill="none" stroke="${blue}" stroke-width="3"/>`;
+	  out+=T(x-8,405,label,{size:16});
+	 });
+	 if(!method)out+=T(1510,438,'روش پرداخت ثبت نشده | توضیحات: '+short(p.note||'—',34),{size:16,color:'#64748b'});
+	 else out+=T(1510,438,'توضیحات: '+short(p.note||'—',47),{size:18});
+	 out+=T(1510,472,'مانده قبل: '+fmt(previous)+' افغانی  |  باقی‌مانده: '+fmt(balance)+' افغانی',{size:16,color:'#456783'});
+	 const edges=[60,440,820,1260,1540],centers=[1400,1040,630,250];
+	 out+=`<rect x="60" y="${tableTop}" width="1480" height="${headerH}" rx="8" fill="${blue}"/>`;
+	 ['ردیف','شرح کالا / خدمات','مبلغ (افغانی)','ملاحظات'].forEach((label,index)=>out+=C(centers[index],tableTop+32,label,{size:19,bold:true,color:'#fff'}));
+	 for(let index=0;index<rowCount;index++){
+	  const row=rows[index];
+	  const y=tableTop+headerH+index*rowH;
+	  if(index%2===0)out+=`<rect x="60" y="${y}" width="1480" height="${rowH}" fill="#f1f8fc"/>`;
+	  out+=`<rect x="60" y="${y}" width="1480" height="${rowH}" fill="none" stroke="#a9c6da" stroke-width="1"/>`;
+	  edges.slice(1,-1).forEach(edge=>out+=`<line x1="${edge}" y1="${y}" x2="${edge}" y2="${y+rowH}" stroke="#a9c6da"/>`);
+	  out+=C(1400,y+30,String(index+1),{size:18});
+	  if(row){
+	   out+=T(1235,y+30,short(row.description,40),{size:18});
+	   out+=C(630,y+30,fmt(row.amount),{size:18});
+	   out+=T(415,y+30,short(row.note||'',25),{size:17,color:'#456783'});
+	  }
+	 }
+	 out+=`<rect x="60" y="${tableTop}" width="1480" height="${headerH+rowCount*rowH}" rx="8" fill="none" stroke="#7da8c6" stroke-width="2"/>`;
+	 out+=`<rect x="60" y="${wordsY}" width="1480" height="76" rx="10" fill="#f8fbfd" stroke="#7da8c6" stroke-width="2"/>`;
+	 out+=T(1510,wordsY+27,'مبلغ به حروف:',{size:19,bold:true});
+	 out+=T(1510,wordsY+57,amountInWordsAFN(p.amount),{size:23,color:'#173c68'});
+	 out+=`<rect x="60" y="${totalY}" width="690" height="82" rx="12" fill="${blue}"/><circle cx="112" cy="${totalY+41}" r="25" fill="#fff"/>`;
+	 out+=C(112,totalY+49,'؋',{size:30,bold:true,color:blue});
+	 out+=T(720,totalY+34,'مبلغ کل دریافتی:',{size:20,bold:true,color:'#fff'});
+	 out+=L(150,totalY+66,fmt(p.amount)+' افغانی',{size:25,bold:true,color:'#fff'});
+	 out+=`<circle cx="800" cy="${totalY+39}" r="38" fill="#fff" stroke="${blue}" stroke-width="3"/><image href="${BRAND_LOGO}" x="772" y="${totalY+11}" width="56" height="56" preserveAspectRatio="xMidYMid meet"/>`;
+	 out+=`<line x1="930" y1="${totalY+48}" x2="1125" y2="${totalY+48}" stroke="#456783" stroke-width="2"/><line x1="1260" y1="${totalY+48}" x2="1510" y2="${totalY+48}" stroke="#456783" stroke-width="2"/>`;
+	 out+=C(1027,totalY+72,'امضای کارمند شرکت',{size:17,bold:true});
+	 out+=C(1385,totalY+72,'امضای مشتری',{size:17,bold:true});
+	 out+=`<rect x="0" y="${footerY}" width="1600" height="70" fill="${blue}"/>`;
+	 out+=C(800,footerY+29,'با هم برای آینده بهتر',{size:22,bold:true,color:'#fff'});
+	 out+=T(800,footerY+55,'RBC COMPANY  |  '+(st.company_phone||'0702055715')+'  |  '+(st.company_email||'rbc.company@gmail.com'),{size:16,color:'#d8edff',dir:'ltr',anchor:'middle'});
+	 const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="${H}" viewBox="0 0 1600 ${H}">${out}</svg>`;
+	 return {svg,height:H};
+	}
 
- $('receiptPrint').innerHTML=`
-  <div id="receiptContent" style="max-width:850px;margin:auto;padding:0 24px 30px;background:white;font-family:Tahoma,Arial">
-   <div style="border-top:8px solid #123f91;background:#fff;color:#123f91;padding:24px 30px;border-bottom:4px solid #12a7df;display:flex;align-items:center;justify-content:space-between;gap:14px">
-    <div style="display:flex;align-items:center;gap:14px">
-     <img src="${BRAND_LOGO}" style="width:72px;height:72px;border-radius:12px;background:white;padding:4px;object-fit:contain">
-     <div style="text-align:right">
-      <div style="font-size:16px;color:#123f91;border:1px solid #9fc7eb;padding:5px 10px;border-radius:5px">رسید رسمی پرداخت</div>
-      <div style="font-size:30px;font-weight:bold">${esc(db.settings.company_name||'RBC Company')}</div>
-      <div style="font-size:14px;color:#dbeafe">${esc(db.settings.company_slogan||'TOGETHER FOR A BETTER FUTURE')}</div>
-     </div>
-    </div>
-    <div style="font-size:15px;text-align:left;line-height:1.8">${esc(db.settings.company_address||'کابل‌تاور، کابل، افغانستان')}<br>${esc(db.settings.company_phone||'0702055715')}</div>
-   </div>
-   <div style="text-align:right;padding:25px 8px;line-height:2;font-size:18px">
-    <h3 style="color:#19458f">رسید دریافت پول</h3>
-    <p>شماره رسید: ${esc(recNo)}</p>
-    <p>نام مشتری: ${esc(c?.name||'')}</p>
-    <p>تاریخ: ${esc(p.date)}</p>
-    <div><strong>بابت فاکتور / حساب:</strong>${invHtml}</div>
-   </div>
-   <div style="background:#eaf0fb;padding:24px;text-align:right;font-size:23px;font-weight:bold;color:#19458f">
-    مبلغ دریافتی: ${money(p.amount)}
-   </div>
-   <div style="text-align:right;padding:22px;line-height:2;font-size:19px">
-    <p>مانده حساب قبل از پرداخت: ${money(previous)}</p>
-    <p style="font-weight:bold;color:#19458f">مانده حساب جدید: ${money(p.newBalance)}</p>
-    <p>یادداشت: ${esc(p.note||'—')}</p>
-   </div>
-   <p style="text-align:center;color:#68778a;padding:15px">${esc(db.settings.company_slogan||'TOGETHER FOR A BETTER FUTURE')} | با هم برای آینده بهتر</p>
-   <p style="text-align:center;color:#68778a;white-space:pre-line">${esc(db.settings.company_rules||'')}</p>
-   <p style="text-align:center;color:#68778a">با تشکر از پرداخت شما</p>
-  </div>
-  <div class="no-print" style="text-align:center;padding:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-   <button class="btn" onclick="shareReceiptToWhatsAppBusiness()">ارسال عکس با WhatsApp Business</button>
-   <button class="btn" onclick="shareReceiptImage()">اشتراک‌گذاری</button>
-   <button class="btn" onclick="saveReceiptImage()">ذخیره عکس رسید در گالری</button>
-   <button class="btn" onclick="window.print()">چاپ رسید</button>
-   <button class="btn gray" onclick="showPage('ledger')">بازگشت به رسیدها</button>
-  </div>`;
+	function receiptSvgUrl(p){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(buildReceiptSvg(p).svg);}
 
- document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
- $('receiptPrint').classList.add('active');
-}
+	function showReceipt(id){
+	 let p=db.payments.find(x=>x.id===id);
+	 if(!p)return;
+	 currentReceiptId=id;
+	 $('receiptPrint').innerHTML=`
+	  <div style="max-width:1120px;margin:auto;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 12px #00000018">
+	   <img alt="رسید دریافت پول" style="width:100%;height:auto;display:block" src="${receiptSvgUrl(p)}">
+	  </div>
+	  <div class="no-print" style="text-align:center;padding:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+	   <button class="btn" onclick="shareReceiptToWhatsAppBusiness()">ارسال عکس با WhatsApp Business</button>
+	   <button class="btn" onclick="shareReceiptImage()">اشتراک‌گذاری</button>
+	   <button class="btn" onclick="saveReceiptImage()">ذخیره عکس رسید در گالری</button>
+	   <button class="btn" onclick="window.print()">چاپ رسید</button>
+	   <button class="btn gray" onclick="showPage('ledger')">بازگشت به رسیدها</button>
+	  </div>`;
+	 document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+	 $('receiptPrint').classList.add('active');
+	}
 
-async function receiptCanvas(){
- let p=db.payments.find(x=>x.id===currentReceiptId);
- if(!p)return null;
- let c=db.customers.find(x=>x.id===p.customerId);
- let previous=Number.isFinite(Number(p.previousBalance))?num(p.previousBalance):num(p.newBalance)+num(p.amount);
- let recNo=getReceiptNo(p);
- let invDetails=computeReceiptInvoiceDetails(p);
-
- const extraLines=Math.max(0,invDetails.lines.length-1);
- const cv=document.createElement('canvas');
- cv.width=1600;cv.height=1500+extraLines*52;
- const ctx=cv.getContext('2d');
- ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
- ctx.fillStyle='#19458f';ctx.fillRect(0,0,1600,280);
- ctx.fillStyle='#fff';ctx.fillRect(1375,45,150,150);
- try{
-  const logoObj=await loadImgAsync(BRAND_LOGO);
-  ctx.drawImage(logoObj,1383,53,134,134);
- }catch(_e){}
- ctx.direction='ltr';ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='42px Tahoma';ctx.fillText('PAYMENT RECEIPT',90,110);
- ctx.textAlign='right';ctx.font='bold 64px Tahoma';ctx.fillText(db.settings.company_name||'RBC Company',1350,105);
- ctx.font='25px Tahoma';ctx.fillStyle='#cfe2ff';ctx.fillText(db.settings.company_slogan||'TOGETHER FOR A BETTER FUTURE',1350,148);
- ctx.fillStyle='#fff';ctx.font='25px Tahoma';ctx.fillText((db.settings.company_phone||'0702055715')+' | '+(db.settings.company_address||'کابل‌تاور، کابل، افغانستان'),1350,192);
- ctx.direction='rtl';ctx.textAlign='right';ctx.fillStyle='#19458f';ctx.font='bold 44px Tahoma';ctx.fillText('رسید دریافت پول',1500,390);
- ctx.fillStyle='#334155';ctx.font='32px Tahoma';
- ctx.fillText(`شماره رسید: ${recNo}`,1500,490);
- ctx.fillText(`نام مشتری: ${c?.name||''}`,1500,568);
- ctx.fillText(`تاریخ: ${p.date}`,1500,646);
- ctx.fillText('بابت فاکتور / حساب:',1500,724);
- ctx.font='26px Tahoma';
- let y=772;
- invDetails.lines.forEach(line=>{
-  ctx.fillText('• '+line,1480,y);
-  y+=46;
- });
- let boxY=Math.max(850,y+24);
- ctx.fillStyle='#eaf0fb';ctx.fillRect(80,boxY,1440,130);
- ctx.fillStyle='#19458f';ctx.font='bold 43px Tahoma';ctx.fillText(`مبلغ دریافتی: ${money(p.amount)}`,1470,boxY+80);
- let afterBoxY=boxY+230;
- ctx.fillStyle='#334155';ctx.font='34px Tahoma';ctx.fillText(`مانده حساب قبل از پرداخت: ${money(previous)}`,1480,afterBoxY);
- ctx.fillStyle='#19458f';ctx.font='bold 38px Tahoma';ctx.fillText(`مانده حساب جدید: ${money(p.newBalance)}`,1480,afterBoxY+80);
- ctx.fillStyle='#64748b';ctx.font='29px Tahoma';ctx.fillText(`یادداشت: ${p.note||'—'}`,1480,afterBoxY+160);
- ctx.textAlign='center';ctx.fillText((db.settings.company_slogan||'TOGETHER FOR A BETTER FUTURE')+' | با هم برای آینده بهتر',800,afterBoxY+290);ctx.fillText('با تشکر از پرداخت شما',800,afterBoxY+350);
- return cv;
-}
+	async function receiptCanvas(){
+	 let p=db.payments.find(x=>x.id===currentReceiptId);
+	 if(!p)return null;
+	 try{
+	  const receipt=buildReceiptSvg(p);
+	  const img=await loadImgAsync('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(receipt.svg));
+	  const cv=document.createElement('canvas');
+	  cv.width=1600;cv.height=receipt.height;
+	  const ctx=cv.getContext('2d');
+	  ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+	  ctx.drawImage(img,0,0,cv.width,cv.height);
+	  return cv;
+	 }catch(_e){return null;}
+	}
 
 async function saveReceiptImage(){
- let p=db.payments.find(x=>x.id===currentReceiptId),cv=await receiptCanvas();
- if(!p||!cv)return;
+	 let p=db.payments.find(x=>x.id===currentReceiptId),cv=await receiptCanvas();
+	 if(!p||!cv)return;
  const blob=await canvasToPngBlob(cv);
  if(!blob)return alert('ساخت تصویر رسید موفق نشد.');
  try{
