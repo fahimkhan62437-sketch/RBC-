@@ -52,6 +52,8 @@ th{background:#edf3f9;color:#173c68;white-space:nowrap}
 
 .lock-banner{padding:10px;background:#fff4e5;border-right:4px solid #d77a16;border-radius:7px;font-size:12px;margin-bottom:10px;color:#7a4100}
 .total{font-size:18px;font-weight:bold;color:#173c68}
+.invoice-history-filters{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:640px){.invoice-history-filters{grid-template-columns:1fr}}
 .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:bold}
 .b-cur{background:#e8f8f0;color:#16834d}
 .b-prev{background:#fef5e7;color:#b9770e}
@@ -92,10 +94,10 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 <button data-menu-key="priorDebt" onclick="showPage('priorDebt',this)">قرض سابقه</button>
 <button data-menu-key="products" onclick="showPage('products',this)">اجناس</button>
 <button data-menu-key="materials" onclick="showPage('materials',this)">مواد خام و پخته</button>
-<button data-menu-key="sales" onclick="showPage('sales',this)">فروش جدید</button>
+<button data-menu-key="sales" onclick="showPage('sales',this)">بل فروش جدید</button>
 <button data-menu-key="ledger" onclick="showPage('ledger',this)">رسیدها</button>
 <button data-menu-key="customerPurchases" onclick="showPage('customerPurchases',this)">خرید مشتریان</button>
-<button data-menu-key="invoices" onclick="showPage('invoices',this)">فاکتورها</button>
+<button data-menu-key="invoices" onclick="showPage('invoices',this)">سابقه بل‌های فروش</button>
 <button data-menu-key="profitAccuracy" onclick="showPage('profitAccuracy',this)">مفاد و دقت حساب</button>
 <button data-menu-key="expenses" onclick="showPage('expenses',this)">هزینه‌ها</button>
 <button data-menu-key="reports" onclick="showPage('reports',this)">گزارشات</button>
@@ -228,11 +230,11 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 </section>
 
 <section id="sales" class="page">
-<h3 id="salePageTitle">ثبت فروش جدید</h3>
+<h3 id="salePageTitle">بل فروش جدید</h3>
 <div id="editSaleNotice" class="notice" style="display:none"></div>
 <div class="card">
 <label>انتخاب مشتری</label><select id="saleCustomer" style="display:none"></select><input id="saleCustomerSearch" placeholder="جستجوی مشتری بر اساس نام یا شماره..." oninput="renderSaleCustomerPicker(activeOnly(db.customers),$('saleCustomer').value)"><div id="saleCustomerPicker" class="customer-picker"></div>
-<label>شماره فاکتور (قابل تغییر)</label><input id="saleInvoiceNo" placeholder="مثلاً RBC-00001" maxlength="40">
+<label>شماره بل فروش (قابل تغییر)</label><input id="saleInvoiceNo" placeholder="مثلاً RBC-00001" maxlength="40">
 <label>تاریخ فروش</label><input type="date" id="saleDate">
 <hr>
 <label>دسته‌بندی جنس</label><select id="saleCategory" onchange="filterSaleProducts()"><option value="">همه دسته‌ها</option></select>
@@ -243,9 +245,10 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 <div id="saleItems"></div>
 <hr>
 <label>تخفیف</label><input type="number" id="saleDiscount" min="0" value="0" oninput="renderSaleItems()">
-<label>مبلغ پرداخت‌شده</label><input id="salePaid" min="0" value="0">
-<div class="total" id="saleTotal">مجموع: 0</div>
-<button id="completeSaleBtn" class="btn green" onclick="completeSale()">ثبت فروش و صدور فاکتور</button>
+<label>مبلغ پرداخت‌شده</label><input id="salePaid" type="number" min="0" value="0">
+<label>ملاحظات بل فروش</label><textarea id="saleNote" rows="3" placeholder="توضیحات یا شرایط اضافی"></textarea>
+<div class="total" id="saleTotal">مجموع قابل پرداخت: 0</div>
+<button id="completeSaleBtn" class="btn green" onclick="completeSale()">ثبت بل فروش و ذخیره سابقه</button>
 <button id="cancelEditSaleBtn" class="btn gray" style="display:none" onclick="cancelEditSale()">انصراف از اصلاح</button>
 </div>
 </section>
@@ -282,9 +285,10 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 </section>
 
 <section id="invoices" class="page">
-<h3>فاکتورها</h3>
+<h3>سابقه بل‌های فروش</h3>
+<div class="grid invoice-history-filters"><div><label>جستجوی شماره بل یا مشتری</label><input id="iSearch" placeholder="شماره بل، نام مشتری یا ملاحظه..." oninput="renderInvoices()"></div><div><label>از تاریخ</label><input type="date" id="iFrom" onchange="renderInvoices()"></div><div><label>تا تاریخ</label><input type="date" id="iTo" onchange="renderInvoices()"></div></div>
+<div id="invoiceHistoryMeta" class="notice" aria-live="polite"></div>
 <div id="staffLockInvoices" class="lock-banner" style="display:none">حالت کارمند: امکان اصلاح یا حذف فاکتورهای صادرشده وجود ندارد.</div>
-<input id="iSearch" placeholder="جستجوی فاکتور یا مشتری..." oninput="renderInvoices()">
 <div class="card"><div id="invoiceList"></div></div>
 </section>
 
@@ -364,6 +368,7 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 <label>نام شرکت</label><input id="sCompany">
 <label>شماره تماس</label><input id="sPhone">
 <label>آدرس</label><input id="sAddress">
+<label>ایمیل شرکت</label><input type="email" id="sEmail" placeholder="rbc.company@gmail.com">
 <label>شعار شرکت</label><input id="sSlogan">
 <label>قوانین و شرایط فاکتور و رسید</label><textarea id="sRules" rows="4" placeholder="قوانین و شرایط فروش را وارد کنید"></textarea>
 <label>واحد پول</label>
@@ -469,8 +474,9 @@ function initialDB(){
   financeVars:{cashCur:0,cashPrev:0,debtPrev:0,debtCurOverride:null},
   settings:{
    company_name:'RBC Company',
-   company_phone:'0702055715',
-   company_address:'کابل‌تاور، کابل، افغانستان',
+   company_phone:'+93702055715',
+   company_address:'Kabul Tower, Kabul',
+   company_email:'rbc.company@gmail.com',
    company_slogan:'TOGETHER FOR A BETTER FUTURE',
    company_rules:'کالا هنگام تحویل بررسی شود؛ پس از تحویل، مسئولیت نگهداری با خریدار است.\nاین فاکتور سند رسمی فروش و پرداخت است؛ هر اختلاف باید با شماره فاکتور پیگیری شود.',
    currency:'AFN',
@@ -638,7 +644,7 @@ function applyRolePermissionsUI(){
  ['faCashCur','faCashPrev','faDebtPrev','faDebtCurOverride'].forEach(id=>{
   if($(id))$(id).disabled=!admin;
  });
- ['sCompany','sPhone','sAddress','sSlogan','sCurrency','sPrefix','sNext','sRecPrefix','sRecNext','sDeviceRole','sSyncEndpoint','sTeamCode'].forEach(id=>{
+ ['sCompany','sPhone','sAddress','sEmail','sSlogan','sCurrency','sPrefix','sNext','sRecPrefix','sRecNext','sDeviceRole','sSyncEndpoint','sTeamCode'].forEach(id=>{
   if($(id))$(id).disabled=!admin;
  });
  if($('saveSettingsBtn'))$('saveSettingsBtn').style.display=admin?'inline-block':'none';
@@ -917,7 +923,7 @@ function table(headers,rows){
 
 /* MENU ORDER */
 const defaultMenuOrder=['home','customers','priorDebt','products','materials','sales','ledger','customerPurchases','invoices','profitAccuracy','expenses','reports','notifications','settings','backup'];
-const menuLabels={home:'داشبورد',customers:'مشتریان',priorDebt:'قرض سابقه',products:'اجناس',materials:'مواد خام و پخته',sales:'فروش جدید',ledger:'رسیدها',customerPurchases:'خرید مشتریان',invoices:'فاکتورها',profitAccuracy:'مفاد و دقت حساب',expenses:'هزینه‌ها',reports:'گزارشات',notifications:'اعلانات',settings:'تنظیمات',backup:'پشتیبان'};
+const menuLabels={home:'داشبورد',customers:'مشتریان',priorDebt:'قرض سابقه',products:'اجناس',materials:'مواد خام و پخته',sales:'بل فروش جدید',ledger:'رسیدها',customerPurchases:'خرید مشتریان',invoices:'سابقه بل‌های فروش',profitAccuracy:'مفاد و دقت حساب',expenses:'هزینه‌ها',reports:'گزارشات',notifications:'اعلانات',settings:'تنظیمات',backup:'پشتیبان'};
 function normalizedMenuOrder(order){
  const valid=Array.isArray(order)?order.filter(k=>defaultMenuOrder.includes(k)):[];
  return [...new Set([...valid,...defaultMenuOrder])];
@@ -1587,10 +1593,11 @@ function editInvoice(id){
  $('saleDate').value=s.date;
  $('saleDiscount').value=num(s.discount);
  $('salePaid').value=num(s.paid);
- $('salePageTitle').textContent='اصلاح فاکتور '+s.invoiceNo;
+ $('saleNote').value=s.note||'';
+ $('salePageTitle').textContent='اصلاح بل فروش '+s.invoiceNo;
  $('editSaleNotice').style.display='block';
  $('editSaleNotice').textContent='در حال اصلاح فاکتور '+s.invoiceNo+' هستید. پس از انجام تغییرات، دکمه ذخیره تغییرات را بزنید.';
- $('completeSaleBtn').textContent='ذخیره تغییرات فاکتور';
+ $('completeSaleBtn').textContent='ذخیره تغییرات بل فروش';
  $('cancelEditSaleBtn').style.display='inline-block';
  syncSaleDefaultPrice();
  renderSaleItems();
@@ -1631,9 +1638,10 @@ function cancelEditSale(){
  $('saleInvoiceNo').value='';
  $('saleDiscount').value=0;
  $('salePaid').value=0;
- $('salePageTitle').textContent='ثبت فروش جدید';
+ $('saleNote').value='';
+ $('salePageTitle').textContent='بل فروش جدید';
  $('editSaleNotice').style.display='none';
- $('completeSaleBtn').textContent='ثبت فروش و صدور فاکتور';
+ $('completeSaleBtn').textContent='ثبت بل فروش و ذخیره سابقه';
  $('cancelEditSaleBtn').style.display='none';
  renderSaleItems();
 }
@@ -1676,6 +1684,7 @@ function completeSale(){
   total,
   costTotal:cart.reduce((a,i)=>a+i.qty*i.cost,0),
   paid,
+  note:($('saleNote')?.value||'').trim(),
   previousBalance,
   createdBy:db.settings.user_name||'کاربر',
   createdAt:editingSaleBackup?editingSaleBackup.createdAt:Date.now(),
@@ -1692,9 +1701,9 @@ function completeSale(){
   if(idx>=0)db.sales[idx]=sale;
   editingSaleId=null;
   editingSaleBackup=null;
-  $('salePageTitle').textContent='ثبت فروش جدید';
+  $('salePageTitle').textContent='بل فروش جدید';
   $('editSaleNotice').style.display='none';
-  $('completeSaleBtn').textContent='ثبت فروش و صدور فاکتور';
+  $('completeSaleBtn').textContent='ثبت بل فروش و ذخیره سابقه';
   $('cancelEditSaleBtn').style.display='none';
  }else{
   db.sales.push(sale);
@@ -1706,6 +1715,7 @@ function completeSale(){
  $('saleInvoiceNo').value='';
  $('saleDiscount').value=0;
  $('salePaid').value=0;
+ $('saleNote').value='';
 
  renderAll();
  showInvoice(sale.id);
@@ -1755,14 +1765,23 @@ function renderCustomerPurchases(){
 
 /* INVOICE LIST */
 function renderInvoices(){
- let q=$('iSearch').value.trim().toLowerCase();
- let list=activeOnly(db.sales)
+ const search=($('iSearch')?.value||'').trim().toLowerCase();
+ const from=$('iFrom')?.value||'';
+ const to=$('iTo')?.value||'';
+ const list=activeOnly(db.sales)
+  .slice()
   .sort(invoiceDisplaySort)
-  .filter(s=>(s.invoiceNo+' '+customerName(s.customerId)).toLowerCase().includes(q));
+  .filter(s=>{
+   const haystack=[s.invoiceNo,customerName(s.customerId),s.note].join(' ').toLowerCase();
+   const date=String(s.date||'');
+   return (!search||haystack.includes(search))&&(!from||date>=from)&&(!to||date<=to);
+  });
+ const sum=list.reduce((total,s)=>total+num(s.total),0);
+ const remaining=list.reduce((total,s)=>total+Math.max(0,num(s.total)-invoicePaid(s)),0);
+ if($('invoiceHistoryMeta'))$('invoiceHistoryMeta').innerHTML=`نمایش ${list.length} بل فروش | مجموع قابل پرداخت: <strong>${money(sum)}</strong> | باقی‌مانده: <strong>${money(remaining)}</strong>`;
  const admin=isAdmin();
-
  $('invoiceList').innerHTML=list.length?table(
-  ['شماره','مشتری','تاریخ','مبلغ','پرداخت','باقی','وضعیت','عملیات'],
+  ['شماره بل','مشتری','تاریخ','مبلغ قابل پرداخت','پرداخت','باقی','وضعیت','عملیات'],
   list.map(s=>[
    '<strong>'+esc(s.invoiceNo)+'</strong>',
    esc(customerName(s.customerId)),
@@ -1771,117 +1790,117 @@ function renderInvoices(){
    money(invoicePaid(s)),
    money(Math.max(0,s.total-invoicePaid(s))),
    Math.max(0,num(s.total)-invoicePaid(s))<=0
-    ? '<span class="badge b-cur">کاملاً رسید شد</span>'
+    ? '<span class="badge b-cur">تسویه کامل</span>'
     : '<span class="badge b-prev">باقی‌دار</span>',
    '<div class="actions">'+
-   '<button class="btn small" onclick="showInvoice(\''+s.id+'\')">مشاهده</button>'+
+   '<button class="btn small" onclick="showInvoice(\''+s.id+'\')">مشاهده / چاپ</button>'+
    (admin
-    ? '<button class="btn orange small" onclick="editInvoice(\''+s.id+'\')">اصلاح</button><button class="btn red small" onclick="deleteInvoice(\''+s.id+'\')">حذف</button>'
+    ? '<button class="btn orange small" onclick="editInvoice(\''+s.id+'\')">اصلاح</button><button class="btn red small" onclick="deleteInvoice(\''+s.id+'\')">ابطال</button>'
     : '<span style="color:#68778a;font-size:11px">قفل‌شده</span>')+
    '</div>'
   ])
- ):'<div class="empty">فاکتوری موجود نیست.</div>';
+ ):'<div class="empty">بل فروشی در این فیلتر پیدا نشد.</div>';
 }
 
 function buildInvoiceSvg(d){
- const fmt=n=>new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(Number(n)||0);
- const xml=s=>String(s??"").replace(/[<>&'"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;","'":"&apos;",'"':"&quot;"}[c]));
- const i=d.invoice, st=d.settings, currency=st.currency||"AFN";
- const paid=d.payments.reduce((a,p)=>a+Number(p.amount),0), balance=Number(i.total)-paid, previousBalance=Number(i.previous_balance)||0, finalBalance=previousBalance+balance;
- const mc=document.createElement("canvas").getContext("2d");
- mc.font="24px Tahoma, Arial, sans-serif";
+ const fmt=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(Number(n)||0);
+ const xml=s=>String(s??'').replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','\"':'&quot;'}[c]));
+ const i=d.invoice, st=d.settings, currency=st.currency||'AFN';
+ const paid=d.payments.reduce((a,p)=>a+Number(p.amount||0),0);
+ const balance=Math.max(0,Number(i.total)-paid);
+ const previousBalance=Number(i.previous_balance)||0;
+ const mc=document.createElement('canvas').getContext('2d');
+ mc.font='24px Tahoma, Arial, sans-serif';
  const wrap=(txt,maxW)=>{
-  const out=[];let cur="";
-  String(txt??"").split(/\s+/).filter(Boolean).forEach(w=>{
-   while(mc.measureText(w).width>maxW&&w.length>1){
-    let k=w.length;
-    while(k>1&&mc.measureText(w.slice(0,k)).width>maxW)k--;
-    if(cur){out.push(cur);cur=""}
-    out.push(w.slice(0,k));w=w.slice(k);
-   }
-   const t2=cur?cur+" "+w:w;
-   if(mc.measureText(t2).width<=maxW)cur=t2;else{if(cur)out.push(cur);cur=w}
+  const out=[];let cur='';
+  String(txt??'').split(/\s+/).filter(Boolean).forEach(w=>{
+   while(mc.measureText(w).width>maxW&&w.length>1){let k=w.length;while(k>1&&mc.measureText(w.slice(0,k)).width>maxW)k--;if(cur){out.push(cur);cur='';}out.push(w.slice(0,k));w=w.slice(k);}
+   const next=cur?cur+' '+w:w;
+   if(mc.measureText(next).width<=maxW)cur=next;else{if(cur)out.push(cur);cur=w;}
   });
   if(cur)out.push(cur);
-  return out.length?out:[""];
+  return out.length?out:[''];
  };
- const R=(x,y,s,o={})=>`<text x="${x}" y="${y}" text-anchor="start" direction="rtl" font-family="Tahoma, Arial, sans-serif" font-size="${o.s||25}"${o.b?' font-weight="bold"':""} fill="${o.c||"#334155"}">${xml(s)}</text>`;
- const Lt=(x,y,s,o={})=>`<text x="${x}" y="${y}" text-anchor="start" direction="ltr" font-family="Tahoma, Arial, sans-serif" font-size="${o.s||25}"${o.b?' font-weight="bold"':""} fill="${o.c||"#334155"}">${xml(s)}</text>`;
- const C=(x,y,s,o={})=>`<text x="${x}" y="${y}" text-anchor="middle" direction="rtl" font-family="Tahoma, Arial, sans-serif" font-size="${o.s||25}"${o.b?' font-weight="bold"':""} fill="${o.c||"#334155"}">${xml(s)}</text>`;
- const BLUE="#123f91", lineH=36;
- let out="";
-
- const addrLines=st.company_address?wrap(st.company_address,720).slice(0,2):[];
- out+=`<rect x="0" y="0" width="1240" height="14" fill="#123f91"/>`;
- out+=`<rect x="0" y="14" width="1240" height="216" fill="#ffffff"/>`;
- out+=`<rect x="0" y="226" width="1240" height="6" fill="#12a7df"/>`;
- out+=`<rect x="1030" y="38" width="150" height="150" rx="8" fill="#ffffff"/>`;
- out+=`<image href="${BRAND_LOGO}" x="1038" y="46" width="134" height="134" preserveAspectRatio="xMidYMid meet"/>`;
- out+=R(1010,78,st.company_name||"RBC Company",{s:42,b:1,c:BLUE});
- out+=R(1010,118,st.company_slogan||"با هم برای آینده بهتر",{s:22,b:1,c:"#486581"});
- out+=R(1010,158,"تجهیزات و لوازم اداری",{s:22,c:"#486581"});
- if(st.company_phone)out+=R(1010,198,"تلفن: "+st.company_phone,{s:20,c:"#486581"});
- out+=Lt(80,82,"فاکتور فروش",{s:38,b:1,c:"#17233a"});
- out+=Lt(80,132,"INVOICE",{s:22,c:BLUE});
- out+=Lt(80,178,i.invoice_no,{s:25,b:1,c:"#17233a"});
-
- let y=290;
- out+=R(1160,y,"مشتری: "+i.customer_name,{s:30,c:BLUE}); y+=52;
- out+=R(1160,y,"تاریخ: "+i.date,{s:26}); y+=52;
- out+=R(1160,y,"تلفن: "+(i.customer_phone||"—"),{s:26});
- const custAddr=wrap(i.customer_address||"—",1000);
- custAddr.forEach((l,k)=>{ if(k===0)y+=52; else y+=lineH; out+=R(1160,y,(k===0?"آدرس: ":"")+l,{s:26}) });
-
- const tableTop=y+50;
- out+=`<rect x="60" y="${tableTop}" width="1120" height="70" rx="8" fill="#123f91"/>`;
- const hy=tableTop+45;
- out+=C(1140,hy,"ردیف",{c:"#fff",b:1})+R(1085,hy,"شرح کالا / اندازه",{c:"#fff",b:1})+C(570,hy,"تعداد",{c:"#fff",b:1})+C(395,hy,"قیمت فی‌دانه",{c:"#fff",b:1})+C(170,hy,"مجموع",{c:"#fff",b:1});
- let rowTop=tableTop+70;
- d.items.forEach((x,n)=>{
-  const lines=wrap(x.product_name+(x.category?' | '+x.category:''),430);
-  const h=Math.max(78,lines.length*lineH+34);
-  const cy=rowTop+h/2+9;
-  out+=`<line x1="60" y1="${rowTop}" x2="1180" y2="${rowTop}" stroke="#dce4f2"/>`;
-  out+=C(1140,cy,String(n+1),{c:"#17233a",s:24});
-  const ly=rowTop+h/2-(lines.length-1)*lineH/2+9;
-  lines.forEach((l,k)=>{out+=R(1085,ly+k*lineH,l,{c:"#17233a",s:24})});
-  out+=C(570,cy,x.qty+" "+x.unit,{c:"#17233a",s:24})+C(395,cy,fmt(x.price),{c:"#17233a",s:24})+C(170,cy,fmt(x.line_total),{c:"#17233a",s:24});
-  rowTop+=h;
+ const R=(x,y,s,o={})=>`<text x="${x}" y="${y}" text-anchor="start" direction="rtl" font-family="Tahoma, Arial, sans-serif" font-size="${o.s||24}"${o.b?' font-weight="bold"':''} fill="${o.c||'#173c68'}">${xml(s)}</text>`;
+ const L=(x,y,s,o={})=>`<text x="${x}" y="${y}" text-anchor="start" direction="ltr" font-family="Tahoma, Arial, sans-serif" font-size="${o.s||24}"${o.b?' font-weight="bold"':''} fill="${o.c||'#173c68'}">${xml(s)}</text>`;
+ const C=(x,y,s,o={})=>`<text x="${x}" y="${y}" text-anchor="middle" direction="rtl" font-family="Tahoma, Arial, sans-serif" font-size="${o.s||24}"${o.b?' font-weight="bold"':''} fill="${o.c||'#173c68'}">${xml(s)}</text>`;
+ const BLUE='#0754a4';
+ let out='';
+ // Branded header: logo/company identity on the left and blue bill title panel on the right.
+ out+=`<rect x="0" y="0" width="1240" height="18" fill="${BLUE}"/>`;
+ out+=`<rect x="0" y="18" width="1240" height="240" fill="#fff"/>`;
+ out+=`<polygon points="790,18 1240,18 1240,258 700,258" fill="${BLUE}"/>`;
+ out+=`<polygon points="790,18 835,18 745,258 700,258" fill="#22a8e0"/>`;
+ out+=`<image href="${BRAND_LOGO}" x="60" y="42" width="154" height="154" preserveAspectRatio="xMidYMid meet"/>`;
+ out+=L(235,91,st.company_name||'RBC company',{s:40,b:1,c:BLUE});
+ out+=L(235,128,st.company_slogan||'TOGETHER FOR A BETTER FUTURE',{s:18,b:1,c:'#315b86'});
+ out+=L(235,172,'✉  '+(st.company_email||'rbc.company@gmail.com'),{s:20});
+ out+=L(235,205,'☎  '+(st.company_phone||'+93702055715'),{s:20});
+ out+=L(235,238,'⌖  '+(st.company_address||'Kabul Tower, Kabul'),{s:19});
+ out+=R(1175,112,'بل فروش',{s:56,b:1,c:'#fff'});
+ out+=L(890,153,'SALES BILL',{s:22,b:1,c:'#d8edff'});
+ out+=L(890,196,(st.company_slogan||'TOGETHER FOR A BETTER FUTURE'),{s:15,c:'#d8edff'});
+ // Bill number and date.
+ out+=`<rect x="60" y="280" width="1120" height="84" rx="12" fill="#f2f8fc" stroke="#91bad4" stroke-width="2"/>`;
+ out+=R(1135,316,'شماره بل فروش: '+i.invoice_no,{s:24,b:1});
+ out+=R(1135,347,'تاریخ: '+i.date,{s:22});
+ // Customer details.
+ out+=`<rect x="60" y="384" width="1120" height="210" rx="10" fill="#f7fbfe" stroke="#79a7c6" stroke-width="2"/>`;
+ out+=`<path d="M860 384 H1180 V430 H830 Z" fill="${BLUE}"/>`;
+ out+=R(1150,416,'مشخصات مشتری',{s:25,b:1,c:'#fff'});
+ out+=R(1135,462,'نام مشتری: '+(i.customer_name||'—'),{s:23});
+ out+=R(1135,502,'شماره تماس: '+(i.customer_phone||'—'),{s:22});
+ const addrLines=wrap(i.customer_address||'—',900).slice(0,2);
+ addrLines.forEach((line,k)=>out+=R(1135,540+k*29,(k===0?'آدرس: ':'')+line,{s:21}));
+ // Ten-row sales table, expanding only when the sale contains more than ten lines.
+ const tableTop=620, x0=60, tableW=1120, headerH=62, rowH=53, rowCount=Math.max(10,d.items.length);
+ const edges=[60,300,520,690,1080,1180];
+ out+=`<rect x="${x0}" y="${tableTop}" width="${tableW}" height="${headerH}" rx="8" fill="${BLUE}"/>`;
+ const centers=[1130,885,605,410,180];
+ const headers=['شماره','تفصیل / توضیحات','تعداد','قیمت واحد ('+currency+')','مبلغ کل ('+currency+')'];
+ headers.forEach((h,k)=>out+=C(centers[k],tableTop+40,h,{s:k===1?20:19,b:1,c:'#fff'}));
+ let y=tableTop+headerH;
+ for(let n=0;n<rowCount;n++){
+  const item=d.items[n];
+  if(n%2)out+=`<rect x="${x0}" y="${y}" width="${tableW}" height="${rowH}" fill="#f4f9fc"/>`;
+  out+=`<rect x="${x0}" y="${y}" width="${tableW}" height="${rowH}" fill="none" stroke="#a9c6da" stroke-width="1"/>`;
+  for(const edge of edges.slice(1,-1))out+=`<line x1="${edge}" y1="${y}" x2="${edge}" y2="${y+rowH}" stroke="#a9c6da"/>`;
+  out+=C(1130,y+34,String(n+1),{s:20});
+  if(item){
+   const nameLines=wrap(item.product_name+(item.category?' | '+item.category:''),290).slice(0,2);
+   nameLines.forEach((line,k)=>out+=R(1060,y+28+k*24,line,{s:18}));
+   out+=C(605,y+34,String(item.qty)+' '+(item.unit||'عدد'),{s:19});
+   out+=C(410,y+34,fmt(item.price),{s:19});
+   out+=C(180,y+34,fmt(item.line_total),{s:19});
+  }
+  y+=rowH;
+ }
+ out+=`<rect x="60" y="${tableTop}" width="1120" height="${headerH+rowCount*rowH}" rx="8" fill="none" stroke="#7da8c6" stroke-width="2"/>`;
+ // Totals on the left, customer notes on the right.
+ const panelTop=y+30, panelH=238;
+ out+=`<rect x="60" y="${panelTop}" width="540" height="${panelH}" rx="10" fill="#eef6fb" stroke="#9abbd1" stroke-width="2"/>`;
+ out+=`<rect x="620" y="${panelTop}" width="560" height="${panelH}" rx="10" fill="#f8fbfd" stroke="#7da8c6" stroke-width="2"/>`;
+ const totals=[['مجموع',fmt(i.subtotal)],['تخفیف',fmt(i.discount)],['قابل پرداخت',fmt(i.total),'bold'],['پرداخت‌شده',fmt(paid)],['باقی بل فروش',fmt(balance)],['باقی‌مانده قبلی',fmt(previousBalance)]];
+ totals.forEach((r,k)=>{
+  const yy=panelTop+38+k*33;
+  if(r[2])out+=`<rect x="62" y="${yy-25}" width="536" height="34" fill="${BLUE}"/>`;
+  out+=R(570,yy,r[0]+':',{s:r[2]?21:19,b:!!r[2],c:r[2]?'#fff':'#244c73'});
+  out+=L(82,yy,fmt(r[1])+' '+currency,{s:r[2]?21:19,b:!!r[2],c:r[2]?'#fff':'#244c73'});
  });
- out+=`<line x1="60" y1="${rowTop}" x2="1180" y2="${rowTop}" stroke="#dce4f2"/>`;
-
- const tot=[
-  ["مجموع",fmt(i.subtotal)],
-  ["تخفیف",fmt(i.discount)],
-  ["مانده قبلی",fmt(previousBalance)],
-  ["قابل پرداخت",fmt(i.total),"b"],
-  ["پرداخت شده",fmt(paid)],
-  ["باقی‌مانده فاکتور",fmt(balance)],
-  ["مانده نهایی حساب",fmt(finalBalance),"r"]
- ];
- const totTop=rowTop+40;
- const rh=r=>r[2]?60:50;
- const totH=tot.reduce((a,r)=>a+rh(r),0)+30;
- out+=`<rect x="620" y="${totTop}" width="560" height="${totH}" rx="12" fill="#f3f6fc"/>`;
- let ty=totTop+15;
- tot.forEach(r=>{
-  const base=ty+rh(r)/2+9;
-  const o=r[2]==="b"?{s:30,b:1,c:BLUE}:r[2]==="r"?{s:28,b:1,c:"#a52626"}:{s:25};
-  out+=R(1150,base,r[0],o)+Lt(650,base,r[1]+" "+currency,o);
-  ty+=rh(r);
- });
-
- const signTop=totTop+totH+50;
- out+=`<rect x="640" y="${signTop}" width="540" height="150" rx="10" fill="none" stroke="#cbd5e6" stroke-width="2"/>`;
- out+=`<rect x="60" y="${signTop}" width="540" height="150" rx="10" fill="none" stroke="#cbd5e6" stroke-width="2"/>`;
- out+=C(910,signTop+45,"امضا و مهر فروشنده",{s:24,c:"#64748b"});
- out+=C(330,signTop+45,"امضای خریدار",{s:24,c:"#64748b"});
-
- const rulesLines=wrap(st.company_rules||"قوانین و شرایط فروش در تنظیمات وارد نشده است.",1080).slice(0,5);
- const H=signTop+150+120+Math.max(0,(rulesLines.length-2)*26);
- out+=C(620,signTop+150+45,(st.company_slogan||"TOGETHER FOR A BETTER FUTURE")+" — تشکر از خرید شما",{s:23,c:"#64748b"});
-  rulesLines.forEach((line,k)=>out+=C(620,signTop+150+82+k*26,(k===0?"قوانین و شرایط: ":"")+line,{s:18,c:"#64748b"}));
-
+ out+=R(1150,panelTop+38,'ملاحظات:',{s:22,b:1});
+ const noteLines=wrap(d.invoice.note||' ',470).slice(0,5);
+ noteLines.forEach((line,k)=>out+=R(1150,panelTop+76+k*30,line||'..................................................................',{s:18,c:'#456783'}));
+ for(let k=1;k<5;k++)out+=`<line x1="650" y1="${panelTop+82+k*30}" x2="1150" y2="${panelTop+82+k*30}" stroke="#d4e2ec" stroke-dasharray="3 5"/>`;
+ // Signature lines and footer contact strip.
+ const signTop=panelTop+panelH+34;
+ out+=`<line x1="720" y1="${signTop+48}" x2="1150" y2="${signTop+48}" stroke="#456783" stroke-width="2"/>`;
+ out+=`<line x1="90" y1="${signTop+48}" x2="520" y2="${signTop+48}" stroke="#456783" stroke-width="2"/>`;
+ out+=C(935,signTop+78,'مهر و امضای شرکت',{s:20,b:1});
+ out+=C(305,signTop+78,'امضای مشتری',{s:20,b:1});
+ const footerTop=signTop+112, H=footerTop+74;
+ out+=`<rect x="0" y="${footerTop}" width="1240" height="74" fill="${BLUE}"/>`;
+ out+=C(620,footerTop+30,(st.company_address||'Kabul Tower, Kabul')+'  |  '+(st.company_phone||'+93702055715')+'  |  '+(st.company_email||'rbc.company@gmail.com'),{s:17,b:1,c:'#fff'});
+ out+=C(620,footerTop+58,'TOGETHER FOR A BETTER FUTURE',{s:16,c:'#d8edff'});
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="${H}" viewBox="0 0 1240 ${H}"><rect width="100%" height="100%" fill="#fff"/>${out}</svg>`;
  return {svg,H};
 }
@@ -1893,14 +1912,14 @@ function invoiceData(s){
  let currentInvoiceDue=Math.max(0,num(s.total)-invoicePaid(s));
  let prevBalance=Number.isFinite(liveBalance)?Math.max(0,liveBalance-currentInvoiceDue):num(s.previousBalance);
  return {
-  invoice:{invoice_no:s.invoiceNo,date:s.date,customer_name:c?.name||'',customer_phone:c?.phone||'',customer_address:c?.address||'',
+  invoice:{invoice_no:s.invoiceNo,date:s.date,customer_name:c?.name||'',customer_phone:c?.phone||'',customer_address:c?.address||'',note:s.note||'',
    subtotal:s.totalBeforeDiscount,discount:s.discount,total:s.total,previous_balance:prevBalance},
   items:s.items.map(i=>{
    const product=db.products.find(p=>p.id===i.productId);
    return {product_name:saleItemName(i),category:product?.category||i.category||i.product_category||'',qty:i.qty,unit:i.unit||'عدد',price:i.price,line_total:i.qty*i.price};
   }),
   payments:[{amount:invoicePaid(s)}],
-  settings:{company_name:st.company_name,company_phone:st.company_phone,company_address:st.company_address,company_slogan:st.company_slogan,company_rules:st.company_rules,currency:st.currency||'AFN'}
+  settings:{company_name:st.company_name,company_phone:st.company_phone,company_email:st.company_email||'rbc.company@gmail.com',company_address:st.company_address,company_slogan:st.company_slogan,company_rules:st.company_rules,currency:st.currency||'AFN'}
  };
 }
 
@@ -2967,8 +2986,9 @@ function renderMonthly(){
 /* SETTINGS & ONLINE TEAM SYNC */
 function loadSettings(){
  $('sCompany').value=db.settings.company_name||'RBC Company';
- $('sPhone').value=db.settings.company_phone||'0702055715';
- $('sAddress').value=db.settings.company_address||'کابل‌تاور، کابل، افغانستان';
+ $('sPhone').value=db.settings.company_phone||'+93702055715';
+ $('sAddress').value=db.settings.company_address||'Kabul Tower, Kabul';
+ $('sEmail').value=db.settings.company_email||'rbc.company@gmail.com';
 	$('sSlogan').value=db.settings.company_slogan||'TOGETHER FOR A BETTER FUTURE';
 	$('sRules').value=db.settings.company_rules||'';
  $('sCurrency').value=db.settings.currency||'AFN';
@@ -2993,6 +3013,7 @@ async function saveSettings(){
  let company=$('sCompany').value.trim();
  let phone=$('sPhone').value.trim();
  let address=$('sAddress').value.trim();
+ let email=$('sEmail').value.trim();
 	let slogan=$('sSlogan').value.trim();
 	let rules=$('sRules').value.trim();
  let currency=$('sCurrency').value;
@@ -3002,6 +3023,7 @@ async function saveSettings(){
  let recNext=Number($('sRecNext').value);
 
  if(!company)return alert('نام شرکت را وارد کنید.');
+ if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return alert('ایمیل شرکت معتبر نیست.');
  if(!prefix)return alert('پیشوند فاکتور را وارد کنید.');
  if(!Number.isInteger(next)||next<1)return alert('شماره بعدی فاکتور باید عدد صحیح و بیشتر از صفر باشد.');
  if(!recPrefix)return alert('پیشوند رسید را وارد کنید.');
@@ -3010,6 +3032,7 @@ async function saveSettings(){
  db.settings.company_name=company;
  db.settings.company_phone=phone;
  db.settings.company_address=address;
+ db.settings.company_email=email;
 	db.settings.company_slogan=slogan;
 	db.settings.company_rules=rules;
  db.settings.currency=currency;
