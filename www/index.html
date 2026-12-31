@@ -842,7 +842,19 @@ function showPage(id,btn){
 }
 
 function customerName(id){return db.customers.find(x=>x.id===id)?.name||'مشتری حذف‌شده';}
-function customerSales(id){return activeOnly(db.sales).filter(s=>s.customerId===id).reduce((a,s)=>a+num(s.total),0);}
+function saleFinancials(s){
+ const items=Array.isArray(s?.items)?s.items:[];
+ const itemSubtotal=items.reduce((a,i)=>a+num(i.qty)*num(i.price),0);
+ const firstPositive=values=>values.map(Number).find(n=>Number.isFinite(n)&&n>0);
+ const storedSubtotal=firstPositive([s?.totalBeforeDiscount,s?.subtotal,s?.subTotal]);
+ const subtotal=storedSubtotal??itemSubtotal;
+ const discount=firstPositive([s?.discount,s?.discountAmount])??0;
+ const totals=[s?.total,s?.totalAmount,s?.grandTotal].map(Number);
+ const total=firstPositive([s?.total,s?.totalAmount,s?.grandTotal])??(subtotal>0?Math.max(0,subtotal-discount):(totals.find(Number.isFinite)??0));
+ const paid=firstPositive([s?.paid,s?.paidAmount,s?.amountPaid])??0;
+ return {subtotal,discount,total,paid};
+}
+function customerSales(id){return activeOnly(db.sales).filter(s=>s.customerId===id).reduce((a,s)=>a+saleFinancials(s).total,0);}
 function customerPayments(id){return activeOnly(db.payments).filter(p=>p.customerId===id).reduce((a,p)=>a+num(p.amount),0);}
 function customerPriorDebtRemaining(id){
  return activeOnly(db.priorDebts).filter(d=>d.customerId===id).reduce((a,d)=>a+Math.max(0,num(d.amount)-num(d.paid)),0);
@@ -853,7 +865,7 @@ function paymentAllocatedTotal(p){
 function paymentUnallocated(p){return Math.max(0,num(p?.amount)-paymentAllocatedTotal(p));}
 function customerBalance(id){
  let invoiceDue=activeOnly(db.sales).filter(s=>s.customerId===id)
-  .reduce((a,s)=>a+Math.max(0,num(s.total)-invoicePaid(s)),0);
+  .reduce((a,s)=>a+Math.max(0,saleFinancials(s).total-invoicePaid(s)),0);
  let independentPayments=activeOnly(db.payments)
   .filter(p=>p.customerId===id&&!p.invoiceId&&!p.saleId)
   .reduce((a,p)=>a+paymentUnallocated(p),0);
@@ -864,11 +876,11 @@ function priorDebtRemainingTotal(){return activeOnly(db.priorDebts).reduce((a,d)
 function unlinkedPriorDebtRemaining(){
  return activeOnly(db.priorDebts).filter(d=>!d.customerId||!activeOnly(db.customers).some(c=>c.id===d.customerId)).reduce((a,d)=>a+Math.max(0,num(d.amount)-num(d.paid)),0);
 }
-function totalSales(){return activeOnly(db.sales).reduce((a,s)=>a+num(s.total),0);}
-function totalPaid(){return activeOnly(db.sales).reduce((a,s)=>a+num(s.paid),0)+activeOnly(db.payments).reduce((a,p)=>a+num(p.amount),0)+activeOnly(db.priorDebts).reduce((a,d)=>a+num(d.paid),0);}
+function totalSales(){return activeOnly(db.sales).reduce((a,s)=>a+saleFinancials(s).total,0);}
+function totalPaid(){return activeOnly(db.sales).reduce((a,s)=>a+saleFinancials(s).paid,0)+activeOnly(db.payments).reduce((a,p)=>a+num(p.amount),0)+activeOnly(db.priorDebts).reduce((a,d)=>a+num(d.paid),0);}
 function totalDebt(){return activeOnly(db.customers).reduce((a,c)=>a+Math.max(0,customerBalance(c.id)),0)+unlinkedPriorDebtRemaining();}
 function totalExpenses(){return activeOnly(db.expenses).reduce((a,e)=>a+num(e.amount),0);}
-function grossProfit(){return activeOnly(db.sales).reduce((a,s)=>a+num(s.totalBeforeDiscount)-num(s.costTotal),0);}
+function grossProfit(){return activeOnly(db.sales).reduce((a,s)=>a+saleFinancials(s).subtotal-num(s.costTotal),0);}
 function netProfit(){return grossProfit()-totalExpenses();}
 function materialsSum(period){
  return activeOnly(db.materials).filter(m=>m.period===period).reduce((a,m)=>a+(num(m.qty)*num(m.price)),0);
@@ -961,7 +973,7 @@ function renderDashboard(){
  let list=activeOnly(db.sales).sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0)).slice(0,5);
  $('recentSales').innerHTML=list.length?table(
   ['فاکتور','مشتری','تاریخ','مبلغ'],
-  list.map(s=>[esc(s.invoiceNo),esc(customerName(s.customerId)),esc(s.date),money(s.total)])
+  list.map(s=>[esc(s.invoiceNo),esc(customerName(s.customerId)),esc(s.date),money(saleFinancials(s).total)])
  ):'<div class="empty">هنوز فاکتوری ثبت نشده است.</div>';
  renderNotifications();
  const ranked=activeOnly(db.customers).map(c=>({c,total:customerSales(c.id),balance:customerBalance(c.id)})).sort((a,b)=>b.total-a.total);
@@ -998,10 +1010,10 @@ function showCustomerProfile(id){
  const priorDebts=activeOnly(db.priorDebts).filter(d=>d.customerId===id).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
  const purchases=customerPurchaseRows(id);
  const phone=whatsappPhone(c.phone);
- const text=`سلام ${c.name}، خلاصه حساب شما از ${db.settings.company_name||'RBC Company'}: مجموع خرید ${money(customerSales(id))}، پرداخت ${money(sales.reduce((a,s)=>a+num(s.paid),0)+payments.reduce((a,p)=>a+num(p.amount),0))}، باقی‌مانده ${money(customerBalance(id))}.`;
+ const text=`سلام ${c.name}، خلاصه حساب شما از ${db.settings.company_name||'RBC Company'}: مجموع خرید ${money(customerSales(id))}، پرداخت ${money(sales.reduce((a,s)=>a+saleFinancials(s).paid,0)+payments.reduce((a,p)=>a+num(p.amount),0))}، باقی‌مانده ${money(customerBalance(id))}.`;
  const href=whatsappBusinessUrl(phone,text);
- const paidTotal=sales.reduce((a,s)=>a+num(s.paid),0)+payments.reduce((a,p)=>a+num(p.amount),0)+priorDebts.reduce((a,d)=>a+num(d.paid),0);
- const invoiceRows=sales.map(s=>[esc(s.invoiceNo),esc(s.date),money(s.total),money(invoicePaid(s)),money(Math.max(0,s.total-invoicePaid(s))),'<button class="btn small" onclick="showInvoice(\''+s.id+'\')">مشاهده فاکتور</button>']);
+ const paidTotal=sales.reduce((a,s)=>a+saleFinancials(s).paid,0)+payments.reduce((a,p)=>a+num(p.amount),0)+priorDebts.reduce((a,d)=>a+num(d.paid),0);
+ const invoiceRows=sales.map(s=>[esc(s.invoiceNo),esc(s.date),money(saleFinancials(s).total),money(invoicePaid(s)),money(Math.max(0,saleFinancials(s).total-invoicePaid(s))),'<button class="btn small" onclick="showInvoice(\''+s.id+'\')">مشاهده فاکتور</button>']);
  const paymentRows=payments.map(p=>[esc(getReceiptNo(p)),esc(p.date),money(p.amount),esc(p.note||'بدون توضیح'),'<button class="btn small" onclick="showReceipt(\''+p.id+'\')">مشاهده رسید</button>']);
  const debtRows=priorDebts.map(d=>[esc(d.date),money(d.amount),money(d.paid),money(Math.max(0,num(d.amount)-num(d.paid))),esc(d.note||'قرض سابقه')]);
  $('customerProfileContent').innerHTML=`<div class="profile-head"><div class="profile-title">${customerAvatar(c)}<div><h3>نمایه مشتری: ${esc(c.name)}</h3><small>شماره: ${esc(c.phone||'ثبت نشده')} | آدرس: ${esc(c.address||'ثبت نشده')} | ثبت‌شده توسط: ${esc(c.createdBy||'سیستم')}</small></div></div><div class="actions"><button class="btn" onclick="shareCustomerPhotoToWhatsAppBusiness('${id}')">ارسال عکس با WhatsApp Business</button><button class="btn gray" onclick="showPage('customers')">بازگشت به مشتریان</button></div></div><div class="card"><h3>معلومات کامل مشتری</h3><p><strong>نام:</strong> ${esc(c.name)}</p><p><strong>شماره تماس:</strong> ${esc(c.phone||'ثبت نشده')}</p><p><strong>آدرس:</strong> ${esc(c.address||'ثبت نشده')}</p><p><strong>یادداشت:</strong> ${esc(c.note||'یادداشتی ثبت نشده است.')}</p></div><div class="grid profile-grid" style="margin-top:10px"><div class="stat"><small>مجموع خرید</small><strong>${money(customerSales(id))}</strong></div><div class="stat"><small>مجموع پرداخت</small><strong>${money(paidTotal)}</strong></div><div class="stat"><small>باقی‌داری کل</small><strong>${money(customerBalance(id))}</strong></div><div class="stat"><small>قرض سابقه باقی‌مانده</small><strong>${money(customerPriorDebtRemaining(id))}</strong></div><div class="stat"><small>تعداد فاکتورها</small><strong>${sales.length}</strong></div><div class="stat"><small>تعداد رسیدها</small><strong>${payments.length}</strong></div></div><div class="card"><h3>مقدار تخته‌ها و اجناس خریداری‌شده</h3>${purchases.length?table(['جنس / اندازه','مجموع تعداد'],purchases.map(x=>[esc(x.name),x.qty])):'<div class="empty">برای این مشتری سابقه خریدی موجود نیست.</div>'}</div><div class="card"><h3>تمام فاکتورهای مربوط به مشتری</h3>${invoiceRows.length?table(['شماره فاکتور','تاریخ','مجموع','پرداخت','باقی فاکتور','عملیات'],invoiceRows):'<div class="empty">فاکتوری برای این مشتری ثبت نشده است.</div>'}</div><div class="card"><h3>تمام رسیدها و پرداخت‌ها</h3>${paymentRows.length?table(['شماره رسید','تاریخ','مبلغ','توضیحات','عملیات'],paymentRows):'<div class="empty">رسیدی برای این مشتری ثبت نشده است.</div>'}</div><div class="card"><h3>بدهی‌ها و قرض‌های سابقه</h3>${debtRows.length?table(['تاریخ','مبلغ بدهی','پرداخت‌شده','باقی‌مانده','توضیحات'],debtRows):'<div class="empty">بدهی سابقه‌ای برای این مشتری ثبت نشده است.</div>'}`;
@@ -1594,7 +1606,7 @@ function editInvoice(id){
  $('saleInvoiceNo').value=s.invoiceNo||'';
  $('saleDate').value=s.date;
  $('saleDiscount').value=num(s.discount);
- $('salePaid').value=num(s.paid);
+ $('salePaid').value=saleFinancials(s).paid;
  $('saleNote').value=s.note||'';
  $('salePageTitle').textContent='اصلاح بل فروش '+s.invoiceNo;
  $('editSaleNotice').style.display='block';
@@ -1725,7 +1737,7 @@ function completeSale(){
 
 /* INVOICES */
 function invoicePaid(s){
- return num(s.paid)+activeOnly(db.payments).reduce((a,p)=>{
+ return saleFinancials(s).paid+activeOnly(db.payments).reduce((a,p)=>{
   if(p.invoiceId===s.id)return a+num(p.amount);
   if(Array.isArray(p.allocations))return a+p.allocations.filter(x=>x.invoiceId===s.id).reduce((b,x)=>b+num(x.amount),0);
   return a;
@@ -1778,8 +1790,8 @@ function renderInvoices(){
    const date=String(s.date||'');
    return (!search||haystack.includes(search))&&(!from||date>=from)&&(!to||date<=to);
   });
- const sum=list.reduce((total,s)=>total+num(s.total),0);
- const remaining=list.reduce((total,s)=>total+Math.max(0,num(s.total)-invoicePaid(s)),0);
+ const sum=list.reduce((total,s)=>total+saleFinancials(s).total,0);
+ const remaining=list.reduce((total,s)=>total+Math.max(0,saleFinancials(s).total-invoicePaid(s)),0);
  if($('invoiceHistoryMeta'))$('invoiceHistoryMeta').innerHTML=`نمایش ${list.length} بل فروش | مجموع قابل پرداخت: <strong>${money(sum)}</strong> | باقی‌مانده: <strong>${money(remaining)}</strong>`;
  const admin=isAdmin();
  $('invoiceList').innerHTML=list.length?table(
@@ -1788,10 +1800,10 @@ function renderInvoices(){
    '<strong>'+esc(s.invoiceNo)+'</strong>',
    esc(customerName(s.customerId)),
    esc(s.date),
-   money(s.total),
+   money(saleFinancials(s).total),
    money(invoicePaid(s)),
-   money(Math.max(0,s.total-invoicePaid(s))),
-   Math.max(0,num(s.total)-invoicePaid(s))<=0
+   money(Math.max(0,saleFinancials(s).total-invoicePaid(s))),
+   Math.max(0,saleFinancials(s).total-invoicePaid(s))<=0
     ? '<span class="badge b-cur">تسویه کامل</span>'
     : '<span class="badge b-prev">باقی‌دار</span>',
    '<div class="actions">'+
@@ -1877,19 +1889,19 @@ function buildInvoiceSvg(d){
   }
   y+=rowH;
  }
- out+=`<rect x="60" y="${tableTop}" width="1120" height="${headerH+rowCount*rowH}" rx="8" fill="none" stroke="#7da8c6" stroke-width="2"/>`;
- // Totals on the left, customer notes on the right.
- const panelTop=y+30, panelH=238;
- out+=`<rect x="60" y="${panelTop}" width="540" height="${panelH}" rx="10" fill="#eef6fb" stroke="#9abbd1" stroke-width="2"/>`;
- out+=`<rect x="620" y="${panelTop}" width="560" height="${panelH}" rx="10" fill="#f8fbfd" stroke="#7da8c6" stroke-width="2"/>`;
- const totals=[['مجموع',fmt(i.subtotal)],['تخفیف',fmt(i.discount)],['قابل پرداخت',fmt(i.total),'bold'],['پرداخت‌شده',fmt(paid)],['باقی بل فروش',fmt(balance)],['باقی‌مانده قبلی',fmt(previousBalance)]];
- totals.forEach((r,k)=>{
-  const yy=panelTop+38+k*33;
-  if(r[2])out+=`<rect x="62" y="${yy-25}" width="536" height="34" fill="${BLUE}"/>`;
-  out+=R(570,yy,r[0]+':',{s:r[2]?21:19,b:!!r[2],c:r[2]?'#fff':'#244c73'});
-  out+=L(82,yy,fmt(r[1])+' '+currency,{s:r[2]?21:19,b:!!r[2],c:r[2]?'#fff':'#244c73'});
- });
- out+=R(1150,panelTop+38,'ملاحظات:',{s:22,b:1});
+	 out+=`<rect x="60" y="${tableTop}" width="1120" height="${headerH+rowCount*rowH}" rx="8" fill="none" stroke="#7da8c6" stroke-width="2"/>`;
+	 // Totals on the left, customer notes on the right.
+	 const panelTop=y+30, panelH=238;
+	 out+=`<rect x="60" y="${panelTop}" width="540" height="${panelH}" rx="10" fill="#eef6fb" stroke="#9abbd1" stroke-width="2"/>`;
+	 out+=`<rect x="620" y="${panelTop}" width="560" height="${panelH}" rx="10" fill="#f8fbfd" stroke="#7da8c6" stroke-width="2"/>`;
+	 const totals=[['مجموع',i.subtotal],['تخفیف',i.discount],['قابل پرداخت',i.total,'bold'],['پرداخت‌شده',paid],['باقی بل فروش',balance],['باقی‌مانده قبلی',previousBalance]];
+	 totals.forEach((r,k)=>{
+	  const yy=panelTop+38+k*33;
+	  if(r[2])out+=`<rect x="62" y="${yy-25}" width="536" height="34" fill="${BLUE}"/>`;
+	  out+=R(570,yy,r[0]+':',{s:r[2]?21:19,b:!!r[2],c:r[2]?'#fff':'#244c73'});
+	  out+=L(82,yy,fmt(r[1])+' '+currency,{s:r[2]?21:19,b:!!r[2],c:r[2]?'#fff':'#244c73'});
+	 });
+	 out+=R(1150,panelTop+38,'ملاحظات:',{s:22,b:1});
  const noteLines=wrap(d.invoice.note||' ',470).slice(0,5);
  noteLines.forEach((line,k)=>out+=R(1150,panelTop+76+k*30,line||'..................................................................',{s:18,c:'#456783'}));
  for(let k=1;k<5;k++)out+=`<line x1="650" y1="${panelTop+82+k*30}" x2="1150" y2="${panelTop+82+k*30}" stroke="#d4e2ec" stroke-dasharray="3 5"/>`;
@@ -1910,12 +1922,13 @@ function buildInvoiceSvg(d){
 function invoiceData(s){
  let c=db.customers.find(x=>x.id===s.customerId);
  let st=db.settings;
+ const financial=saleFinancials(s);
  let liveBalance=s.customerId?customerBalance(s.customerId):0;
- let currentInvoiceDue=Math.max(0,num(s.total)-invoicePaid(s));
+ let currentInvoiceDue=Math.max(0,financial.total-invoicePaid(s));
  let prevBalance=Number.isFinite(liveBalance)?Math.max(0,liveBalance-currentInvoiceDue):num(s.previousBalance);
  return {
   invoice:{invoice_no:s.invoiceNo,date:s.date,customer_name:c?.name||'',customer_phone:c?.phone||'',customer_address:c?.address||'',note:s.note||'',
-   subtotal:s.totalBeforeDiscount,discount:s.discount,total:s.total,previous_balance:prevBalance},
+   subtotal:financial.subtotal,discount:financial.discount,total:financial.total,previous_balance:prevBalance},
   items:s.items.map(i=>{
    const product=db.products.find(p=>p.id===i.productId);
    return {product_name:saleItemName(i),category:product?.category||i.category||i.product_category||'',qty:i.qty,unit:i.unit||'عدد',price:i.price,line_total:i.qty*i.price};
@@ -2164,8 +2177,8 @@ async function openWhatsAppBusiness(phone,text){
 function shareInvoiceWhatsAppBusiness(){
  const s=db.sales.find(x=>x.id===currentInvoiceId); if(!s)return;
  const c=db.customers.find(x=>x.id===s.customerId); const phone=whatsappPhone(c?.phone);
- const due=Math.max(0,num(s.total)-invoicePaid(s));
- const text=`سلام ${c?.name||'مشتری گرامی'}، فاکتور ${s.invoiceNo} از ${db.settings.company_name||'RBC Company'} به مبلغ ${money(s.total)} صادر شد. پرداخت‌شده: ${money(invoicePaid(s))}، باقی‌مانده: ${money(due)}. تاریخ: ${s.date}`;
+ const due=Math.max(0,saleFinancials(s).total-invoicePaid(s));
+ const text=`سلام ${c?.name||'مشتری گرامی'}، فاکتور ${s.invoiceNo} از ${db.settings.company_name||'RBC Company'} به مبلغ ${money(saleFinancials(s).total)} صادر شد. پرداخت‌شده: ${money(invoicePaid(s))}، باقی‌مانده: ${money(due)}. تاریخ: ${s.date}`;
  openWhatsAppBusiness(phone,text);
 }
 
@@ -2230,7 +2243,7 @@ function calculateReceiptAllocations(p){
  let sales=activeOnly(db.sales)
   .filter(s=>s.customerId===p.customerId&&(!p.date||!s.date||String(s.date)<=String(p.date)))
   .sort((a,b)=>String(a.date||'9999-99-99').localeCompare(String(b.date||'9999-99-99'))||(Number(a.createdAt)||0)-(Number(b.createdAt)||0)||String(a.id).localeCompare(String(b.id)));
- let due=new Map(sales.map(s=>[s.id,Math.max(0,num(s.total)-num(s.paid)-activeOnly(db.payments)
+ let due=new Map(sales.map(s=>[s.id,Math.max(0,saleFinancials(s).total-saleFinancials(s).paid-activeOnly(db.payments)
   .filter(x=>x.id!==p.id&&x.invoiceId===s.id)
   .reduce((a,x)=>a+num(x.amount),0))]));
  let previous=activeOnly(db.payments).filter(x=>x.id!==p.id&&x.customerId===p.customerId&&!x.invoiceId&&!x.saleId&&
@@ -2271,8 +2284,8 @@ function computeReceiptInvoiceDetails(p){
  let openInvoices=[];
 
  custSales.forEach(s=>{
-  let paidBeforeThis=num(s.paid)+db.payments.filter(x=>x.invoiceId===s.id&&x.id!==p.id&&((Number(x.createdAt)||0)<=(Number(p.createdAt)||0))).reduce((a,x)=>a+num(x.amount),0);
-  let dueBeforeThis=Math.max(0,num(s.total)-paidBeforeThis);
+  let paidBeforeThis=saleFinancials(s).paid+db.payments.filter(x=>x.invoiceId===s.id&&x.id!==p.id&&((Number(x.createdAt)||0)<=(Number(p.createdAt)||0))).reduce((a,x)=>a+num(x.amount),0);
+  let dueBeforeThis=Math.max(0,saleFinancials(s).total-paidBeforeThis);
   if(dueBeforeThis>0){
    let autoCovered=Math.min(dueBeforeThis,priorPool);
    priorPool=Math.max(0,priorPool-autoCovered);
@@ -2528,7 +2541,7 @@ function renderLedger(){
  <div class="grid">
   <div class="stat"><small>مجموع خرید</small><strong>${money(customerSales(id))}</strong></div>
   <div class="stat"><small>قرض سابقه باقی‌مانده</small><strong>${money(customerPriorDebtRemaining(id))}</strong></div>
-  <div class="stat"><small>مجموع پرداخت‌ها</small><strong>${money(sales.reduce((a,s)=>a+num(s.paid),0)+customerPayments(id))}</strong></div>
+  <div class="stat"><small>مجموع پرداخت‌ها</small><strong>${money(sales.reduce((a,s)=>a+saleFinancials(s).paid,0)+customerPayments(id))}</strong></div>
   <div class="stat"><small>باقی‌داری کل</small><strong>${money(customerBalance(id))}</strong></div>
  </div>`;
 
@@ -2546,7 +2559,7 @@ function renderLedger(){
   rows.push([
    esc(s.date),
    'فروش '+esc(s.invoiceNo),
-   money(s.total),
+   money(saleFinancials(s).total),
    '<button class="btn small" onclick="showInvoice(\''+s.id+'\')">مشاهده</button>'
   ]);
  });
@@ -2974,13 +2987,13 @@ function renderReports(){
  let sales=rangeFilter(activeOnly(db.sales||[]),from,to,'date');
  let expenses=rangeFilter(activeOnly(db.expenses||[]),from,to,'date');
  let payments=rangeFilter(activeOnly(db.payments||[]),from,to,'date');
- let amount=sales.reduce((a,s)=>a+num(s.total),0);
+ let amount=sales.reduce((a,s)=>a+saleFinancials(s).total,0);
  let cost=sales.reduce((a,s)=>a+num(s.costTotal),0);
  let exp=expenses.reduce((a,e)=>a+num(e.amount),0);
- let paid=payments.reduce((a,p)=>a+num(p.amount),0)+sales.reduce((a,s)=>a+num(s.paid),0);
+ let paid=payments.reduce((a,p)=>a+num(p.amount),0)+sales.reduce((a,s)=>a+saleFinancials(s).paid,0);
  let debt=activeOnly(db.customers).reduce((a,c)=>a+Math.max(0,customerBalance(c.id)),0);
  const debtors=activeOnly(db.customers).filter(c=>customerBalance(c.id)>0).sort((a,b)=>customerBalance(b.id)-customerBalance(a.id));
- const saleRows=sales.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(s=>[esc(s.invoiceNo||'—'),esc(customerName(s.customerId)),esc(s.date||'—'),money(s.total),money(s.paid)]);
+ const saleRows=sales.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(s=>[esc(s.invoiceNo||'—'),esc(customerName(s.customerId)),esc(s.date||'—'),money(saleFinancials(s).total),money(saleFinancials(s).paid)]);
  const expenseRows=expenses.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(e=>[esc(e.date||'—'),esc(e.title||e.name||'هزینه'),money(e.amount)]);
  reportEl.innerHTML=`
  <div class="grid">
@@ -3003,7 +3016,7 @@ function renderMonthly(){
  let map={};
  activeOnly(db.sales||[]).forEach(s=>{
   let m=(s.date||'').slice(0,7);
-  if(m)map[m]=(map[m]||0)+num(s.total);
+  if(m)map[m]=(map[m]||0)+saleFinancials(s).total;
  });
  let keys=Object.keys(map).sort().reverse();
  $('monthlyReport').innerHTML=keys.length?table(['ماه','مجموع فروش'],keys.map(k=>[k,money(map[k])])):'<div class="empty">گزارش موجود نیست.</div>';
