@@ -3268,36 +3268,66 @@ async function downloadBackup(){
  const blob=new Blob([data],{type:'application/json;charset=utf-8'});
  try{
   const cap=window.Capacitor,P=cap&&cap.Plugins;
-  if(isNativeApp()&&P&&P.Filesystem){
+  if(isNativeApp()){
+   const fs=P&&P.Filesystem,share=P&&P.Share;
+   if(!fs||typeof fs.writeFile!=='function')throw new Error('ماژول ذخیره‌سازی فایل در برنامه فعال نیست.');
    const b64=await blobToBase64(blob);
    const dirs=cap.FilesystemDirectory||{};
-   let result=null,lastErr=null,chosen=null;
-   for(const candidate of [
-    {directory:dirs.Documents||'DOCUMENTS',path:'RBC Company/Backups/'+filename},
-    {directory:dirs.Data||'DATA',path:'RBC Company/Backups/'+filename},
-    {directory:dirs.Cache||'CACHE',path:filename}
-   ]){
-    try{result=await P.Filesystem.writeFile({path:candidate.path,data:b64,directory:candidate.directory,recursive:true});chosen=candidate;break;}catch(e){lastErr=e;}
+   const cacheDir=dirs.Cache||'CACHE',docsDir=dirs.Documents||'DOCUMENTS';
+   const cachePath='RBC Company/Backups/'+filename;
+   const shareFile=await fs.writeFile({path:filename,data:b64,directory:cacheDir,recursive:true});
+   let shareUri=shareFile&&shareFile.uri;
+   if(!shareUri&&typeof fs.getUri==='function'){
+    const uriResult=await fs.getUri({path:filename,directory:cacheDir});
+    shareUri=uriResult&&uriResult.uri;
    }
-   if(!result)throw lastErr||new Error('ذخیره فایل در دستگاه ناموفق بود');
-   if(P.Share){
-    let uri=result.uri;
-    if(!uri&&P.Filesystem.getUri&&chosen){const u=await P.Filesystem.getUri({path:chosen.path,directory:chosen.directory});uri=u.uri;}
-    if(uri)await P.Share.share({title:'پشتیبان RBC',text:'فایل پشتیبان اطلاعات RBC',url:uri,files:[uri],dialogTitle:'اشتراک‌گذاری پشتیبان'});
+   if(!shareUri)throw new Error('نشانی فایل پشتیبان برای اشتراک‌گذاری ساخته نشد.');
+
+   let savedOnDevice=false,deviceSaveError=null;
+   try{
+    if(typeof fs.requestPermissions==='function'){
+     const permission=await fs.requestPermissions();
+     if(permission&&permission.publicStorage==='denied')throw new Error('اجازهٔ ذخیره در پوشهٔ اسناد داده نشد.');
+    }
+    await fs.writeFile({path:cachePath,data:b64,directory:docsDir,recursive:true});
+    savedOnDevice=true;
+   }catch(e){deviceSaveError=e;}
+
+   if(share&&typeof share.share==='function'){
+    await share.share({title:'پشتیبان RBC',text:'برای ذخیرهٔ دائمی، Files یا فضای ابری را انتخاب کنید.',files:[shareUri],dialogTitle:'ذخیره/اشتراک‌گذاری پشتیبان'});
+    alert(savedOnDevice
+     ?'فایل پشتیبان آماده شد. یک نسخه نیز در Documents/RBC Company/Backups ذخیره شد. برای نگهداری بیرون از برنامه، در پنجرهٔ اشتراک‌گذاری Files یا فضای ابری را انتخاب کنید.'
+     :'پنجرهٔ اشتراک‌گذاری باز شد. برای اینکه پشتیبان واقعاً ذخیره شود، Files یا فضای ابری را انتخاب کنید.'+(deviceSaveError?'\nذخیرهٔ نسخهٔ محلی ممکن نشد: '+deviceSaveError.message:''));
+    return;
    }
-   alert('پشتیبان با موفقیت در دستگاه ذخیره شد: '+filename);
-   return;
+   if(savedOnDevice){
+    alert('فایل پشتیبان در Documents/RBC Company/Backups ذخیره شد: '+filename+'\nبرای نگهداری دائمی، آن را به فضای ابری یا دستگاه دیگری منتقل کنید.');
+    return;
+   }
+   throw deviceSaveError||new Error('ابزار اشتراک‌گذاری در این نسخهٔ برنامه فعال نیست.');
   }
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';
   document.body.appendChild(a);a.click();
-  setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},2000);
-  alert('فایل پشتیبان دانلود شد. پوشه Downloads را بررسی کنید.');
+  setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},60000);
+  alert('دانلود پشتیبان آغاز شد. پوشهٔ Downloads را بررسی کنید.');
  }catch(e){
   console.error('backup failed',e);
-  // Last-resort fallback: open the JSON in a new tab so it can still be saved manually.
-  try{window.open(URL.createObjectURL(blob),'_blank');}catch(_e){}
-  alert('ذخیره خودکار پشتیبان ناموفق شد. فایل در پنجره جدید باز شد؛ آن را ذخیره کنید.');
+  if(isNativeApp()){
+   alert('پشتیبان‌گیری انجام نشد: '+(e&&e.message?e.message:'خطای ناشناخته')+'\nلطفاً دوباره تلاش کنید؛ اگر تکرار شد، برنامه را به آخرین نسخه به‌روزرسانی کنید.');
+   return;
+  }
+  // Browser fallback: trigger a direct file download instead of opening a popup.
+  try{
+   const fallbackUrl=URL.createObjectURL(blob),fallback=document.createElement('a');
+   fallback.href=fallbackUrl;fallback.download=filename;fallback.style.display='none';
+   document.body.appendChild(fallback);fallback.click();
+   setTimeout(()=>{fallback.remove();URL.revokeObjectURL(fallbackUrl);},60000);
+   alert('دانلود پشتیبان آغاز شد. پوشهٔ Downloads را بررسی کنید.');
+  }catch(fallbackError){
+   console.error('backup download fallback failed',fallbackError);
+   alert('ذخیرهٔ پشتیبان ناموفق شد: '+(fallbackError&&fallbackError.message?fallbackError.message:'خطای ناشناخته'));
+  }
  }
 }
 
