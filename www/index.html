@@ -354,10 +354,12 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 
 <section id="reports" class="page">
 <h3>گزارشات مالی</h3>
+<div class="notice">بازهٔ تاریخ را انتخاب و گزارش را نمایش دهید. عکس خلاصه از طریق پیش‌نمایش قابل ذخیره یا اشتراک است؛ فایل CSV نیز برای دانلود یا اشتراک آماده می‌شود.</div>
 <div class="card">
-<label>از تاریخ</label><input type="date" id="rFrom">
-<label>تا تاریخ</label><input type="date" id="rTo">
-<button class="btn" onclick="renderReports()">نمایش گزارش</button>
+<label>از تاریخ</label><input type="date" id="rFrom" onchange="renderReports()">
+<label>تا تاریخ</label><input type="date" id="rTo" onchange="renderReports()">
+<div class="actions"><button class="btn" onclick="renderReports()">نمایش گزارش</button><button class="btn purple" onclick="exportFinancialReportPhoto()">ساخت عکس خلاصهٔ گزارش</button><button class="btn orange" onclick="exportFinancialReportCsv()">دانلود / اشتراک گزارش CSV</button></div>
+<div id="reportActionStatus" class="notice" role="status" aria-live="polite">برای دیدن گزارش، تاریخ را انتخاب کنید یا «نمایش گزارش» را بزنید.</div>
 <div id="reportResult"></div>
 </div>
 <div class="card"><h3>گزارش ماهانه</h3><div id="monthlyReport"></div></div>
@@ -434,7 +436,7 @@ footer{text-align:center;color:#8793a2;padding:20px;font-size:12px}
 <section id="notifications" class="page">
 <h3>اعلانات و یادآوری‌های روزانه</h3>
 <div class="notice">این بخش یادآوری‌های حساب را از اطلاعات ذخیره‌شدهٔ دستگاه می‌سازد و بدون اینترنت هم کار می‌کند. اعلان موبایل فقط روی همین گوشی نمایش داده می‌شود؛ با لمس آن، این صفحه باز می‌گردد.</div>
-<div class="card"><div id="notificationStatus"></div><div class="notification-device"><h4>اعلان روزانه روی موبایل شما</h4><p>در صورت فعال‌سازی و دادن مجوز اندروید، هر روز ساعت ۹:۰۰ صبح به وقت گوشی، تعداد مشتریان بدهکار و مجموع باقی‌مانده به شکل اعلان سیستمی نمایش داده می‌شود. اگر بدهی باقی نمانده باشد، اعلانی فرستاده نمی‌شود.</p><div class="actions"><button type="button" class="btn green" onclick="enableDeviceNotifications()">فعال‌کردن اعلان موبایل</button><button type="button" class="btn gray" onclick="disableDeviceNotifications()">خاموش‌کردن</button><button type="button" class="btn small" onclick="testDeviceNotification()">آزمایش اعلان</button></div><div id="deviceNotificationStatus" class="notification-device-status" role="status" aria-live="polite"></div></div><div id="notificationList"></div></div>
+<div class="card"><div id="notificationStatus"></div><div class="notification-device"><h4>پیام‌های اعلانی روزانه روی موبایل شما</h4><p>با اجازهٔ اندروید، هر روز ساعت ۹:۰۰ صبح به وقت گوشی، پیام حساب‌ها روی همین دستگاه می‌آید. در پیش‌نمایش، نام مشتری و باقی‌مانده دیده می‌شود؛ اعلان را گسترش دهید تا فهرست مشتریان، مجموع خرید و ماندهٔ هر حساب را بخوانید. لمس اعلان، فهرست کامل را در برنامه باز می‌کند. اگر بدهی موجود نباشد، اعلانی فرستاده نمی‌شود. نمایش محتوا روی صفحهٔ قفل نیز تابع تنظیمات حریم خصوصی گوشی است.</p><div class="actions"><button type="button" class="btn green" onclick="enableDeviceNotifications()">فعال‌کردن اعلان موبایل</button><button type="button" class="btn gray" onclick="disableDeviceNotifications()">خاموش‌کردن</button><button type="button" class="btn small" onclick="testDeviceNotification()">آزمایش پیام کامل</button></div><div id="deviceNotificationStatus" class="notification-device-status" role="status" aria-live="polite"></div></div><div id="notificationList"></div></div>
 </section>
 
 <section id="customerProfile" class="page">
@@ -1058,7 +1060,12 @@ function deviceNotificationSummary(){
  if(!debtors.length)return null;
  const total=debtors.reduce((sum,x)=>sum+x.balance,0);
  const count=debtors.length;
- return {title:'یادآوری روزانه RBC',body:`${count} مشتری باقی‌ماندهٔ حساب دارند؛ مجموع باقی‌مانده: ${money(total)}.`,largeBody:`${count} مشتری حساب باقی‌مانده دارند. مجموع ماندهٔ حساب‌ها: ${money(total)}. برای دیدن جزئیات، این اعلان را لمس کنید.`,summaryText:'جزئیات در برنامهٔ RBC'};
+ const preview=debtors.slice(0,2).map(x=>`${x.c.name||'مشتری'}: باقی‌مانده ${money(x.balance)} افغانی`).join('؛ ');
+ const previewMore=count>2?`؛ و ${count-2} مشتری دیگر`:'';
+ const lines=debtors.slice(0,25).map((x,i)=>`${i+1}. ${x.c.name||'مشتری'} — مجموع خرید: ${money(x.total)} افغانی؛ باقی‌مانده: ${money(x.balance)} افغانی`);
+ if(count>lines.length)lines.push(`… و ${count-lines.length} مشتری دیگر؛ برای دیدن همهٔ حساب‌ها، اعلان را لمس کنید.`);
+ const detail=`سلام! گزارش حساب‌های امروز RBC:\n\n${lines.join('\n')}\n\nتعداد مشتریان بدهکار: ${count}\nمجموع باقی‌مانده: ${money(total)} افغانی.`;
+ return {title:'پیام حساب‌های RBC',body:`${preview}${previewMore}. مجموع باقی‌مانده: ${money(total)} افغانی.`,largeBody:detail,summaryText:`${count} مشتری بدهکار | ${money(total)} افغانی`};
 }
 async function refreshDeviceNotificationStatus(){
  const target=$('deviceNotificationStatus');if(!target)return;
@@ -1067,8 +1074,8 @@ async function refreshDeviceNotificationStatus(){
  try{
   const permission=await plugin.checkPermissions();
   if(permission.display!=='granted')target.textContent='مجوز اعلان اندروید داده نشده است. برای فعال‌سازی، دکمهٔ «فعال‌کردن اعلان موبایل» را بزنید.';
-  else if(deviceNotificationsEnabled())target.textContent='اعلان روزانه فعال است؛ هر روز ساعت ۹:۰۰ صبح، در صورت وجود بدهی، روی این گوشی نمایش داده می‌شود.';
-  else target.textContent='اعلان موبایل خاموش است؛ با فعال‌کردن آن، برنامه هر روز وضعیت حساب‌ها را یادآوری می‌کند.';
+  else if(deviceNotificationsEnabled())target.textContent='اعلان پیام‌مانند روزانه فعال است؛ هر روز ساعت ۹:۰۰ صبح، نام مشتریان بدهکار، مجموع خرید و باقی‌ماندهٔ حساب‌ها نمایش داده می‌شود. اعلان را گسترش دهید تا جزئیات را بخوانید.';
+  else target.textContent='اعلان موبایل خاموش است؛ با فعال‌کردن آن، متن پیام همراه با نام مشتریان بدهکار و مبلغ‌های حساب نمایش داده می‌شود.';
  }catch(e){target.textContent='وضعیت مجوز اعلان موبایل قابل بررسی نیست.';}
 }
 async function synchronizeDailyDeviceNotification(){
@@ -1098,7 +1105,7 @@ async function enableDeviceNotifications(){
   localStorage.setItem(DEVICE_NOTIFICATION_PREF_KEY,'1');
   await synchronizeDailyDeviceNotification();
   await refreshDeviceNotificationStatus();
-  alert('اعلان روزانه روی این گوشی فعال شد. زمان نمایش: ساعت ۹:۰۰ صبح به وقت گوشی.');
+  alert('پیام‌های اعلانی روزانه روی این گوشی فعال شد. هر روز ساعت ۹:۰۰ صبح، اعلان را گسترش دهید تا نام مشتریان و جزئیات حساب را بخوانید.');
  }catch(e){console.error('Enabling device notifications failed',e);alert('فعال‌سازی اعلان موبایل موفق نشد. مجوز اعلان را در تنظیمات اندروید بررسی کنید.');}
 }
 async function disableDeviceNotifications(){
@@ -1113,8 +1120,8 @@ async function testDeviceNotification(){
  try{
   const permission=await plugin.checkPermissions();
   if(permission.display!=='granted'){alert('ابتدا اعلان موبایل را فعال کنید و مجوز اندروید را بدهید.');return;}
-  await plugin.schedule({notifications:[{id:TEST_DEVICE_NOTIFICATION_ID,title:'آزمایش اعلان RBC',body:'اعلان‌های موبایل برنامهٔ RBC فعال است.',channelId:'default',schedule:{at:new Date(Date.now()+5000)}}]});
-  alert('اعلان آزمایشی تا چند ثانیهٔ دیگر روی همین گوشی نمایش داده می‌شود.');
+  await plugin.schedule({notifications:[{id:TEST_DEVICE_NOTIFICATION_ID,title:'نمونهٔ پیام RBC',body:'مشتری آزمایشی: باقی‌مانده ۱٬۵۰۰ افغانی. اعلان را گسترش دهید.',largeBody:'سلام! این نمونهٔ پیام مفصل RBC است.\n\nمشتری آزمایشی — مجموع خرید: ۵٬۰۰۰ افغانی؛ پرداخت‌شده: ۳٬۵۰۰ افغانی؛ باقی‌مانده: ۱٬۵۰۰ افغانی.\n\nاین متن در بخش گسترش‌یافتهٔ اعلان نمایش داده می‌شود.',summaryText:'نمونهٔ پیام با جزئیات حساب',channelId:'default',schedule:{at:new Date(Date.now()+5000)}}]});
+  alert('اعلان نمونه تا چند ثانیهٔ دیگر می‌آید؛ آن را گسترش دهید تا متن کامل نمونه را ببینید.');
  }catch(e){console.error('Device notification test failed',e);alert('ساخت اعلان آزمایشی موفق نشد.');}
 }
 async function registerDeviceNotificationActions(){
@@ -3112,45 +3119,118 @@ function exportCustomerDebtPhoto(){
 }
 
 /* REPORTS */
+function reportDateISO(raw){
+ if(raw instanceof Date)return Number.isNaN(raw.getTime())?'':raw.toISOString().slice(0,10);
+ const text=String(raw??'').trim();if(!text)return '';
+ if(typeof raw==='number'||/^\d{10,13}$/.test(text)){const n=Number(raw),d=new Date(n<1e12?n*1000:n);return Number.isNaN(d.getTime())?'':d.toISOString().slice(0,10);}
+ if(/^\d{4}-\d{2}-\d{2}/.test(text))return text.slice(0,10);
+ const dmy=text.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/);
+ if(dmy)return `${dmy[3]}-${dmy[2].padStart(2,'0')}-${dmy[1].padStart(2,'0')}`;
+ const d=new Date(text);return Number.isNaN(d.getTime())?'':d.toISOString().slice(0,10);
+}
 function rangeFilter(items,from,to,field){
  return (Array.isArray(items)?items:[]).filter(x=>{
-  const raw=x?.[field]||x?.createdAt||'';
-  const value=raw instanceof Date?raw.toISOString().slice(0,10):String(raw).slice(0,10);
-  return (!from||value>=from)&&(!to||value<=to);
+  const value=reportDateISO(x?.[field]??x?.createdAt??'');
+  if(!from&&!to)return true;
+  return !!value&&(!from||value>=from)&&(!to||value<=to);
  });
 }
-
-function renderReports(){
- const reportEl=$('reportResult'); if(!reportEl)return;
+function collectFinancialReportData(){
  let from=$('rFrom')?.value||'';
  let to=$('rTo')?.value||'';
  if(from&&to&&from>to){const swap=from;from=to;to=swap;$('rFrom').value=from;$('rTo').value=to;}
- let sales=rangeFilter(activeOnly(db.sales||[]),from,to,'date');
- let expenses=rangeFilter(activeOnly(db.expenses||[]),from,to,'date');
- let payments=rangeFilter(activeOnly(db.payments||[]),from,to,'date');
- let amount=sales.reduce((a,s)=>a+saleFinancials(s).total,0);
- let cost=sales.reduce((a,s)=>a+num(s.costTotal),0);
- let exp=expenses.reduce((a,e)=>a+num(e.amount),0);
- let paid=payments.reduce((a,p)=>a+num(p.amount),0)+sales.reduce((a,s)=>a+saleFinancials(s).paid,0);
- let debt=activeOnly(db.customers).reduce((a,c)=>a+Math.max(0,customerBalance(c.id)),0);
- const debtors=activeOnly(db.customers).filter(c=>customerBalance(c.id)>0).sort((a,b)=>customerBalance(b.id)-customerBalance(a.id));
- const saleRows=sales.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(s=>[esc(s.invoiceNo||'—'),esc(customerName(s.customerId)),esc(s.date||'—'),money(saleFinancials(s).total),money(saleFinancials(s).paid)]);
- const expenseRows=expenses.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(e=>[esc(e.date||'—'),esc(e.title||e.name||'هزینه'),money(e.amount)]);
- reportEl.innerHTML=`
+ const sales=rangeFilter(activeOnly(db.sales||[]),from,to,'date');
+ const expenses=rangeFilter(activeOnly(db.expenses||[]),from,to,'date');
+ const payments=rangeFilter(activeOnly(db.payments||[]),from,to,'date');
+ const amount=sales.reduce((a,s)=>a+saleFinancials(s).total,0);
+ const cost=sales.reduce((a,s)=>a+num(s.costTotal),0);
+ const expenseTotal=expenses.reduce((a,e)=>a+num(e.amount),0);
+ const paid=payments.reduce((a,p)=>a+num(p.amount),0)+sales.reduce((a,s)=>a+saleFinancials(s).paid,0);
+ const debtors=activeOnly(db.customers||[]).map(c=>({c,balance:Math.max(0,customerBalance(c.id))})).filter(x=>x.balance>0).sort((a,b)=>b.balance-a.balance);
+ const debt=debtors.reduce((sum,x)=>sum+x.balance,0);
+ return {from,to,sales,expenses,payments,amount,cost,expenseTotal,paid,debtors,debt,net:amount-cost-expenseTotal};
+}
+function renderReports(){
+ const reportEl=$('reportResult');if(!reportEl)return;
+ try{
+  const d=collectFinancialReportData();
+  const saleRows=d.sales.slice().sort((a,b)=>reportDateISO(b.date).localeCompare(reportDateISO(a.date))).map(s=>[esc(s.invoiceNo||'—'),esc(customerName(s.customerId)),esc(reportDateISO(s.date)||s.date||'—'),money(saleFinancials(s).total),money(invoicePaid(s))]);
+  const expenseRows=d.expenses.slice().sort((a,b)=>reportDateISO(b.date).localeCompare(reportDateISO(a.date))).map(e=>[esc(reportDateISO(e.date)||e.date||'—'),esc(expenseName(e)),money(e.amount)]);
+  reportEl.innerHTML=`
  <div class="grid">
-  <div class="stat"><small>تعداد فاکتورها</small><strong>${sales.length}</strong></div>
-  <div class="stat"><small>مجموع فروش</small><strong>${money(amount)}</strong></div>
-  <div class="stat"><small>دریافت در دوره</small><strong>${money(paid)}</strong></div>
-  <div class="stat"><small>قیمت تمام‌شده</small><strong>${money(cost)}</strong></div>
-  <div class="stat"><small>سود ناخالص</small><strong>${money(amount-cost)}</strong></div>
-  <div class="stat"><small>هزینه‌ها</small><strong>${money(exp)}</strong></div>
-  <div class="stat"><small>سود خالص</small><strong>${money(amount-cost-exp)}</strong></div>
-  <div class="stat"><small>باقی‌داری فعلی مشتریان</small><strong>${money(debt)}</strong></div>
+  <div class="stat"><small>تعداد فاکتورها</small><strong>${d.sales.length}</strong></div>
+  <div class="stat"><small>مجموع فروش</small><strong>${money(d.amount)}</strong></div>
+  <div class="stat"><small>دریافت در دوره</small><strong>${money(d.paid)}</strong></div>
+  <div class="stat"><small>قیمت تمام‌شده</small><strong>${money(d.cost)}</strong></div>
+  <div class="stat"><small>سود ناخالص</small><strong>${money(d.amount-d.cost)}</strong></div>
+  <div class="stat"><small>هزینه‌ها</small><strong>${money(d.expenseTotal)}</strong></div>
+  <div class="stat"><small>سود خالص</small><strong>${money(d.net)}</strong></div>
+  <div class="stat"><small>باقی‌داری فعلی مشتریان</small><strong>${money(d.debt)}</strong></div>
  </div>
- <div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3 style="margin:0">خلاصهٔ مشتریان بدهکار</h3><button class="btn purple" onclick="exportCustomerDebtPhoto()">ساخت عکس قابل ارسال</button></div>${debtors.length?table(['مشتری','مجموع خرید','باقی‌داری'],debtors.map(c=>[esc(c.name),money(customerSales(c.id)),money(customerBalance(c.id))])):'<div class="empty">مشتری بدهکار وجود ندارد.</div>'}</div>
- <div class="card"><h3>جزئیات فروشات این دوره</h3>${saleRows.length?table(['شماره فاکتور','مشتری','تاریخ','مجموع','پرداخت'],saleRows):'<div class="empty">در این دوره فروشی ثبت نشده است.</div>'}</div>
+ <div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3 style="margin:0">خلاصهٔ مشتریان بدهکار</h3><button class="btn purple" onclick="exportCustomerDebtPhoto()">ساخت عکس قابل ارسال</button></div>${d.debtors.length?table(['مشتری','مجموع خرید','باقی‌داری'],d.debtors.map(x=>[esc(x.c.name),money(customerSales(x.c.id)),money(x.balance)])):'<div class="empty">مشتری بدهکار وجود ندارد.</div>'}</div>
+ <div class="card"><h3>جزئیات فروشات این دوره</h3>${saleRows.length?table(['شماره بل','مشتری','تاریخ','مجموع','پرداخت‌شده'],saleRows):'<div class="empty">در این دوره فروشی ثبت نشده است.</div>'}</div>
  <div class="card"><h3>جزئیات هزینه‌های این دوره</h3>${expenseRows.length?table(['تاریخ','شرح','مبلغ'],expenseRows):'<div class="empty">در این دوره هزینه‌ای ثبت نشده است.</div>'}</div>`;
- renderMonthly();
+  renderMonthly();
+  setReportActionStatus(`گزارش آماده شد: ${d.sales.length} بل، ${d.expenses.length} هزینه و ${d.debtors.length} مشتری بدهکار.`,true);
+ }catch(e){
+  console.error('Financial report generation failed',e);
+  reportEl.innerHTML='<div class="empty">ساخت گزارش موفق نشد. اطلاعات تاریخ و حساب‌ها را بررسی کنید و دوباره تلاش نمایید.</div>';
+  setReportActionStatus('گزارش ساخته نشد؛ خطا در محاسبهٔ اطلاعات رخ داد.',false);
+ }
+}
+function setReportActionStatus(text,ok=true){
+ const el=$('reportActionStatus');if(!el)return;
+ el.textContent=text;el.style.background=ok?'#eaf3ff':'#fff0f0';el.style.color=ok?'#173c68':'#9b1c1c';
+}
+function reportCsvCell(value){
+ let text=String(value??'');
+ if(/^[\s\u0000-\u001f]*[=+\-@]/.test(text))text="'"+text;
+ return '"'+text.replace(/"/g,'""')+'"';
+}
+async function exportFinancialReportPhoto(){
+ try{
+  const d=collectFinancialReportData(),period=(d.from||'ابتدا')+' تا '+(d.to||today());
+  const rows=[
+   ['بازهٔ گزارش',period],['تعداد بل‌های فروش',String(d.sales.length)],['مجموع فروش',money(d.amount)],['دریافت در دوره',money(d.paid)],
+   ['قیمت تمام‌شده',money(d.cost)],['سود ناخالص',money(d.amount-d.cost)],['مجموع هزینه‌ها',money(d.expenseTotal)],['سود خالص',money(d.net)],
+   ['تعداد مشتریان بدهکار',String(d.debtors.length)],['باقی‌داری فعلی مشتریان',money(d.debt)]
+  ];
+  await openBrandedTablePhoto({title:'گزارش مالی — '+period,headers:['شاخص','نتیجه'],rows,maxRows:20,totals:[{label:'مجموع فروش',val:money(d.amount)},{label:'سود خالص',val:money(d.net)},{label:'باقی‌داری فعلی',val:money(d.debt)}],folder:'Reports',shareText:`گزارش مالی ${period}: فروش ${money(d.amount)}، هزینه ${money(d.expenseTotal)}، ماندهٔ مشتریان ${money(d.debt)}.`,filename:`RBC-Financial-Report-${d.from||'all'}-${d.to||today()}.png`});
+  setReportActionStatus('عکس خلاصهٔ گزارش ساخته شد؛ از پنجرهٔ بازشده آن را ذخیره یا اشتراک کنید.',true);
+ }catch(e){console.error('Financial report image generation failed',e);setReportActionStatus('ساخت عکس گزارش موفق نشد؛ دوباره تلاش کنید.',false);alert('ساخت عکس گزارش موفق نشد.');}
+}
+async function exportFinancialReportCsv(){
+ try{
+  const d=collectFinancialReportData(),period=(d.from||'ابتدا')+' تا '+(d.to||today());
+  const rows=[
+   ['گزارش مالی RBC'],['از تاریخ',d.from||'ابتدا'],['تا تاریخ',d.to||today()],[],
+   ['خلاصه','مقدار'],['تعداد بل‌های فروش',d.sales.length],['مجموع فروش',money(d.amount)],['دریافت در دوره',money(d.paid)],
+   ['قیمت تمام‌شده',money(d.cost)],['سود ناخالص',money(d.amount-d.cost)],['مجموع هزینه‌ها',money(d.expenseTotal)],['سود خالص',money(d.net)],
+   ['تعداد مشتریان بدهکار',d.debtors.length],['باقی‌داری فعلی مشتریان',money(d.debt)],[],
+   ['جزئیات بل‌های فروش'],['شماره بل','مشتری','تاریخ','مجموع','پرداخت‌شده','باقی بل'],
+   ...d.sales.map(s=>[s.invoiceNo||'—',customerName(s.customerId),reportDateISO(s.date)||s.date||'—',money(saleFinancials(s).total),money(invoicePaid(s)),money(Math.max(0,saleFinancials(s).total-invoicePaid(s)))]),[],
+   ['جزئیات هزینه‌ها'],['تاریخ','شرح','مبلغ'],
+   ...d.expenses.map(e=>[reportDateISO(e.date)||e.date||'—',expenseName(e),money(e.amount)]),[],
+   ['رسیدها و پرداخت‌های دوره'],['شماره رسید','مشتری','تاریخ','مبلغ','روش','توضیحات'],
+   ...d.payments.map(p=>[getReceiptNo(p),customerName(p.customerId),reportDateISO(p.date)||p.date||'—',money(p.amount),p.method||'—',p.note||'—']),[],
+   ['مشتریان بدهکار فعلی'],['نام مشتری','مجموع خرید','باقی‌داری'],
+   ...d.debtors.map(x=>[x.c.name||'—',money(customerSales(x.c.id)),money(x.balance)])
+  ];
+  const csv='\uFEFF'+rows.map(row=>row.map(reportCsvCell).join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),filename=`RBC-Financial-Report-${d.from||'all'}-${d.to||today()}.csv`;
+  const cap=window.Capacitor,P=cap&&cap.Plugins;
+  if(isNativeApp()&&P&&P.Filesystem&&P.Share){
+   const fsDir=cap.FilesystemDirectory||{},directory=fsDir.Cache||'CACHE';
+   const saved=await P.Filesystem.writeFile({path:filename,data:await blobToBase64(blob),directory});
+   let uri=saved.uri;if(!uri&&P.Filesystem.getUri)uri=(await P.Filesystem.getUri({path:filename,directory})).uri;
+   if(!uri)throw new Error('Report CSV URI unavailable');
+   await P.Share.share({title:'گزارش مالی RBC',text:`گزارش مالی ${period}`,url:uri,files:[uri],dialogTitle:'اشتراک‌گذاری گزارش مالی'});
+   setReportActionStatus('فایل CSV برای اشتراک‌گذاری آماده شد.',true);return;
+  }
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();
+  setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},1500);
+  setReportActionStatus('فایل CSV گزارش دانلود شد.',true);
+ }catch(e){console.error('Financial report CSV export failed',e);setReportActionStatus('خروجی CSV ساخته نشد؛ فضای ذخیره‌سازی یا مجوز اشتراک را بررسی کنید.',false);alert('خروجی CSV گزارش موفق نشد.');}
 }
 function renderMonthly(){
  if(!$('monthlyReport'))return;
