@@ -43,6 +43,10 @@ th{background:#edf3f9;color:#173c68;white-space:nowrap}
 .profile-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#123f91,#1b78bd);color:#fff;border-radius:12px;padding:18px}
 .profile-avatar{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:#eaf2fb;color:#123f91;font-weight:bold;font-size:32px;background-position:center;background-repeat:no-repeat;overflow:hidden;flex:0 0 auto}.profile-avatar img{width:100%;height:100%;display:block;object-fit:contain;border-radius:50%}
 .profile-title{display:flex;align-items:center;gap:12px}.profile-title h3{color:#fff;margin:0}.profile-title small{color:#dbeafe}
+.purchase-customer-card{padding:0;overflow:hidden;margin-bottom:14px}
+.purchase-customer-card>.profile-head{border-radius:12px 12px 0 0}
+.purchase-card-content{padding:12px}
+.purchase-card-content .profile-grid{margin:0 0 12px}
 .notice-item{border-right:4px solid #d77a16;background:#fff8e8;padding:10px;border-radius:8px;margin:7px 0}
 .notification-device{padding:12px;border:1px solid #d9e6f1;border-radius:10px;background:#f7fbff;margin:12px 0}.notification-device h4{margin:0 0 6px;color:#173c68}.notification-device p{margin:4px 0 10px;font-size:13px;color:#56677a}.notification-device-status{font-size:12px;margin-top:8px;color:#56677a}
 .status-online{color:#16834d}.status-offline{color:#b9770e}
@@ -1231,10 +1235,11 @@ function deleteCustomer(id){
 }
 
 function renderCustomers(){
- let q=$('cSearch').value.trim().toLowerCase();
- let list=activeOnly(db.customers).filter(c=>(c.name+' '+(c.phone||'')).toLowerCase().includes(q));
- const admin=isAdmin();
- $('customerList').innerHTML=list.length?table(
+	let q=$('cSearch').value.trim().toLowerCase();
+	let list=activeOnly(db.customers).filter(c=>(c.name+' '+(c.phone||'')).toLowerCase().includes(q));
+	list.sort((a,b)=>customerSales(b.id)-customerSales(a.id)||customerBalance(b.id)-customerBalance(a.id)||String(a.name||'').localeCompare(String(b.name||''),'fa'));
+	const admin=isAdmin();
+	$('customerList').innerHTML=list.length?table(
   ['نام','تماس','مجموع خرید','باقی‌داری کل','عملیات'],
   list.map(c=>[
    '<a href="#" class="customer-profile-link" onclick="showCustomerProfile(\''+c.id+'\');return false">'+customerAvatar(c) +esc(c.name)+'</a>',esc(c.phone),money(customerSales(c.id)),money(customerBalance(c.id)),
@@ -1855,35 +1860,44 @@ function invoicePaid(s){
 
 /* CUSTOMER PURCHASE QUANTITY REPORT */
 function renderCustomerPurchases(){
- const select=$('purchaseCustomerFilter');
- if(!select)return;
- const old=select.value;
- const customers=activeOnly(db.customers);
- select.innerHTML='<option value="">همه مشتریان</option>'+customers.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+(c.phone?' ('+esc(c.phone)+')':'')+'</option>').join('');
- if(customers.some(c=>c.id===old))select.value=old;
- const chosen=select.value;
- const q=($('purchaseProductSearch')?.value||'').trim().toLowerCase();
- const map=new Map();
- for(const sale of activeOnly(db.sales)){
-  if(chosen&&sale.customerId!==chosen)continue;
-  for(const item of (Array.isArray(sale.items)?sale.items:[])){
-   const productName=saleItemName(item);
-   if(q&&!productName.toLowerCase().includes(q))continue;
-   const key=sale.customerId+'::'+(item.productId||productName);
-   const row=map.get(key)||{customerId:sale.customerId,productId:item.productId||'',productName,qty:0,invoices:new Set(),lastDate:''};
-   row.qty+=num(item.qty);
-   row.invoices.add(sale.id);
-   if(!row.lastDate||String(sale.date)>String(row.lastDate))row.lastDate=sale.date||'';
-   map.set(key,row);
-  }
- }
- const rows=Array.from(map.values());
- const customerTotals=new Map();
- rows.forEach(r=>customerTotals.set(r.customerId,(customerTotals.get(r.customerId)||0)+r.qty));
- rows.sort((a,b)=>(customerTotals.get(b.customerId)||0)-(customerTotals.get(a.customerId)||0)||customerName(a.customerId).localeCompare(customerName(b.customerId),'fa')||a.productName.localeCompare(b.productName,'fa'));
- const totalQty=rows.reduce((a,r)=>a+r.qty,0);
- if($('customerPurchasesSummary'))$('customerPurchasesSummary').innerHTML='<strong>خلاصه:</strong> '+rows.length+' ردیف خرید | مجموع تعداد: <strong>'+totalQty+'</strong> | مشتریان بر اساس خرید از بیشترین به کمترین مرتب شده‌اند';
- $('customerPurchasesList').innerHTML=rows.length?table(['مشتری','جنس','تعداد گرفته‌شده','تعداد فاکتور','آخرین خرید'],rows.map(r=>[esc(customerName(r.customerId)),esc(r.productName),r.qty,r.invoices.size,esc(r.lastDate)])):'<div class="empty">برای این فیلتر خریدی پیدا نشد.</div>';
+	const select=$('purchaseCustomerFilter');
+	if(!select)return;
+	const old=select.value;
+	const customers=activeOnly(db.customers);
+	select.innerHTML='<option value="">همه مشتریان</option>'+customers.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+(c.phone?' ('+esc(c.phone)+')':'')+'</option>').join('');
+	if(customers.some(c=>c.id===old))select.value=old;
+	const chosen=select.value;
+	const q=($('purchaseProductSearch')?.value||'').trim().toLowerCase();
+	const groups=new Map();
+	for(const sale of activeOnly(db.sales)){
+	 if(chosen&&sale.customerId!==chosen)continue;
+	 for(const item of (Array.isArray(sale.items)?sale.items:[])){
+	  const productName=saleItemName(item);
+	  if(q&&!productName.toLowerCase().includes(q))continue;
+	  let group=groups.get(sale.customerId);
+	  if(!group){group={customerId:sale.customerId,products:new Map(),invoiceIds:new Set(),totalQty:0,lastDate:''};groups.set(sale.customerId,group);}
+	  const key=item.productId||productName;
+	  const product=group.products.get(key)||{name:productName,qty:0,invoices:new Set(),lastDate:''};
+	  product.qty+=num(item.qty);
+	  product.invoices.add(sale.id);
+	  group.invoiceIds.add(sale.id);
+	  group.totalQty+=num(item.qty);
+	  if(!product.lastDate||String(sale.date)>String(product.lastDate))product.lastDate=sale.date||'';
+	  if(!group.lastDate||String(sale.date)>String(group.lastDate))group.lastDate=sale.date||'';
+	  group.products.set(key,product);
+	 }
+	}
+	const ranked=Array.from(groups.values()).sort((a,b)=>customerSales(b.customerId)-customerSales(a.customerId)||b.totalQty-a.totalQty||customerName(a.customerId).localeCompare(customerName(b.customerId),'fa'));
+	const totalQty=ranked.reduce((sum,group)=>sum+group.totalQty,0);
+	const productCount=ranked.reduce((sum,group)=>sum+group.products.size,0);
+	if($('customerPurchasesSummary'))$('customerPurchasesSummary').innerHTML='<strong>خلاصه:</strong> '+ranked.length+' نمایه مشتری | '+productCount+' جنس در نتایج | مجموع تعداد: <strong>'+totalQty+'</strong> | بر اساس مجموع خرید، از بیشترین به کمترین';
+	$('customerPurchasesList').innerHTML=ranked.length?ranked.map(group=>{
+	 const customer=db.customers.find(c=>c.id===group.customerId)||{id:group.customerId,name:customerName(group.customerId)};
+	 const invoices=activeOnly(db.sales).filter(s=>s.customerId===group.customerId).length;
+	 const products=Array.from(group.products.values()).sort((a,b)=>b.qty-a.qty||a.name.localeCompare(b.name,'fa'));
+	 const productTable=table(['جنس / اندازه','مجموع تعداد','تعداد بل‌ها','آخرین خرید'],products.map(p=>[esc(p.name),p.qty,p.invoices.size,esc(p.lastDate||'ثبت نشده')]));
+	 return '<div class="card purchase-customer-card"><div class="profile-head"><div class="profile-title">'+customerAvatar(customer)+'<div><h3>'+esc(customer.name)+'</h3><small>شماره: '+esc(customer.phone||'ثبت نشده')+' | آدرس: '+esc(customer.address||'ثبت نشده')+'</small></div></div><button class="btn" onclick="showCustomerProfile(\''+customer.id+'\')">نمایه کامل مشتری</button></div><div class="purchase-card-content"><div class="grid profile-grid"><div class="stat"><small>مجموع خرید</small><strong>'+money(customerSales(group.customerId))+'</strong></div><div class="stat"><small>باقی‌داری کل</small><strong>'+money(customerBalance(group.customerId))+'</strong></div><div class="stat"><small>تعداد فاکتورها</small><strong>'+invoices+'</strong></div><div class="stat"><small>مجموع تعداد در این فیلتر</small><strong>'+group.totalQty+'</strong></div></div><div><strong>جنس‌های خریداری‌شده</strong>'+productTable+'</div><small>آخرین خرید در نتایج: '+esc(group.lastDate||'ثبت نشده')+' | تعداد بل‌های دارای جنس مطابق فیلتر: '+group.invoiceIds.size+'</small></div></div>';
+	}).join(''):'<div class="empty">برای این فیلتر خریدی پیدا نشد.</div>';
 }
 
 /* INVOICE LIST */
@@ -2146,6 +2160,26 @@ async function saveImageToGalleryFolder(blob,filename,subFolder='Invoices'){
  const fullPath=`${folderPath}/${filename}`;
  const cap=window.Capacitor,P=cap&&cap.Plugins;
 
+ if(isNativeApp()&&cap?.getPlatform?.()==='android'){
+  const media=P?.Media;
+  if(!media?.savePhoto||!media?.getAlbums||!media?.createAlbum)throw new Error('افزونهٔ ذخیره در گالری در این نسخه نصب نیست؛ APK تازه را نصب کنید.');
+	const albumName='RBC '+String(subFolder||'Photos').replace(/[\\/]/g,' ').trim();
+  let albums=(await media.getAlbums()).albums||[];
+  let album=albums.find(x=>x.name===albumName);
+  if(!album){
+   try{await media.createAlbum({name:albumName});}catch(e){console.info('Gallery album may already exist',e);}
+   albums=(await media.getAlbums()).albums||[];
+   album=albums.find(x=>x.name===albumName);
+  }
+  if(!album?.identifier)throw new Error('آلبوم گالری ساخته نشد؛ مجوزها و فضای ذخیره‌سازی دستگاه را بررسی کنید.');
+	const mimeType=/^image\/[\w.+-]+$/i.test(blob.type||'')?blob.type:'image/png';
+	const base64=await blobToBase64(blob);
+	const fileName=String(filename||('RBC-'+Date.now()+'.png')).replace(/[\\/]/g,'_').replace(/\.[^.]+$/,'')||('RBC-'+Date.now());
+	const saved=await media.savePhoto({path:`data:${mimeType};base64,${base64}`,albumIdentifier:album.identifier,fileName});
+	if(!saved?.filePath)throw new Error('افزونه مسیر فایل ثبت‌شده در گالری را برنگرداند.');
+	return `گالری دستگاه، آلبوم «${albumName}»\n${saved.filePath}`;
+ }
+
  if(isNativeApp()&&P&&P.Filesystem){
   const b64=await blobToBase64(blob);
   const fsDir=(cap&&cap.FilesystemDirectory)||{};
@@ -2169,7 +2203,7 @@ async function saveImageToGalleryFolder(blob,filename,subFolder='Invoices'){
      directory:c.dir,
      recursive:true
     });
-    return w.uri||(c.dir+'/'+c.path);
+	   return `حافظهٔ دستگاه (فایل، نه آلبوم گالری): ${w.uri||(c.dir+'/'+c.path)}`;
    }catch(e){
     lastErr=e;
    }
@@ -2189,7 +2223,7 @@ async function saveImageToGalleryFolder(blob,filename,subFolder='Invoices'){
  document.body.appendChild(a);
  a.click();
  setTimeout(()=>document.body.removeChild(a),1000);
- return filename;
+	return `دانلود مرورگر: ${filename}`;
 }
 
 async function shareImageBlob(blob,filename,title,text){
@@ -2241,7 +2275,7 @@ async function saveInvoiceImage(){
  if(!blob)return alert('ساخت تصویر فاکتور موفق نشد.');
  try{
   const savedPath=await saveImageToGalleryFolder(blob,s.invoiceNo+'.png','Invoices');
-  alert('عکس فاکتور در گالری / پوشه Pictures ذخیره شد:\n'+savedPath);
+	  alert('تصویر بل فروش با موفقیت ذخیره شد در:\n'+savedPath);
  }catch(e){
   let detail=String((e&&e.message)||e||'خطای نامشخص');
   alert('ذخیره عکس در گالری انجام نشد.\nجزئیات: '+detail);
@@ -2633,7 +2667,7 @@ async function saveReceiptImage(){
  if(!blob)return alert('ساخت تصویر رسید موفق نشد.');
  try{
   const savedPath=await saveImageToGalleryFolder(blob,'Receipt-'+p.id.slice(-8)+'.png','Receipts');
-  alert('عکس رسید در گالری / پوشه Pictures ذخیره شد:\n'+savedPath);
+	  alert('تصویر رسید با موفقیت ذخیره شد در:\n'+savedPath);
  }catch(e){
   let detail=String((e&&e.message)||e||'خطای نامشخص');
   alert('ذخیره عکس رسید انجام نشد.\nجزئیات: '+detail);
@@ -3016,10 +3050,12 @@ function dataUrlToBlob(dataUrl){
 }
 
 async function savePhotoInvoiceToGallery(){
- if(!customPhotoDataUrl)return;
- const blob=dataUrlToBlob(customPhotoDataUrl);
- const saved=await saveImageToGalleryFolder(blob,customPhotoFilename,customPhotoFolder||'Invoices');
- alert('عکس در گالری / پوشه Pictures ذخیره شد:\n'+saved);
+	if(!customPhotoDataUrl)return;
+	const blob=dataUrlToBlob(customPhotoDataUrl);
+	try{
+	 const saved=await saveImageToGalleryFolder(blob,customPhotoFilename,customPhotoFolder||'Invoices');
+	 alert('عکس با موفقیت ذخیره شد در:\n'+saved);
+	}catch(e){alert('ذخیره عکس موفق نشد.\nجزئیات: '+String((e&&e.message)||e||'خطای نامشخص'));}
 }
 
 async function sharePhotoInvoice(){
